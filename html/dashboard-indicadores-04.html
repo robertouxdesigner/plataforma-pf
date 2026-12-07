@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal PF - Painel de Solicitações (versão 04)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Primitivos Frontline */
+  --pf-black:#111213;--pf-black-100:#373C42;
+  --pf-gold-700:#856404;--pf-gold-600:#C19515;--pf-gold-400:#F2B64E;--pf-gold-200:#FFEBB9;--pf-gold-100:#FFF8E3;
+  --pf-blue-700:#0F4B8B;--pf-blue-600:#1F628D;--pf-blue-500:#3363CC;--pf-blue-200:#A1C6ED;--pf-blue-100:#CFDBE8;
+  --pf-grey-700:#41434E;--pf-grey-600:#555868;--pf-grey-500:#6A6D7C;--pf-grey-400:#8E919F;--pf-grey-300:#BDBEC3;--pf-grey-200:#DADADD;--pf-grey-100:#ECEDEE;
+  --pf-green-600:#287831;--pf-green-100:#DDECDC;--pf-red-600:#921F2A;--pf-red-500:#BF0C1D;--pf-red-100:#F8E8EA;
+  /* Semânticos */
+  --bg:#F0F2F6;--surface:#fff;--nav:#1E2A47;--content:var(--pf-black-100);--muted:var(--pf-grey-600);--border:var(--pf-grey-200);
+  --action:var(--pf-blue-500);--c-novo:var(--pf-blue-500);--c-anal:var(--pf-gold-600);--c-ok:var(--pf-green-600);--c-err:var(--pf-red-500);
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--radius:8px;--shadow:0 1px 3px rgba(17,18,19,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--content);font:14px/16px Roboto,system-ui,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pf-gold-400);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:20;height:56px;background:var(--pf-black);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s3)}
+.logo{font-size:20px;letter-spacing:.06em}.logo sup{font-size:9px;color:var(--pf-gold-400);margin-right:2px}
+.user{display:flex;align-items:center;gap:var(--s2)}
+.user-info{text-align:right;font-size:12px}.user-info small{display:block;color:var(--pf-grey-300);font-size:11px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--pf-gold-600);color:var(--pf-black);display:grid;place-items:center;font-weight:700;font-size:12px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{background:var(--nav);padding:var(--s1);display:flex;flex-direction:column;gap:var(--s1)}
+.side a{color:#fff;text-decoration:none;padding:12px;border-radius:4px;font-weight:500}
+.side a:hover{background:rgba(255,255,255,.08)}.side a[aria-current=page]{background:var(--action)}
+main{padding:var(--s3) var(--s3) var(--s4);min-width:0}
+h1{margin:0;font-size:36px;line-height:40px;color:var(--pf-blue-600)}
+.sub{margin:var(--s1) 0 var(--s2);color:var(--muted)}
+.tabs{display:flex;gap:var(--s1);margin-bottom:var(--s2)}
+.tabs button{border:0;background:none;border-radius:20px;padding:8px 16px;font-weight:500;color:var(--pf-grey-700)}
+.tabs button[aria-selected=true]{background:var(--action);color:#fff}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--s2);min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2);flex-wrap:wrap}
+.head p{margin:var(--s1) 0 0;color:var(--muted)}
+.head-r{display:flex;align-items:center;gap:var(--s2);font-size:12px;color:var(--muted)}
+.fab{width:40px;height:40px;border-radius:50%;border:0;background:var(--action);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
+.fab:hover{background:var(--pf-blue-700)}.fab[aria-expanded=true]{background:var(--pf-blue-700);box-shadow:0 0 0 4px var(--pf-blue-100)}
+.fab[hidden]{display:none}.fab svg{width:18px;height:18px;fill:none}
+.filters{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:var(--s3);padding:var(--s2) var(--s3)}
+.filters[hidden]{display:none}
+.filters-h{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
+.filters-h h2{margin:0 0 4px;font-size:14px;line-height:16px;font-weight:500}
+.filters-h small{color:var(--muted);font-size:12px}
+.link{background:none;border:0;color:var(--action);font-size:12px;padding:4px;text-decoration:underline}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
+.field label{display:block;font-weight:500;margin-bottom:var(--s1)}
+.field select{width:100%;min-width:120px;height:40px;padding:0 12px;border:1px solid var(--pf-grey-300);border-radius:4px;background:#fff}
+.field select:hover{border-color:var(--pf-grey-500)}
+.field select.on{border-color:var(--action);background:var(--pf-blue-100)}
+.fsum{display:flex;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;align-items:center;margin-top:var(--s2);color:var(--muted);font-size:12px}
+.chips{display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--pf-blue-100);color:var(--pf-blue-700);border:0;border-radius:16px;padding:6px 8px 6px 12px;font-size:12px;font-weight:500}
+.chip:hover{background:var(--pf-blue-200)}.chip svg{width:10px;height:10px;fill:none}
+.tabs{margin-top:var(--s2)}
+@media(max-width:1200px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:576px){.fgrid{grid-template-columns:1fr}.filters{padding:var(--s2)}}
+.kpis{display:grid;gap:var(--s2);grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:var(--s2)}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{display:block;width:100%;text-align:left;border:2px solid transparent;padding:var(--s2);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpi:hover{border-color:var(--pf-blue-200)}.kpi[aria-pressed=true]{border-color:var(--action);background:var(--pf-blue-100)}
+.kpi-h{display:flex;align-items:center;gap:12px;font-size:14px;line-height:20px}
+.ico-s{width:32px;height:32px;border-radius:8px;background:var(--pf-blue-100);color:var(--pf-blue-700);display:grid;place-items:center;flex:none}
+.kpi.neg .kpi-h{color:var(--c-err)}.kpi.neg .ico-s{background:var(--pf-red-100);color:var(--c-err)}
+.kpi-b{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--s1);margin-top:var(--s2)}
+.kpi-b strong{font-size:24px;line-height:32px;color:var(--pf-grey-600);font-weight:500}
+.delta{font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;margin-top:var(--s1)}
+.delta.up{color:var(--c-ok)}.delta.down{color:var(--c-err)}
+.ico-s svg{width:18px;height:18px;fill:none}.delta svg{width:16px;height:10px;fill:none}
+.kpi small{display:block;margin-top:var(--s1);color:var(--muted);font-size:12px}
+@media (prefers-reduced-motion:no-preference){.kpi{transition:background .15s,border-color .15s}}
+.row{display:grid;gap:var(--s2);grid-template-columns:3fr 2fr;margin-bottom:var(--s2)}
+.row.eq{grid-template-columns:1fr 1fr}
+.card h3{margin:0;font-size:16px;font-weight:500;color:var(--pf-black)}
+.card-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1);align-items:flex-start;margin-bottom:var(--s1)}
+.card-h p{margin:var(--s1) 0 0;color:var(--muted);font-size:12px}
+.src{display:inline-block;background:var(--pf-grey-100);border-radius:12px;padding:2px 8px;font-size:11px;color:var(--pf-grey-700);margin-left:var(--s1);font-weight:400}
+.exp{flex:none;width:32px;height:32px;border:1px solid var(--border);border-radius:4px;background:#fff}
+.card.full{position:fixed;inset:var(--s2);z-index:30;overflow:auto;box-shadow:0 0 0 100vmax rgba(17,18,19,.55)}
+.card.full .scroll{max-height:none}
+.scroll{overflow:auto;max-height:384px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{font-weight:500;position:sticky;top:0;background:#fff}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:160px}
+th button{border:0;background:none;font-weight:500;padding:0}
+.pill{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:500}
+.pill.ok{background:var(--pf-green-100);color:var(--pf-green-600)}.pill.warn{background:var(--pf-gold-100);color:var(--pf-gold-700)}.pill.err{background:var(--pf-red-100);color:var(--pf-red-600)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;font-size:12px;margin-top:var(--s1)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px}
+svg{display:block;width:100%;height:auto;font:11px Roboto,sans-serif;fill:var(--muted)}
+.seg{display:inline-flex;gap:4px;background:var(--pf-grey-100);border-radius:8px;padding:4px}
+.seg button{white-space:nowrap;border:1px solid transparent;background:none;border-radius:6px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--action)}
+.seg button[aria-pressed=true]{background:#fff;border-color:var(--action)}
+ul{margin:0;padding-left:var(--s3);line-height:24px}
+@media(max-width:1200px){.kpis,.kpis.k4{grid-template-columns:repeat(3,minmax(0,1fr))}.row,.row.eq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:768px){.layout{grid-template-columns:minmax(0,1fr)}.side,.user-info{display:none}main{padding:var(--s2)}.kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><sup>PF/</sup>Portal PF</div>
+  <div class="user"><div class="user-info">Usuário de demonstração<small>Perfil: Administrador Nacional</small></div><div class="avatar" aria-hidden="true">UD</div></div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Principal">
+    <a href="#">Fila de Trabalho</a><a href="#" aria-current="page">Painel de Solicitações</a><a href="#">Relatórios</a><a href="#">Construtor de Fórmulas</a><a href="#">Administração</a>
+  </nav>
+  <main>
+    <div class="head">
+      <div><h1>Painel de Solicitações</h1><p>Versão 04 de teste · dados 100% fictícios: demonstram o modelo do painel, não a situação real.</p></div>
+      <div class="head-r"><span id="hora"></span><button class="fab" id="fab" aria-expanded="false" aria-controls="filters" aria-label="Abrir filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg></button></div>
+    </div>
+    <section class="filters" id="filters" aria-label="Refinar resultados de filtro" hidden>
+      <div class="filters-h"><div><h2>Refinar resultados de filtro</h2><small>Os filtros são aplicados automaticamente e atualizam todos os indicadores.</small></div><button class="link" data-act="panel">Recolher filtro</button></div>
+      <div class="fgrid">
+        <div class="field"><label for="fComp">Competência</label><select id="fComp"></select></div>
+        <div class="field"><label for="fUf">UF</label><select id="fUf"></select></div>
+        <div class="field"><label for="fUni">Unidade de distribuição</label><select id="fUni"></select></div>
+        <div class="field"><label for="fSrv">Serviço</label><select id="fSrv"></select></div>
+      </div>
+      <div class="fsum"><div class="chips" id="chips"></div><span id="resumo"></span></div>
+    </section>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="painel" aria-selected="true">Painel</button>
+      <button role="tab" data-tab="dic" aria-selected="false">Dicionário de dados</button>
+    </div>
+    <div id="app"></div>
+  </main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const nf=n=>Math.round(n).toLocaleString('pt-BR'),pct=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+'%':'0%';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+/* ===== Dados fictícios (semente fixa) ===== */
+let seed=20261204;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const MESES=['jun/26','jul/26','ago/26','set/26','out/26','nov/26','dez/26'];
+const CRESC=[.62,.70,.78,.86,.94,1,1.01],PARCIAL=2/22; // dez/26 parcial até 02/12/2026
+const SERVICOS=[['Aquisição de Arma de Fogo',.255],['Registro de Arma de Fogo',.225],['Renovação de Registro de Arma de Fogo',.155],['Guia de Tráfego de Arma de Fogo',.11],['Porte de Arma de Fogo',.085],['Transferência de Registro de Arma de Fogo',.072],['Segunda Via de Documento',.05],['Registro de Ocorrência de Arma de Fogo',.028],['Solicitação de Acesso Externo',.02]];
+const UF_PESO={SP:14,MG:10,RS:10,RJ:8,PR:8,BA:6,CE:6,PE:5,GO:4,PA:4,PB:3,SC:3,MA:2.6,ES:2.4,PI:2,AL:2,DF:1.8,MT:1.6,MS:1.5,AM:1.3,RN:1.3,SE:1,RO:.9,TO:.8,AC:.6,AP:.5,RR:.5};
+const EXTRA={SP:['DPF/CAS/SP','DPF/SOD/SP'],MG:['DPF/UDI/MG'],RS:['DPF/CXS/RS'],PR:['DPF/LDA/PR'],RJ:['DPF/NIG/RJ'],PE:['DPF/CRU/PE'],BA:['DPF/VDC/BA']};
+const UNIDADES=Object.entries(UF_PESO).flatMap(([uf,p])=>{const ex=EXTRA[uf]||[];return [['SR/PF/'+uf,uf,p*(ex.length?.7:1)],...ex.map(n=>[n,uf,p*.3/ex.length])]}).map(([n,uf,p])=>({n,uf,p,lento:rnd()}));
+const TOT_P=sum(UNIDADES.map(u=>u.p));
+const MID=[4,15,32,51,75]; // idade representativa de cada faixa
+const LINHAS=[]; // [mês, unidade, serviço, estoque por status, faixas, fluxo]
+MESES.forEach((_,m)=>UNIDADES.forEach((u,ui)=>SERVICOS.forEach(([,ps],s)=>{
+ const base=20000*CRESC[m]*(u.p/TOT_P)*ps*(.85+rnd()*.3),v=f=>Math.round(base*f*(.85+rnd()*.3));
+ const st={NOVO:v(.208),EMAN:v(.33),PEND:v(.05),AGDE:v(.083),DEVO:v(.314),REC1:v(.005),REC2:v(.006),REC3:v(.004)};
+ const and=st.NOVO+st.EMAN+st.PEND+st.AGDE,l=u.lento*.14;
+ const fx=[.49-l,.30-l/3,.13+l/2,.055+l/2,.025+l/3].map(f=>Math.round(and*f));fx[0]+=and-sum(fx);
+ const k=m==6?PARCIAL:1,fl=f=>Math.round(base*f*k*(.85+rnd()*.3));
+ LINHAS.push({m,ui,s,st,fx,fl:{ent:fl(.9),def:fl(.52),ind:fl(.13),canc:fl(.17),arq:fl(.07)}});
+})));
+const NOMES=['Carla','Leandro','Tânia','Olga','Natália','Waldemir','Renato','Bianca','Cícero','Débora','Elias','Fabiana','Gilberto','Heloísa','Ivan','Jussara'];
+const SOBRE=['Holanda','Nogueira','Viana','Uchoa','Ibiapina','Brandão','Xavier','Zanetti','Queiroz','Sousa','Peixoto','Amaral'];
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const ANALISTAS=UNIDADES.flatMap((u,ui)=>{const n=Math.max(2,Math.round(u.p*1.4)),w=[...Array(n)].map(()=>.6+rnd()),t=sum(w);
+ return w.map(x=>({n:`${pick(NOMES)} ${pick(SOBRE)} ${pick(SOBRE)} (fictício)`,ui,w:x/t,age:.85+rnd()*.3,ciclo:4+Math.round(rnd()*12)}))});
+
+/* ===== Modelo de status (HU 96/97) ===== */
+const ST=[ // [fase, analista, decisor, solicitante, coluna/código, confirmado]
+['Antes da fila','não exibe','não exibe','Rascunho','IC_STATUS_SOLICITACAO = RASCUNHO',1],
+['Antes da fila','não exibe','não exibe','Aguardando pagamento GRU','IC_STATUS_SOLICITACAO = ?; IC_STATUS_GRU = PENDENTE',0],
+['Análise','Novo','não exibe','Aguardando análise','IC_STATUS_SOLICITACAO = ?; IC_STATUS_GESTAO_SOLICITACAO = PENDENTE',0],
+['Análise','Em análise','não exibe','Em análise','IC_STATUS_SOLICITACAO = EM_ANALISE',1],
+['Análise','Com pendência','Com pendência','Em análise','IC_STATUS_GESTAO_SOLICITACAO = RETORNADA_ANALISTA',1],
+['Com o solicitante','Devolução','não exibe','[A DEFINIR]','IC_STATUS_SOLICITACAO = ?',0],
+['Decisão','Aguardando decisão','Novo','Pronto para decisão','IC_STATUS_SOLICITACAO = ?; IC_DECISAO_SUGERIDA preenchida',0],
+['Recurso','Iniciar análise recurso','não exibe','Aguardando análise recurso','IC_STATUS_SOLICITACAO = ?',0],
+['Recurso','Recurso em análise','não exibe','Recurso em análise','IC_STATUS_SOLICITACAO = ?',0],
+['Recurso','Recurso em decisão','Decidir recurso','Em decisão de recurso','IC_STATUS_SOLICITACAO = ?',0],
+['Encerrada','Deferido','Deferido','Deferido','APROVADA; etapa DEFERIDA; gestão DEFERIDA',1],
+['Encerrada','Indeferido','Indeferido','Indeferido','REJEITADA; etapa INDEFERIDA; gestão INDEFERIDA',1],
+['Encerrada','Cancelado','Cancelado','Cancelado','IC_STATUS_SOLICITACAO = CANCELADA',1],
+['Encerrada','Arquivado','Arquivado','Arquivado','IC_STATUS_SOLICITACAO = ?',0]];
+
+/* ===== Agregação ===== */
+const F={m:6,uf:'',ui:'',s:''};
+const passa=(l,semMes)=>(semMes||l.m==F.m)&&(F.uf==''||UNIDADES[l.ui].uf==F.uf)&&(F.ui===''||l.ui==F.ui)&&(F.s===''||l.s==F.s);
+function agg(ls){const r={novo:0,anal:0,devo:0,rec:0,def:0,ind:0,canc:0,arq:0,ent:0,fx:[0,0,0,0,0]};
+ ls.forEach(({st,fl,fx})=>{r.novo+=st.NOVO;r.anal+=st.EMAN+st.PEND+st.AGDE;r.devo+=st.DEVO;r.rec+=st.REC1+st.REC2+st.REC3;
+  r.def+=fl.def;r.ind+=fl.ind;r.canc+=fl.canc;r.arq+=fl.arq;r.ent+=fl.ent;fx.forEach((v,i)=>r.fx[i]+=v)});
+ r.and=r.novo+r.anal;r.tram=r.and+r.devo+r.rec;r.dec=r.def+r.ind;r.enc=r.canc+r.arq;
+ r.idade=r.and?sum(r.fx.map((v,i)=>v*MID[i]))/r.and:0;r.acima=r.fx[2]+r.fx[3]+r.fx[4];return r}
+const grupo=(ls,key)=>{const m=new Map;ls.forEach(l=>{const k=key(l);m.has(k)?m.get(k).push(l):m.set(k,[l])});return [...m].map(([k,v])=>({k,...agg(v)}))};
+
+/* ===== Gráficos em SVG ===== */
+const legenda=s=>`<div class="legend">${s.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+const teto=v=>{const p=10**Math.floor(Math.log10(v||1));return Math.ceil(v/p*2)/2*p};
+function colunas(cats,series,{empilhado,cores}={}){const W=640,H=240,L=48,B=24,T=8;
+ const max=teto(Math.max(...cats.map((_,i)=>empilhado?sum(series.map(s=>s[2][i])):Math.max(...series.map(s=>s[2][i])))));
+ const y=v=>T+(H-T-B)*(1-v/max),gw=(W-L)/cats.length,passo=Math.ceil(cats.length/12);
+ let g=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${W}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="var(--border)"/><text x="${L-6}" y="${y(max*f)+4}" text-anchor="end">${nf(max*f)}</text>`).join('');
+ cats.forEach((c,i)=>{let ac=0;const x=L+i*gw+gw*.15,w=gw*.7;
+  series.forEach(([n,cor,v],j)=>{const val=v[i],cc=cores?cores[i]:cor,bw=empilhado?w:w/series.length,bx=empilhado?x:x+j*bw,top=y(empilhado?ac+val:val),h=y(empilhado?ac:0)-top;ac+=val;
+   g+=`<rect x="${bx}" y="${top}" width="${Math.max(bw-1,1)}" height="${Math.max(h,0)}" fill="${cc}"><title>${c} · ${n}: ${nf(val)}</title></rect>`});
+  if(i%passo==0)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${c}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+function barras(itens,series){const W=480,L=itens.some(i=>i[0].length>3)?190:32,rh=22,max=Math.max(1,...itens.map(i=>sum(i[1])));
+ const g=itens.map(([n,vs],i)=>{let x=L;return `<text x="${L-6}" y="${i*rh+14}" text-anchor="end">${n.length>32?n.slice(0,31)+'…':n}<title>${n}</title></text>`+
+  vs.map((v,j)=>{const w=v/max*(W-L-48),r=`<rect x="${x}" y="${i*rh+4}" width="${w}" height="14" fill="${series[j][1]}"><title>${n} · ${series[j][0]}: ${nf(v)}</title></rect>`;x+=w;return r}).join('')+
+  `<text x="${x+6}" y="${i*rh+15}">${nf(sum(vs))}</text>`}).join('');
+ return `<svg viewBox="0 0 ${W} ${itens.length*rh+8}" role="img">${g}</svg>`}
+
+/* ===== Telas ===== */
+const card=(id,titulo,fonte,sub,corpo,extra='')=>`<section class="box card" id="${id}"><div class="card-h"><div><h3>${titulo}${fonte?`<span class="src">${fonte}</span>`:''}</h3>${sub?`<p>${sub}</p>`:''}</div><div style="display:flex;gap:8px">${extra}<button class="exp" data-exp="${id}" aria-label="Expandir ${titulo}" title="Expandir (Esc fecha)">⤢</button></div></div>${corpo}</section>`;
+const LAYERS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>';
+// variação sobre o mês anterior; inv = subir é ruim
+function delta(a,b,inv){if(!b)return '<span class="delta">— sem base de comparação</span>';
+ const p=(a-b)/b*100,up=p>=0,good=inv?!up:up;
+ return `<span class="delta ${good?'up':'down'}"><svg width="16" height="10" viewBox="0 0 16 10" style="width:16px" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${up?'M1 9l4-5 3 3 7-6':'M1 1l4 5 3-3 7 6'}"/></svg>${up?'+':'−'}${Math.abs(p).toFixed(1).replace('.',',')}% vs mês anterior</span>`}
+const kpi=(t,v,d,s,neg)=>`<section class="kpi${neg?' neg':''}"><h2 class="kpi-h" style="margin:0;font-weight:400"><span class="ico-s">${LAYERS}</span>${t}</h2><div class="kpi-b"><strong>${v}</strong></div><small>${s}</small>${d}</section>`;
+const pill=p=>`<span class="pill ${p<=32?'ok':p<=45?'warn':'err'}">${Math.round(p)}%</span>`;
+const SORT={rank:[3,-1],ana:[2,-1]};
+function tabela(id,cab,linhas){const [c,d]=SORT[id];linhas.sort((a,b)=>(typeof a[c]=='string'?a[c].localeCompare(b[c]):a[c]-b[c])*d);
+ return `<div class="scroll"><table><thead><tr>${cab.map(([n],i)=>`<th aria-sort="${i==c?(d>0?'ascending':'descending'):'none'}"><button data-sort="${id}:${i}">${n}${i==c?(d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map((v,i)=>`<td>${cab[i][1]?cab[i][1](v):v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+let diaria=false,tab='painel';
+function painel(){
+ const atual=LINHAS.filter(l=>passa(l)),todos=LINHAS.filter(l=>passa(l,true));
+ const a=agg(atual),mes=agg(todos.filter(l=>l.m==F.m-1)),parc=F.m==6,dias=parc?2:21;
+ const cN='var(--c-novo)',cA='var(--c-anal)',SER=[['Novo',cN],['Em análise (não decididas)',cA]];
+ const srv=grupo(atual,l=>l.s).sort((x,y)=>y.and-x.and),mx=Math.max(1,...srv.map(r=>Math.max(r.novo,r.anal)));
+ const calor=v=>`style="background:rgba(193,149,21,${(.08+v/mx*.42).toFixed(2)})"`;
+ const tSrv=`<div class="scroll"><table><thead><tr>${['Serviço','Novo','Em análise','Devolução','Em recurso','Decididas','Canceladas / arquivadas','Em tramitação'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${srv.map(r=>`<tr><td>${SERVICOS[r.k][0]}</td><td ${calor(r.novo)}>${nf(r.novo)}</td><td ${calor(r.anal)}>${nf(r.anal)}</td><td>${nf(r.devo)}</td><td>${nf(r.rec)}</td><td>${nf(r.dec)}</td><td>${nf(r.enc)}</td><td><b>${nf(r.tram)}</b></td></tr>`).join('')}</tbody></table></div>`;
+ const porMes=MESES.map((_,m)=>agg(todos.filter(l=>l.m==m)));
+ // série diária: 60 dias úteis até 02/12/2026
+ const du=[];for(let d=new Date(2026,11,2);du.length<60;d.setDate(d.getDate()-1))if(d.getDay()%6)du.unshift(new Date(d));
+ const dm=du.map((d,i)=>{const m=d.getMonth()-5,r=porMes[m],ruido=1+Math.sin(i*1.7)*.04,k=m==6?2:21;return{l:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`,novo:r.novo*ruido,anal:r.anal*(2-ruido),ent:r.ent/k*ruido,dec:r.dec/k*(2-ruido)}});
+ const evo=diaria?colunas(dm.map(d=>d.l),[['Novo',cN,dm.map(d=>d.novo)],['Em análise',cA,dm.map(d=>d.anal)]],{empilhado:true})
+   :colunas(MESES,[['Novo',cN,porMes.map(r=>r.novo)],['Em análise',cA,porMes.map(r=>r.anal)]],{empilhado:true});
+ const cF=['var(--pf-grey-400)','var(--c-ok)','var(--pf-blue-700)'];
+ const flS=diaria?[['Entradas',cF[0],dm.map(d=>d.ent)],['Decididas',cF[1],dm.map(d=>d.dec)]]:[['Entradas',cF[0],porMes.map(r=>r.ent)],['Decididas',cF[1],porMes.map(r=>r.dec)],['Canceladas / arquivadas',cF[2],porMes.map(r=>r.enc)]];
+ const faixas=['0–7 dias','8–21 dias','22–42 dias','43–60 dias','61+ dias'],cfx=faixas.map((_,i)=>i<2?'var(--c-ok)':'var(--c-err)');
+ const ufs=grupo(atual,l=>UNIDADES[l.ui].uf).sort((x,y)=>y.and-x.and).slice(0,15);
+ const un=grupo(atual,l=>l.ui),rank=un.map(r=>[UNIDADES[r.k].n,r.novo,r.anal,r.and,r.dec,Math.round(r.idade),r.and?r.acima/r.and*100:0]);
+ const porU=new Map(un.map(r=>[r.k,r]));
+ const ana=ANALISTAS.filter(x=>porU.has(x.ui)).map(x=>{const r=porU.get(x.ui);return[x.n,UNIDADES[x.ui].n,Math.round(r.anal*x.w),Math.round(r.idade*x.age),Math.min(99,(r.and?r.acima/r.and*100:0)*x.age),Math.round(r.dec*x.w),x.ciclo]}).filter(l=>l[2]);
+ const dd=v=>v+'d';
+ const seg=`<div class="seg"><button data-dia="0" aria-pressed="${!diaria}">Mensal</button><button data-dia="1" aria-pressed="${diaria}">Diária (60 dias úteis)</button></div>`;
+ const p=parc?' (parcial)':'';
+ const prev=F.m?(F.m-1==6?2:21):0,pd=(k,inv)=>delta(a[k]/dias,prev?mes[k]/prev:0,inv); // fluxo comparado por dia útil
+ const st=(k,inv)=>delta(a[k],mes[k],inv),taxa=r=>r.and?r.acima/r.and:0;
+ return `<div class="kpis">
+ ${kpi('Em tramitação',nf(a.tram),st('tram',1),'estoque na competência')}
+ ${kpi('Novo (aguardando análise)',nf(a.novo),st('novo',1),pct(a.novo,a.and)+' do em andamento')}
+ ${kpi('Em análise, não decididas',nf(a.anal),st('anal',1),pct(a.anal,a.and)+' do em andamento')}
+ ${kpi('Devolução ao solicitante',nf(a.devo),st('devo',1),'fora da contagem de prazo')}
+ ${kpi('Idade média (dias)',Math.round(a.idade),st('idade',1),'Novo + Em análise')}</div>
+ <div class="kpis k4">
+ ${kpi('Acima da meta (21 dias)',pct(a.acima,a.and),delta(taxa(a),taxa(mes),1),nf(a.acima)+' solicitações',true)}
+ ${kpi('Entradas'+p,nf(a.ent),pd('ent'),nf(a.ent/dias)+'/dia útil')}
+ ${kpi('Decididas'+p,nf(a.dec),pd('dec'),`${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`)}
+ ${kpi('Canceladas / arquivadas'+p,nf(a.enc),pd('enc',1),`${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`)}</div>
+ <div class="row">${card('c1','Serviço × status','PTFTB009 · PTFTB004','Estoque por status, mais decididas e canceladas / arquivadas na competência',tSrv)}
+ ${card('c2','Em andamento por serviço','PTFTB009','Novo × Em análise (não decididas)',barras(srv.map(r=>[SERVICOS[r.k][0],[r.novo,r.anal]]),SER)+legenda(SER))}</div>
+ <div class="row">${card('c3','Evolução do estoque','PTFTB011','Novo × Em análise (respeita todos os filtros, exceto competência)',evo+legenda(SER),seg)}
+ ${card('c4','Tempo em andamento, por faixa de dias','PTFTB009','Dias desde a entrada na fila interna. Vermelho (22 dias ou mais) = acima da meta de 21 dias',colunas(faixas,[['Solicitações','',a.fx]],{cores:cfx})+legenda([['Dentro da meta','var(--c-ok)'],['Acima da meta','var(--c-err)']]))}</div>
+ <div class="row">${card('c5','Fluxo: entradas × decididas'+(diaria?'':' × canceladas / arquivadas'),'PTFTB011 · PTFTB018_GRU',diaria?'Por dia útil':'Por mês — dez/26 é parcial (até 02/12/2026)',colunas(diaria?dm.map(d=>d.l):MESES,flS)+legenda(flS))}
+ ${card('c6','Por UF','NR_UNIDADE_DISTRIBUICAO','Em andamento (Novo + Em análise) — 15 UFs com mais solicitações',barras(ufs.map(r=>[r.k,[r.and]]),[['Em andamento',cA]]))}</div>
+ <div class="row eq">${card('c7','Ranking por unidade de distribuição','NR_UNIDADE_DISTRIBUICAO','Clique no cabeçalho para ordenar',tabela('rank',[['Unidade'],['Novo',nf],['Em análise',nf],['Em andamento',nf],['Decididas',nf],['Idade média',dd],['% acima da meta',pill]],rank))}
+ ${card('c8','Analista atribuído','NR_CPF_ANALISTA',`${nf(ana.length)} analistas com solicitação em análise. ${nf(a.novo)} em Novo ainda sem analista.`,tabela('ana',[['Analista'],['Unidade'],['Em análise',nf],['Idade média',dd],['% acima da meta',pill],['Encaminhadas p/ decisão',nf],['Ciclo médio',dd]],ana))}</div>
+ ${card('c9','Como ler','','',`<ul>
+ <li>A solicitação só entra na fila da PF depois da GRU compensada.</li>
+ <li><b>Em análise, não decididas</b> = Em análise + Com pendência + Aguardando decisão.</li>
+ <li><b>Em recurso</b> = Iniciar análise recurso + Recurso em análise + Recurso em decisão.</li>
+ <li><b>Decididas</b> = Deferidas + Indeferidas. <b>Canceladas / arquivadas</b> = Cancelado + Arquivado.</li>
+ <li><b>Em andamento</b> = Novo + Em análise, não decididas (sem Devolução e sem recurso).</li>
+ <li>O Analista não decide: por isso a tabela mostra “Encaminhadas p/ decisão”.</li></ul>`)}`}
+
+const REGRAS=[['Em tramitação','Soma de Novo, Em análise, Com pendência, Devolução, Aguardando decisão e os três estados de recurso'],['Novo (aguardando análise)','Solicitações com GRU compensada e análise ainda não iniciada'],['Em análise, não decididas','Em análise + Com pendência (PTFTB016.IC_STATUS_GESTAO_SOLICITACAO = RETORNADA_ANALISTA) + Aguardando decisão'],['Em andamento','Novo + Em análise, não decididas'],['Devolução ao solicitante','Estado Devolução; fica fora da contagem de prazo'],['Idade e faixas de dias','Dias entre a entrada na fila interna e a data de referência, para as solicitações em andamento'],['Acima da meta','Solicitações em andamento com mais de 21 dias'],['Entradas','Transições em PTFTB011 para o estado de entrada, após a compensação da GRU (PTFTB018_GRU), por TS_ALTERACAO no mês'],['Decididas','IC_STATUS_DESTINO = APROVADA ou REJEITADA no mês'],['Canceladas / arquivadas','IC_STATUS_DESTINO = CANCELADA no mês, mais as arquivadas'],['Unidade de distribuição','NR_UNIDADE_DISTRIBUICAO, com o filtro cdUnidades das filas; o Administrador Nacional vê todas'],['Analista atribuído','NR_CPF_ANALISTA / NR_MATRICULA_ANALISTA'],['Encaminhadas p/ decisão','PTFTB016 por NR_CPF_USUARIO_ACAO com IC_DECISAO_SUGERIDA preenchida'],['Ciclo médio','Média de dias entre o início da análise e o encaminhamento para decisão (PTFTB011)']];
+const txt=(cab,ls)=>`<div style="overflow:auto"><table><thead><tr>${cab.map(c=>`<th style="text-align:left">${c}</th>`).join('')}</tr></thead><tbody>${ls.map(l=>`<tr>${l.map(v=>`<td style="text-align:left;white-space:normal">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const dicionario=()=>`<div style="display:grid;gap:16px">${card('d1','Status × código','HU 96 / HU 97','14 estados, com o título para cada perfil',txt(['Fase','Fila do Analista','Fila de Decisão','Solicitante','Coluna / código no banco','Código'],ST.map(s=>[...s.slice(0,5),`<span class="pill ${s[5]?'ok':'warn'}">${s[5]?'confirmado':'a confirmar'}</span>`])))}
+${card('d2','Regras de cálculo dos indicadores','PTFTB009 · PTFTB011','Sempre restrito às unidades do vínculo do usuário',txt(['Indicador','Regra'],REGRAS))}</div>`;
+
+let aberto=false;
+const XIS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const CAMPOS=[['m','fComp','Competência',6],['uf','fUf','UF',''],['ui','fUni','Unidade',''],['s','fSrv','Serviço','']];
+function filtros(){const p=tab=='painel';$('#fab').hidden=!p;$('#filters').hidden=!p||!aberto;
+ $('#fab').setAttribute('aria-expanded',aberto);$('#fab').setAttribute('aria-label',(aberto?'Recolher':'Abrir')+' filtros');
+ const ativos=CAMPOS.filter(([k,,,d])=>String(F[k])!==String(d));
+ CAMPOS.forEach(([k,id,,d])=>$('#'+id).classList.toggle('on',String(F[k])!==String(d)));
+ $('#chips').innerHTML=ativos.length?ativos.map(([k,id,n])=>{const t=$('#'+id).selectedOptions[0].text;return `<button class="chip" data-clear="${k}" aria-label="Remover filtro ${n}: ${t}">${n}: ${t} ${XIS}</button>`}).join('')+'<button class="link" data-act="clear">Limpar filtros</button>':'Nenhum filtro aplicado.';
+ $('#resumo').innerHTML=`<b>${nf(agg(LINHAS.filter(l=>passa(l))).tram)}</b> solicitações em tramitação · ${MESES[F.m]}`}
+function limpar(chaves){CAMPOS.filter(c=>chaves.includes(c[0])).forEach(([k,id,,d])=>{F[k]=d;if(k=='uf'){F.ui='';unidades()}$('#'+id).value=d});render()}
+function render(){filtros();$('#app').innerHTML=tab=='painel'?painel():dicionario()}
+const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+$('#fComp').innerHTML=MESES.map((m,i)=>opt(i,i==6?m+' (parcial, até 02/12)':m)).join('');$('#fComp').value=6;
+$('#fUf').innerHTML=opt('','Todas as UFs')+Object.keys(UF_PESO).sort().map(u=>opt(u,u)).join('');
+const unidades=()=>$('#fUni').innerHTML=opt('','Todas as unidades')+UNIDADES.map((u,i)=>!F.uf||u.uf==F.uf?opt(i,u.n):'').join('');
+unidades();
+$('#fSrv').innerHTML=opt('','Todos os serviços')+SERVICOS.map(([n],i)=>opt(i,n)).join('');
+$('#filters').onchange=e=>{const k={fComp:'m',fUf:'uf',fUni:'ui',fSrv:'s'}[e.target.id];F[k]=k=='m'?+e.target.value:e.target.value;if(k=='uf'){F.ui='';unidades()}render()};
+const fecha=()=>$$('.card.full').forEach(c=>c.classList.remove('full'));
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='fab'||d.act=='panel'){aberto=!aberto;filtros()}
+ else if(d.act=='clear')limpar(CAMPOS.map(c=>c[0]))
+ else if(d.clear)limpar([d.clear])
+ else if(d.tab){tab=d.tab;$$('[data-tab]').forEach(t=>t.setAttribute('aria-selected',t==b));render()}
+ else if(d.exp)$('#'+d.exp).classList.toggle('full')
+ else if(d.dia){const f=$('.card.full')?.id;diaria=d.dia=='1';render();if(f)$('#'+f).classList.add('full')}
+ else if(d.sort){const [id,i]=d.sort.split(':'),f=$('.card.full')?.id;SORT[id]=[+i,SORT[id][0]==+i?-SORT[id][1]:-1];render();if(f)$('#'+f).classList.add('full')}};
+$('#hora').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+document.onkeydown=e=>{if(e.key=='Escape')fecha()};
+render();
+</script>
+</body>
+</html>

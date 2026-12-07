@@ -15,7 +15,7 @@
   --pf-green-600:#287831;--pf-green-100:#DDECDC;--pf-red-600:#921F2A;--pf-red-500:#BF0C1D;--pf-red-100:#F8E8EA;
   /* Semânticos */
   --bg:#F0F2F6;--surface:#fff;--nav:#1E2A47;--content:var(--pf-black-100);--muted:var(--pf-grey-600);--border:var(--pf-grey-200);
-  --action:var(--pf-blue-500);--c-novo:var(--pf-blue-500);--c-anal:var(--pf-gold-600);--c-ok:var(--pf-green-600);--c-err:var(--pf-red-500);
+  --action:var(--pf-blue-500);--c-novo:#4A7DC9;--c-anal:#E0CDA9;--c-graf-ok:#7DBB8B;--c-ok:var(--pf-green-600);--c-err:var(--pf-red-500);
   --s1:8px;--s2:16px;--s3:24px;--s4:32px;--radius:8px;--shadow:0 1px 3px rgba(17,18,19,.10);
 }
 *{box-sizing:border-box}
@@ -44,6 +44,7 @@ h1{margin:0;font-size:36px;line-height:40px;color:var(--pf-blue-600)}
 .fab{width:40px;height:40px;border-radius:50%;border:0;background:var(--action);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
 .fab:hover{background:var(--pf-blue-700)}.fab[aria-expanded=true]{background:var(--pf-blue-700);box-shadow:0 0 0 4px var(--pf-blue-100)}
 .fab[hidden]{display:none}.fab svg{width:18px;height:18px;fill:none}
+#fabLeg{width:auto;min-width:40px;border-radius:20px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .filters{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:var(--s3);padding:var(--s2) var(--s3)}
 .filters[hidden]{display:none}
 .filters-h{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
@@ -59,7 +60,19 @@ h1{margin:0;font-size:36px;line-height:40px;color:var(--pf-blue-600)}
 .chips{display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--pf-blue-100);color:var(--pf-blue-700);border:0;border-radius:16px;padding:6px 8px 6px 12px;font-size:12px;font-weight:500}
 .chip:hover{background:var(--pf-blue-200)}.chip svg{width:10px;height:10px;fill:none}
-.tabs{margin-top:var(--s2)}
+.tabbar{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin:var(--s2) 0}
+.tabbar .tabs{margin:0}
+#fabLeg,#fabLeg[aria-expanded=true]{background:none;box-shadow:none;color:var(--action)}
+#fabLeg:hover{background:var(--pf-blue-100);color:var(--pf-blue-700)}
+#fabLeg svg{width:24px;height:24px}
+#legBox{margin:0 0 var(--s2)}#legBox ul{margin-top:var(--s2)}
+#c7 th,#c7 th button,#c8 th,#c8 th button{text-transform:uppercase;font-size:11px;color:var(--pf-grey-600)}
+#c7 th,#c7 td,#c8 th,#c8 td{padding:8px 4px}
+#c7 th:first-child,#c7 td:first-child{min-width:96px}
+#c8 th:first-child,#c8 td:first-child{min-width:96px;width:104px;white-space:normal}
+#c8 .card-h{flex-wrap:nowrap}
+@media(min-width:1201px){.row.tb{grid-template-columns:minmax(0,4fr) minmax(0,3fr)}}
+#c8 td:first-child{text-transform:uppercase}
 @media(max-width:1200px){.fgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:576px){.fgrid{grid-template-columns:1fr}.filters{padding:var(--s2)}}
 .kpis{display:grid;gap:var(--s2);grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:var(--s2)}
@@ -96,6 +109,15 @@ th button{border:0;background:none;font-weight:500;padding:0}
 .legend{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;font-size:12px;margin-top:var(--s1)}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:4px}
 svg{display:block;width:100%;height:auto;font:11px Roboto,sans-serif;fill:var(--muted)}
+#c2{display:flex;flex-direction:column}
+#c1 .scroll{max-height:none}
+#c2 .card-h{flex-wrap:nowrap}#c2 .card-h p{font-size:14px}#c2 .src{font-size:12px}
+#c2 .legend{font-size:14px;margin-top:var(--s2)}
+.hbars{flex:1;display:flex;flex-direction:column;container-type:inline-size;margin-top:var(--s1)}
+.hb{flex:1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 48px;align-items:center;column-gap:var(--s1);padding:4px 0;font-size:14px;line-height:16px}
+.hb-t{display:flex;height:24px}.hb-t i{display:block;height:100%}
+.hb b{font-weight:500;text-align:right}
+@container (max-width:420px){.hb{grid-template-columns:minmax(0,1fr) 48px;row-gap:4px;padding:8px 0}.hb>span:first-child{grid-column:1/-1}}
 .seg{display:inline-flex;gap:4px;background:var(--pf-grey-100);border-radius:8px;padding:4px}
 .seg button{white-space:nowrap;border:1px solid transparent;background:none;border-radius:6px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--action)}
 .seg button[aria-pressed=true]{background:#fff;border-color:var(--action)}
@@ -128,10 +150,23 @@ ul{margin:0;padding-left:var(--s3);line-height:24px}
       </div>
       <div class="fsum"><div class="chips" id="chips"></div><span id="resumo"></span></div>
     </section>
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="painel" aria-selected="true">Painel</button>
-      <button role="tab" data-tab="dic" aria-selected="false">Dicionário de dados</button>
+    <div class="tabbar">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="painel" aria-selected="true">Painel</button>
+        <button role="tab" data-tab="dic" aria-selected="false">Dicionário de dados</button>
+      </div>
+      <button class="fab" id="fabLeg" aria-expanded="false" aria-controls="legBox" aria-label="Abrir legenda de leitura dos gráficos" title="Legenda gráficos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg><span>Legenda gráficos</span></button>
     </div>
+    <section class="filters" id="legBox" aria-labelledby="legT" hidden>
+      <div class="filters-h"><h2 id="legT">Legenda de leitura dos gráficos</h2><button class="link" data-act="leg">Recolher legenda</button></div>
+      <ul>
+ <li>A solicitação só entra na fila da PF depois da GRU compensada.</li>
+ <li><b>Em análise, não decididas</b> = Em análise + Com pendência + Aguardando decisão.</li>
+ <li><b>Em recurso</b> = Iniciar análise recurso + Recurso em análise + Recurso em decisão.</li>
+ <li><b>Decididas</b> = Deferidas + Indeferidas. <b>Canceladas / arquivadas</b> = Cancelado + Arquivado.</li>
+ <li><b>Em andamento</b> = Novo + Em análise, não decididas (sem Devolução e sem recurso).</li>
+ <li>O Analista não decide: por isso a tabela mostra “Encaminhadas p/ decisão”.</li></ul>
+    </section>
     <div id="app"></div>
   </main>
 </div>
@@ -164,7 +199,7 @@ const NOMES=['Carla','Leandro','Tânia','Olga','Natália','Waldemir','Renato','B
 const SOBRE=['Holanda','Nogueira','Viana','Uchoa','Ibiapina','Brandão','Xavier','Zanetti','Queiroz','Sousa','Peixoto','Amaral'];
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const ANALISTAS=UNIDADES.flatMap((u,ui)=>{const n=Math.max(2,Math.round(u.p*1.4)),w=[...Array(n)].map(()=>.6+rnd()),t=sum(w);
- return w.map(x=>({n:`${pick(NOMES)} ${pick(SOBRE)} ${pick(SOBRE)} (fictício)`,ui,w:x/t,age:.85+rnd()*.3,ciclo:4+Math.round(rnd()*12)}))});
+ return w.map(x=>({n:`${pick(NOMES)} ${pick(SOBRE)} ${pick(SOBRE)}`,ui,w:x/t,age:.85+rnd()*.3,ciclo:4+Math.round(rnd()*12)}))});
 
 /* ===== Modelo de status (HU 96/97) ===== */
 const ST=[ // [fase, analista, decisor, solicitante, coluna/código, confirmado]
@@ -211,6 +246,10 @@ function barras(itens,series){const W=480,L=itens.some(i=>i[0].length>3)?190:32,
   `<text x="${x+6}" y="${i*rh+15}">${nf(sum(vs))}</text>`}).join('');
  return `<svg viewBox="0 0 ${W} ${itens.length*rh+8}" role="img">${g}</svg>`}
 
+// barras em HTML: texto não encolhe com o card e as linhas preenchem a altura
+function hbarras(itens,series){const max=Math.max(1,...itens.map(i=>sum(i[1])));
+ return `<div class="hbars">${itens.map(([n,vs])=>`<div class="hb"><span>${n}</span><span class="hb-t">${vs.map((v,j)=>`<i style="width:${v/max*100}%;background:${series[j][1]}" title="${n} · ${series[j][0]}: ${nf(v)}"></i>`).join('')}</span><b>${nf(sum(vs))}</b></div>`).join('')}</div>`}
+
 /* ===== Telas ===== */
 const card=(id,titulo,fonte,sub,corpo,extra='')=>`<section class="box card" id="${id}"><div class="card-h"><div><h3>${titulo}${fonte?`<span class="src">${fonte}</span>`:''}</h3>${sub?`<p>${sub}</p>`:''}</div><div style="display:flex;gap:8px">${extra}<button class="exp" data-exp="${id}" aria-label="Expandir ${titulo}" title="Expandir (Esc fecha)">⤢</button></div></div>${corpo}</section>`;
 const LAYERS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>';
@@ -238,9 +277,9 @@ function painel(){
  const dm=du.map((d,i)=>{const m=d.getMonth()-5,r=porMes[m],ruido=1+Math.sin(i*1.7)*.04,k=m==6?2:21;return{l:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`,novo:r.novo*ruido,anal:r.anal*(2-ruido),ent:r.ent/k*ruido,dec:r.dec/k*(2-ruido)}});
  const evo=diaria?colunas(dm.map(d=>d.l),[['Novo',cN,dm.map(d=>d.novo)],['Em análise',cA,dm.map(d=>d.anal)]],{empilhado:true})
    :colunas(MESES,[['Novo',cN,porMes.map(r=>r.novo)],['Em análise',cA,porMes.map(r=>r.anal)]],{empilhado:true});
- const cF=['var(--pf-grey-400)','var(--c-ok)','var(--pf-blue-700)'];
+ const cF=['var(--pf-grey-400)','var(--c-graf-ok)','var(--c-novo)'];
  const flS=diaria?[['Entradas',cF[0],dm.map(d=>d.ent)],['Decididas',cF[1],dm.map(d=>d.dec)]]:[['Entradas',cF[0],porMes.map(r=>r.ent)],['Decididas',cF[1],porMes.map(r=>r.dec)],['Canceladas / arquivadas',cF[2],porMes.map(r=>r.enc)]];
- const faixas=['0–7 dias','8–21 dias','22–42 dias','43–60 dias','61+ dias'],cfx=faixas.map((_,i)=>i<2?'var(--c-ok)':'var(--c-err)');
+ const faixas=['0–7 dias','8–21 dias','22–42 dias','43–60 dias','61+ dias'],cfx=faixas.map((_,i)=>i<2?'var(--c-graf-ok)':'var(--c-err)');
  const ufs=grupo(atual,l=>UNIDADES[l.ui].uf).sort((x,y)=>y.and-x.and).slice(0,15);
  const un=grupo(atual,l=>l.ui),rank=un.map(r=>[UNIDADES[r.k].n,r.novo,r.anal,r.and,r.dec,Math.round(r.idade),r.and?r.acima/r.and*100:0]);
  const porU=new Map(un.map(r=>[r.k,r]));
@@ -262,30 +301,25 @@ function painel(){
  ${kpi('Decididas'+p,nf(a.dec),pd('dec'),`${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`)}
  ${kpi('Canceladas / arquivadas'+p,nf(a.enc),pd('enc',1),`${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`)}</div>
  <div class="row">${card('c1','Serviço × status','PTFTB009 · PTFTB004','Estoque por status, mais decididas e canceladas / arquivadas na competência',tSrv)}
- ${card('c2','Em andamento por serviço','PTFTB009','Novo × Em análise (não decididas)',barras(srv.map(r=>[SERVICOS[r.k][0],[r.novo,r.anal]]),SER)+legenda(SER))}</div>
+ ${card('c2','Em andamento por serviço','PTFTB009','Novo × Em análise (não decididas)',hbarras(srv.map(r=>[SERVICOS[r.k][0],[r.novo,r.anal]]),SER)+legenda(SER))}</div>
  <div class="row">${card('c3','Evolução do estoque','PTFTB011','Novo × Em análise (respeita todos os filtros, exceto competência)',evo+legenda(SER),seg)}
- ${card('c4','Tempo em andamento, por faixa de dias','PTFTB009','Dias desde a entrada na fila interna. Vermelho (22 dias ou mais) = acima da meta de 21 dias',colunas(faixas,[['Solicitações','',a.fx]],{cores:cfx})+legenda([['Dentro da meta','var(--c-ok)'],['Acima da meta','var(--c-err)']]))}</div>
+ ${card('c4','Tempo em andamento, por faixa de dias','PTFTB009','Dias desde a entrada na fila interna. Vermelho (22 dias ou mais) = acima da meta de 21 dias',colunas(faixas,[['Solicitações','',a.fx]],{cores:cfx})+legenda([['Dentro da meta','var(--c-graf-ok)'],['Acima da meta','var(--c-err)']]))}</div>
  <div class="row">${card('c5','Fluxo: entradas × decididas'+(diaria?'':' × canceladas / arquivadas'),'PTFTB011 · PTFTB018_GRU',diaria?'Por dia útil':'Por mês — dez/26 é parcial (até 02/12/2026)',colunas(diaria?dm.map(d=>d.l):MESES,flS)+legenda(flS))}
  ${card('c6','Por UF','NR_UNIDADE_DISTRIBUICAO','Em andamento (Novo + Em análise) — 15 UFs com mais solicitações',barras(ufs.map(r=>[r.k,[r.and]]),[['Em andamento',cA]]))}</div>
- <div class="row eq">${card('c7','Ranking por unidade de distribuição','NR_UNIDADE_DISTRIBUICAO','Clique no cabeçalho para ordenar',tabela('rank',[['Unidade'],['Novo',nf],['Em análise',nf],['Em andamento',nf],['Decididas',nf],['Idade média',dd],['% acima da meta',pill]],rank))}
- ${card('c8','Analista atribuído','NR_CPF_ANALISTA',`${nf(ana.length)} analistas com solicitação em análise. ${nf(a.novo)} em Novo ainda sem analista.`,tabela('ana',[['Analista'],['Unidade'],['Em análise',nf],['Idade média',dd],['% acima da meta',pill],['Encaminhadas p/ decisão',nf],['Ciclo médio',dd]],ana))}</div>
- ${card('c9','Como ler','','',`<ul>
- <li>A solicitação só entra na fila da PF depois da GRU compensada.</li>
- <li><b>Em análise, não decididas</b> = Em análise + Com pendência + Aguardando decisão.</li>
- <li><b>Em recurso</b> = Iniciar análise recurso + Recurso em análise + Recurso em decisão.</li>
- <li><b>Decididas</b> = Deferidas + Indeferidas. <b>Canceladas / arquivadas</b> = Cancelado + Arquivado.</li>
- <li><b>Em andamento</b> = Novo + Em análise, não decididas (sem Devolução e sem recurso).</li>
- <li>O Analista não decide: por isso a tabela mostra “Encaminhadas p/ decisão”.</li></ul>`)}`}
+ <div class="row tb">${card('c7','Ranking por unidade de distribuição','NR_UNIDADE_DISTRIBUICAO','Clique no cabeçalho para ordenar',tabela('rank',[['Unidade'],['Novo',nf],['Em análise',nf],['Em andamento',nf],['Decididas',nf],['Idade média',dd],['% acima meta',pill]],rank))}
+ ${card('c8','Responsável pelo processo','NR_CPF_ANALISTA',`${nf(ana.length)} responsáveis com solicitação em análise. ${nf(a.novo)} em Novo ainda sem responsável atribuído. Nomes fictícios.`,tabela('ana',[['Responsável'],['Unidade'],['Em análise',nf],['Idade méd.',dd],['% acima meta',pill],['Encaminhadas p/ decisão',nf],['Ciclo médio',dd]],ana))}</div>`}
 
-const REGRAS=[['Em tramitação','Soma de Novo, Em análise, Com pendência, Devolução, Aguardando decisão e os três estados de recurso'],['Novo (aguardando análise)','Solicitações com GRU compensada e análise ainda não iniciada'],['Em análise, não decididas','Em análise + Com pendência (PTFTB016.IC_STATUS_GESTAO_SOLICITACAO = RETORNADA_ANALISTA) + Aguardando decisão'],['Em andamento','Novo + Em análise, não decididas'],['Devolução ao solicitante','Estado Devolução; fica fora da contagem de prazo'],['Idade e faixas de dias','Dias entre a entrada na fila interna e a data de referência, para as solicitações em andamento'],['Acima da meta','Solicitações em andamento com mais de 21 dias'],['Entradas','Transições em PTFTB011 para o estado de entrada, após a compensação da GRU (PTFTB018_GRU), por TS_ALTERACAO no mês'],['Decididas','IC_STATUS_DESTINO = APROVADA ou REJEITADA no mês'],['Canceladas / arquivadas','IC_STATUS_DESTINO = CANCELADA no mês, mais as arquivadas'],['Unidade de distribuição','NR_UNIDADE_DISTRIBUICAO, com o filtro cdUnidades das filas; o Administrador Nacional vê todas'],['Analista atribuído','NR_CPF_ANALISTA / NR_MATRICULA_ANALISTA'],['Encaminhadas p/ decisão','PTFTB016 por NR_CPF_USUARIO_ACAO com IC_DECISAO_SUGERIDA preenchida'],['Ciclo médio','Média de dias entre o início da análise e o encaminhamento para decisão (PTFTB011)']];
+const REGRAS=[['Em tramitação','Soma de Novo, Em análise, Com pendência, Devolução, Aguardando decisão e os três estados de recurso'],['Novo (aguardando análise)','Solicitações com GRU compensada e análise ainda não iniciada'],['Em análise, não decididas','Em análise + Com pendência (PTFTB016.IC_STATUS_GESTAO_SOLICITACAO = RETORNADA_ANALISTA) + Aguardando decisão'],['Em andamento','Novo + Em análise, não decididas'],['Devolução ao solicitante','Estado Devolução; fica fora da contagem de prazo'],['Idade e faixas de dias','Dias entre a entrada na fila interna e a data de referência, para as solicitações em andamento'],['Acima da meta','Solicitações em andamento com mais de 21 dias'],['Entradas','Transições em PTFTB011 para o estado de entrada, após a compensação da GRU (PTFTB018_GRU), por TS_ALTERACAO no mês'],['Decididas','IC_STATUS_DESTINO = APROVADA ou REJEITADA no mês'],['Canceladas / arquivadas','IC_STATUS_DESTINO = CANCELADA no mês, mais as arquivadas'],['Unidade de distribuição','NR_UNIDADE_DISTRIBUICAO, com o filtro cdUnidades das filas; o Administrador Nacional vê todas'],['Responsável pelo processo','NR_CPF_ANALISTA / NR_MATRICULA_ANALISTA'],['Encaminhadas p/ decisão','PTFTB016 por NR_CPF_USUARIO_ACAO com IC_DECISAO_SUGERIDA preenchida'],['Ciclo médio','Média de dias entre o início da análise e o encaminhamento para decisão (PTFTB011)']];
 const txt=(cab,ls)=>`<div style="overflow:auto"><table><thead><tr>${cab.map(c=>`<th style="text-align:left">${c}</th>`).join('')}</tr></thead><tbody>${ls.map(l=>`<tr>${l.map(v=>`<td style="text-align:left;white-space:normal">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const dicionario=()=>`<div style="display:grid;gap:16px">${card('d1','Status × código','HU 96 / HU 97','14 estados, com o título para cada perfil',txt(['Fase','Fila do Analista','Fila de Decisão','Solicitante','Coluna / código no banco','Código'],ST.map(s=>[...s.slice(0,5),`<span class="pill ${s[5]?'ok':'warn'}">${s[5]?'confirmado':'a confirmar'}</span>`])))}
 ${card('d2','Regras de cálculo dos indicadores','PTFTB009 · PTFTB011','Sempre restrito às unidades do vínculo do usuário',txt(['Indicador','Regra'],REGRAS))}</div>`;
 
-let aberto=false;
+let aberto=false,legAberta=false;
 const XIS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 const CAMPOS=[['m','fComp','Competência',6],['uf','fUf','UF',''],['ui','fUni','Unidade',''],['s','fSrv','Serviço','']];
-function filtros(){const p=tab=='painel';$('#fab').hidden=!p;$('#filters').hidden=!p||!aberto;
+function filtros(){const p=tab=='painel';$('#fabLeg').hidden=!p;$('#legBox').hidden=!p||!legAberta;
+ $('#fabLeg').setAttribute('aria-expanded',legAberta);$('#fabLeg').setAttribute('aria-label',(legAberta?'Recolher':'Abrir')+' legenda de leitura dos gráficos');
+ $('#fab').hidden=!p;$('#filters').hidden=!p||!aberto;
  $('#fab').setAttribute('aria-expanded',aberto);$('#fab').setAttribute('aria-label',(aberto?'Recolher':'Abrir')+' filtros');
  const ativos=CAMPOS.filter(([k,,,d])=>String(F[k])!==String(d));
  CAMPOS.forEach(([k,id,,d])=>$('#'+id).classList.toggle('on',String(F[k])!==String(d)));
@@ -303,6 +337,7 @@ $('#filters').onchange=e=>{const k={fComp:'m',fUf:'uf',fUni:'ui',fSrv:'s'}[e.tar
 const fecha=()=>$$('.card.full').forEach(c=>c.classList.remove('full'));
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id=='fab'||d.act=='panel'){aberto=!aberto;filtros()}
+ else if(b.id=='fabLeg'||d.act=='leg'){legAberta=!legAberta;filtros()}
  else if(d.act=='clear')limpar(CAMPOS.map(c=>c[0]))
  else if(d.clear)limpar([d.clear])
  else if(d.tab){tab=d.tab;$$('[data-tab]').forEach(t=>t.setAttribute('aria-selected',t==b));render()}

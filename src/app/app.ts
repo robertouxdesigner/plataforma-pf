@@ -1,26 +1,21 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Ico } from './ico';
+import { Component, inject } from '@angular/core';
+import { Dictionary } from './dictionary';
+import { Filters } from './filters';
+import { Panel } from './panel';
+import { Store } from './store';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Ico],
-  template: `<header class="topbar">
-      <div class="logo"><sup>PF/</sup>Portal PF</div>
-      <div class="user">
-        <div class="user-info">James David Gordon<small>Unidade: NUCRIM/SETEC/SR/PF/RJ</small></div>
-        <div class="avatar" aria-hidden="true">JG</div>
-        <div class="bell" aria-label="9 notificações"><app-ico n="bell" [s]="20" style="color: #fff" /><b>9+</b></div>
-      </div>
-    </header>
-    <div class="layout">
-      <nav class="side" aria-label="Principal">
-        <a href="#"><app-ico n="queue" [s]="16" />Fila de Trabalho</a>
-        <a href="#"><app-ico n="search" [s]="16" />Relatórios</a>
-        <a href="#"><app-ico n="chart" [s]="16" />Construtor de Fórmulas</a>
-        <a href="#" aria-current="page"><app-ico n="lock" [s]="16" />Administração</a>
-      </nav>
-      <main id="app" aria-live="polite"><router-outlet /></main>
-    </div>`,
+  imports: [Filters, Panel, Dictionary],
+  templateUrl: './app.html',
+  host: { '(document:keydown.escape)': 'store.expandido.set("")' },
 })
-export class App {}
+export class App {
+  protected readonly store = inject(Store);
+  protected readonly hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  protected abrir(tab: 'painel' | 'dic') {
+    this.store.tab.set(tab);
+    this.store.expandido.set('');
+  }
+}

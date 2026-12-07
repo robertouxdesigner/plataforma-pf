@@ -1,89 +1,113 @@
-/* Dados de exemplo (sintéticos, gerados localmente).
-   Os números NÃO são dados reais: troque DATA por sua fonte. */
-export const MONTHS = ['dez/25', 'jan/26', 'fev/26', 'mar/26', 'abr/26', 'mai/26', 'jun/26', 'jul/26', 'ago/26', 'set/26', 'out/26', 'nov/26'];
-export const STATUSES = ['Deferido', 'Tramitação automática', 'Em análise', 'Indeferido', 'Restituído arquivado', 'Pronto para Análise', 'Restituído ativo'];
-export const CONC = new Set(['Deferido', 'Tramitação automática', 'Indeferido', 'Restituído arquivado']);
+// Dados 100% fictícios (semente fixa) e agregações do painel.
+export const nf = (n: number) => Math.round(n).toLocaleString('pt-BR');
+export const pct = (a: number, b: number) => (b ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '0%');
+export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
-export type Svc = [sigla: string, nome: string, peso: number, icon?: string];
-export interface Theme { abbr: string; icon: string; svc: Svc[] }
+let seed = 20261204;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-export const THEMES: Record<string, Theme> = {
-  'Armas': { abbr: 'AR', icon: 'gun', svc: [['AA', 'Autorização para Aquisição', 4821, 'gun'], ['GT', 'Guia de Tráfego', 8532, 'truck'], ['CR', 'Concessão de CR', 1400, 'cert'], ['CRAF', 'Registro/Emissão de CRAF', 2118, 'wallet'], ['AP', 'Apostilamento', 1245, 'doc'], ['RCRAF', 'Renovação de CRAF', 5103, 'renew'], ['RCR', 'Revalidação de CR', 942, 'shield'], ['CCR', 'Cancelamento de CR', 233, 'cancel']] },
-  'Adoção Internacional': { abbr: 'AI', icon: 'heart', svc: [['HA', 'Habilitação para Adoção', 80], ['PA', 'Acompanhamento Pós-Adoção', 60]] },
-  'Segurança Aeroportuária': { abbr: 'SA', icon: 'plane', svc: [['CA', 'Credencial Aeroportuária', 120], ['PS', 'Plano de Segurança Aeroportuária', 70]] },
-  'Segurança Portuário': { abbr: 'SP', icon: 'anchor', svc: [['CP', 'Credencial Portuária', 100], ['PP', 'Plano de Segurança Portuária', 60]] },
-  'Antecedentes Criminais': { abbr: 'AC', icon: 'doc', svc: [['CAC', 'Emitir Certidão de Antecedentes Criminais', 3954], ['VCA', 'Validar Certidão de Antecedentes Criminais', 600]] },
-  'Migração': { abbr: 'MG', icon: 'globe', svc: [['SAR', 'Solicitar autorização de residência', 1887], ['RAR', 'Renovar autorização de residência', 900], ['TAR', 'Transformar autorização de residência', 500], ['CRNM', 'Emissão de CRNM', 700], ['ACM', 'Atualizações cadastrais migratórias', 350]] },
-  'Passaporte': { abbr: 'PP', icon: 'passport', svc: [['PC', 'Emissão de Passaporte Comum', 7842], ['PE', 'Passaporte de Emergência', 400], ['PES', 'Passaporte para Estrangeiro', 300], ['LP', 'Laissez-Passer', 90], ['OD', 'Outros documentos de viagem', 120]] },
-  'Produtos Químicos': { abbr: 'PQ', icon: 'flask', svc: [['CPQ', 'Cadastro para Controle de Produtos Químicos', 687], ['LPQ', 'Licença para Controle de Produtos Químicos', 450], ['RL', 'Renovação de licença', 300], ['ACE', 'Atualização cadastral de empresa controlada', 150]] },
-  'Segurança Privada': { abbr: 'SV', icon: 'shield', svc: [['AF', 'Autorização de funcionamento', 260], ['CRG', 'Certificado de Regularidade', 182], ['GTA', 'Guia de Transporte de Armas, Munições e Petrechos', 220], ['AC', 'Alteração cadastral', 140], ['RA', 'Renovação de autorização', 130], ['EA', 'Encerramento das atividades', 60], ['CRE', 'Consulta de regularidade', 210]] },
-  'Empresas com Armamento': { abbr: 'EA', icon: 'building', svc: [['GTE', 'Guia de transporte de armas', 160], ['CAE', 'Controle de armamento corporativo', 110], ['AVS', 'Autorizações vinculadas à segurança privada', 90]] },
-};
+export const MESES = ['jun/26', 'jul/26', 'ago/26', 'set/26', 'out/26', 'nov/26', 'dez/26'];
+export const MES_ATUAL = MESES.length - 1; // dez/26, parcial até 02/12/2026
+const CRESC = [0.62, 0.7, 0.78, 0.86, 0.94, 1, 1.01];
+const PARCIAL = 2 / 22;
 
-export interface ServiceInfo { t: string; sigla: string; nome: string; w: number; icon: string }
-export const ALL: ServiceInfo[] = Object.entries(THEMES).flatMap(([t, th]) =>
-  th.svc.map((x) => ({ t, sigla: x[0], nome: x[1], w: x[2], icon: x[3] ?? th.icon })),
+const SERVICOS_PESO: [string, number][] = [
+  ['Aquisição de Arma de Fogo', 0.255],
+  ['Registro de Arma de Fogo', 0.225],
+  ['Renovação de Registro de Arma de Fogo', 0.155],
+  ['Guia de Tráfego de Arma de Fogo', 0.11],
+  ['Porte de Arma de Fogo', 0.085],
+  ['Transferência de Registro de Arma de Fogo', 0.072],
+  ['Segunda Via de Documento', 0.05],
+  ['Registro de Ocorrência de Arma de Fogo', 0.028],
+  ['Solicitação de Acesso Externo', 0.02],
+];
+export const SERVICOS = SERVICOS_PESO.map(([n]) => n);
+
+const UF_PESO: Record<string, number> = { SP: 14, MG: 10, RS: 10, RJ: 8, PR: 8, BA: 6, CE: 6, PE: 5, GO: 4, PA: 4, PB: 3, SC: 3, MA: 2.6, ES: 2.4, PI: 2, AL: 2, DF: 1.8, MT: 1.6, MS: 1.5, AM: 1.3, RN: 1.3, SE: 1, RO: 0.9, TO: 0.8, AC: 0.6, AP: 0.5, RR: 0.5 };
+export const UFS = Object.keys(UF_PESO).sort();
+const EXTRA: Record<string, string[]> = { SP: ['DPF/CAS/SP', 'DPF/SOD/SP'], MG: ['DPF/UDI/MG'], RS: ['DPF/CXS/RS'], PR: ['DPF/LDA/PR'], RJ: ['DPF/NIG/RJ'], PE: ['DPF/CRU/PE'], BA: ['DPF/VDC/BA'] };
+
+export const UNIDADES = Object.entries(UF_PESO)
+  .flatMap(([uf, p]) => {
+    const ex = EXTRA[uf] || [];
+    return [
+      { n: 'SR/PF/' + uf, uf, p: p * (ex.length ? 0.7 : 1) },
+      ...ex.map((n) => ({ n, uf, p: (p * 0.3) / ex.length })),
+    ];
+  })
+  .map((u) => ({ ...u, lento: rnd() }));
+
+const TOT_P = sum(UNIDADES.map((u) => u.p));
+const MID = [4, 15, 32, 51, 75]; // idade representativa de cada faixa
+
+export interface Linha {
+  m: number;
+  ui: number;
+  s: number;
+  st: Record<'NOVO' | 'EMAN' | 'PEND' | 'AGDE' | 'DEVO' | 'REC1' | 'REC2' | 'REC3', number>;
+  fx: number[];
+  fl: Record<'ent' | 'def' | 'ind' | 'canc' | 'arq', number>;
+}
+
+export const LINHAS: Linha[] = [];
+MESES.forEach((_, m) =>
+  UNIDADES.forEach((u, ui) =>
+    SERVICOS_PESO.forEach(([, ps], s) => {
+      const base = 20000 * CRESC[m] * (u.p / TOT_P) * ps * (0.85 + rnd() * 0.3);
+      const v = (f: number) => Math.round(base * f * (0.85 + rnd() * 0.3));
+      const st = { NOVO: v(0.208), EMAN: v(0.33), PEND: v(0.05), AGDE: v(0.083), DEVO: v(0.314), REC1: v(0.005), REC2: v(0.006), REC3: v(0.004) };
+      const and = st.NOVO + st.EMAN + st.PEND + st.AGDE;
+      const l = u.lento * 0.14;
+      const fx = [0.49 - l, 0.3 - l / 3, 0.13 + l / 2, 0.055 + l / 2, 0.025 + l / 3].map((f) => Math.round(and * f));
+      fx[0] += and - sum(fx);
+      const k = m == MES_ATUAL ? PARCIAL : 1;
+      const fl = (f: number) => Math.round(base * f * k * (0.85 + rnd() * 0.3));
+      LINHAS.push({ m, ui, s, st, fx, fl: { ent: fl(0.9), def: fl(0.52), ind: fl(0.13), canc: fl(0.17), arq: fl(0.07) } });
+    }),
+  ),
 );
-export const TN = Object.keys(THEMES);
 
-export const UFW: Record<string, number> = { SP: 580, RJ: 450, MG: 290, DF: 245, RS: 238, PR: 222, GO: 181, BA: 166, PE: 139, AM: 104, PA: 95, CE: 90, SC: 85, MT: 76, ES: 65, MS: 58, MA: 51, PB: 47, RN: 44, AL: 38, PI: 34, RO: 29, TO: 26, SE: 23, AC: 18, AP: 13, RR: 9 };
-export const UFS = Object.keys(UFW);
-export const UNITS: Record<string, string[]> = {};
-UFS.forEach((u) => (UNITS[u] = ['SR/PF/' + u]));
-UNITS['SP'].push('DPF/SOC/SP', 'DPF/STS/SP');
-UNITS['RJ'].push('DPF/CAF/RJ');
-export const GRID: Record<string, [number, number]> = { RR: [0, 3], AP: [0, 4], AM: [1, 2], PA: [1, 3], MA: [1, 4], CE: [1, 5], RN: [1, 6], AC: [2, 1], RO: [2, 2], MT: [2, 3], TO: [2, 4], PI: [2, 5], PB: [2, 6], MS: [3, 2], GO: [3, 3], DF: [3, 4], BA: [4, 7], PE: [3, 6], AL: [3, 7], SP: [4, 3], MG: [4, 4], ES: [4, 5], SE: [4, 6], PR: [5, 3], RJ: [5, 4], SC: [6, 3], RS: [7, 3] };
+const NOMES = ['Carla', 'Leandro', 'Tânia', 'Olga', 'Natália', 'Waldemir', 'Renato', 'Bianca', 'Cícero', 'Débora', 'Elias', 'Fabiana', 'Gilberto', 'Heloísa', 'Ivan', 'Jussara'];
+const SOBRE = ['Holanda', 'Nogueira', 'Viana', 'Uchoa', 'Ibiapina', 'Brandão', 'Xavier', 'Zanetti', 'Queiroz', 'Sousa', 'Peixoto', 'Amaral'];
+const pick = (a: string[]) => a[Math.floor(rnd() * a.length)];
 
-export interface Row {
-  t: string; s: string; uf: string; u: string; m: number; dd: number;
-  gru: boolean; auto: boolean; d: number | null; age: number | null; st: string;
-}
+export const ANALISTAS = UNIDADES.flatMap((u, ui) => {
+  const n = Math.max(2, Math.round(u.p * 1.4));
+  const w = [...Array(n)].map(() => 0.6 + rnd());
+  const t = sum(w);
+  return w.map((x) => ({ n: `${pick(NOMES)} ${pick(SOBRE)} ${pick(SOBRE)}`, ui, w: x / t, age: 0.85 + rnd() * 0.3, ciclo: 4 + Math.round(rnd() * 12) }));
+});
 
-function rng(a: number) {
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const R = rng(20261112);
-const R2 = rng(99);
-export const DMAX = Math.min(28, new Date().getDate());
-
-function pick<T>(items: T[], w: number[]): T {
-  let s = 0;
-  w.forEach((x) => (s += x));
-  let r = R() * s;
-  for (let i = 0; i < items.length; i++) {
-    r -= w[i];
-    if (r <= 0) return items[i];
+export function agg(ls: Linha[]) {
+  const r = { novo: 0, anal: 0, devo: 0, rec: 0, def: 0, ind: 0, canc: 0, arq: 0, ent: 0, fx: [0, 0, 0, 0, 0], and: 0, tram: 0, dec: 0, enc: 0, idade: 0, acima: 0 };
+  for (const { st, fl, fx } of ls) {
+    r.novo += st.NOVO;
+    r.anal += st.EMAN + st.PEND + st.AGDE;
+    r.devo += st.DEVO;
+    r.rec += st.REC1 + st.REC2 + st.REC3;
+    r.def += fl.def;
+    r.ind += fl.ind;
+    r.canc += fl.canc;
+    r.arq += fl.arq;
+    r.ent += fl.ent;
+    fx.forEach((v, i) => (r.fx[i] += v));
   }
-  return items[items.length - 1];
+  r.and = r.novo + r.anal;
+  r.tram = r.and + r.devo + r.rec;
+  r.dec = r.def + r.ind;
+  r.enc = r.canc + r.arq;
+  r.idade = r.and ? sum(r.fx.map((v, i) => v * MID[i])) / r.and : 0;
+  r.acima = r.fx[2] + r.fx[3] + r.fx[4];
+  return r;
 }
 
-const UBIAS: Record<string, number> = {};
-Object.values(UNITS).flat().forEach((u) => (UBIAS[u] = R() * 20 - 5));
-const MW = MONTHS.map((_, i) => 3 + i * 0.5);
-
-export const DATA: Row[] = [];
-for (let i = 0; i < 3416; i++) {
-  const sv = pick(ALL, ALL.map((x) => x.w));
-  const t = sv.t, s = sv.nome;
-  const uf = pick(UFS, UFS.map((k) => UFW[k]));
-  const ul = UNITS[uf];
-  const u = ul[R() < 0.75 ? 0 : Math.floor(R() * ul.length)];
-  const m = pick(MONTHS.map((_, k) => k), MW);
-  const rec = 11 - m;
-  const ativo = R() < 0.02 + Math.pow(m / 11, 2) * 0.6;
-  const r: Row = { t, s, uf, u, m, dd: 1 + Math.floor(R2() * (m === 11 ? DMAX : 28)), gru: R() < 0.07, auto: false, d: null, age: null, st: '' };
-  if (ativo) {
-    r.st = pick(['Em análise', 'Pronto para Análise', 'Restituído ativo'], [5, 3, 2]);
-    r.age = Math.floor(R() * 30) + rec * 26;
-  } else {
-    r.st = pick(['Deferido', 'Tramitação automática', 'Indeferido', 'Restituído arquivado'], [44, 32, 6, 18]);
-    r.auto = r.st === 'Tramitação automática';
-    r.d = r.auto ? 1 : Math.min(95, Math.max(6, Math.round(33 + UBIAS[u] + (R() + R() + R() - 1.5) * 14)));
+export function grupo<K>(ls: Linha[], key: (l: Linha) => K) {
+  const m = new Map<K, Linha[]>();
+  for (const l of ls) {
+    const k = key(l);
+    if (m.has(k)) m.get(k)!.push(l);
+    else m.set(k, [l]);
   }
-  DATA.push(r);
+  return [...m].map(([k, v]) => ({ k, ...agg(v) }));
 }

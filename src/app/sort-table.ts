@@ -1,0 +1,58 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { nf } from './data';
+import { Store } from './store';
+
+export interface Coluna {
+  nome: string;
+  tipo?: 'num' | 'dias' | 'pct';
+}
+export type Celula = string | number;
+
+@Component({
+  selector: 'div[appSortTable]',
+  host: { class: 'scroll' },
+  template: `<table>
+    <thead>
+      <tr>
+        @for (c of colunas(); track c.nome; let i = $index) {
+          <th [attr.aria-sort]="i === col() ? (dir() > 0 ? 'ascending' : 'descending') : 'none'">
+            <button type="button" (click)="store.ordenar(tabela(), i)">{{ c.nome }}{{ i === col() ? (dir() > 0 ? ' ▲' : ' ▼') : '' }}</button>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of ordenadas(); track $index) {
+        <tr>
+          @for (v of l; track $index; let i = $index) {
+            <td>
+              @switch (colunas()[i].tipo) {
+                @case ('pct') {<span class="pill" [class]="faixa(v)">{{ arredonda(v) }}%</span>}
+                @case ('num') { {{ numero(v) }} }
+                @case ('dias') { {{ v }}d }
+                @default { {{ v }} }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>`,
+})
+export class SortTable {
+  readonly tabela = input.required<'rank' | 'ana'>();
+  readonly colunas = input.required<Coluna[]>();
+  readonly linhas = input.required<Celula[][]>();
+  protected readonly store = inject(Store);
+
+  protected readonly col = computed(() => this.store.ordem()[this.tabela()][0]);
+  protected readonly dir = computed(() => this.store.ordem()[this.tabela()][1]);
+  protected readonly ordenadas = computed(() => {
+    const c = this.col(), d = this.dir();
+    return [...this.linhas()].sort((a, b) => (typeof a[c] == 'string' ? (a[c] as string).localeCompare(b[c] as string) : (a[c] as number) - (b[c] as number)) * d);
+  });
+
+  protected numero = (v: Celula) => nf(+v);
+  protected arredonda = (v: Celula) => Math.round(+v);
+  protected faixa = (v: Celula) => (+v <= 32 ? 'ok' : +v <= 45 ? 'warn' : 'err');
+}

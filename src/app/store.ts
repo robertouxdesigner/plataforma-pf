@@ -1,50 +1,55 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { DATA, MONTHS, Row, THEMES, UNITS } from './data';
+import { LINHAS, Linha, MESES, MES_ATUAL, SERVICOS, UNIDADES, agg } from './data';
 
-export interface Filters { tema: string; servico: string; status: string; uf: string; unidade: string; periodo: string; heroM: string }
-export const KEY: Record<string, keyof Row> = { tema: 't', servico: 's', status: 'st', uf: 'uf', unidade: 'u' };
-export const LABEL: Record<string, string> = { tema: 'Tema', servico: 'Serviço', status: 'Status', uf: 'UF', unidade: 'Unidade PF' };
-export const allSvcNames = (t: string) => (t ? THEMES[t].svc : Object.values(THEMES).flatMap((x) => x.svc)).map((x) => x[1]);
+export type Campo = 'm' | 'uf' | 'ui' | 's';
+const PADRAO: Record<Campo, string> = { m: String(MES_ATUAL), uf: '', ui: '', s: '' };
+const ROTULO: Record<Campo, string> = { m: 'Competência', uf: 'UF', ui: 'Unidade', s: 'Serviço' };
 
 @Injectable({ providedIn: 'root' })
 export class Store {
-  readonly f = signal<Filters>({ tema: '', servico: '', status: '', uf: '', unidade: '', periodo: '12', heroM: String(new Date().getMonth()) });
-  readonly view = signal<'grafico' | 'tabela'>('grafico');
-  readonly evo = signal<'macro' | 'op'>('macro');
-  readonly open = signal(false);
-  readonly allSvc = signal(false);
-  readonly allView = signal(false);
-  readonly collapsed = signal(false);
-  readonly topAll = signal(false);
-  readonly tabsOpen = signal(false);
-  readonly attn = signal<number | null>(null);
-  readonly sort = signal<{ k: string; dir: number }>({ k: 'concl', dir: -1 });
+  readonly filtro = signal({ ...PADRAO });
+  readonly tab = signal<'painel' | 'dic'>('painel');
+  readonly filtroAberto = signal(false);
+  readonly legendaAberta = signal(false);
+  readonly diaria = signal(false);
+  readonly expandido = signal('');
+  readonly ordem = signal<Record<string, [number, number]>>({ rank: [3, -1], ana: [2, -1] });
 
-  readonly active = computed(() => Object.keys(KEY).filter((k) => (this.f() as unknown as Record<string, string>)[k]));
-  readonly rows = computed(() => this.sel());
+  readonly mes = computed(() => +this.filtro().m);
+  readonly atual = computed(() => LINHAS.filter((l) => this.passa(l)));
+  readonly todos = computed(() => LINHAS.filter((l) => this.passa(l, true)));
+  readonly total = computed(() => agg(this.atual()));
+  readonly competencia = computed(() => MESES[this.mes()]);
 
-  /** Processos filtrados; `skip` ignora um filtro (usado por gráficos que o controlam). */
-  sel(skip?: string): Row[] {
-    const f = this.f() as unknown as Record<string, string>, from = 12 - +f['periodo'];
-    return DATA.filter((r) => (skip === 'periodo' || r.m >= from) && Object.keys(KEY).every((k) => k === skip || !f[k] || (r[KEY[k]] as string) === f[k]));
+  readonly ativos = computed(() =>
+    (Object.keys(PADRAO) as Campo[])
+      .filter((k) => this.filtro()[k] !== PADRAO[k])
+      .map((k) => {
+        const v = this.filtro()[k];
+        const texto = k == 'm' ? MESES[+v] : k == 'uf' ? v : k == 'ui' ? UNIDADES[+v].n : SERVICOS[+v];
+        return { k, nome: ROTULO[k], texto };
+      }),
+  );
+
+  alterar(k: Campo, v: string) {
+    this.filtro.update((f) => ({ ...f, [k]: v, ...(k == 'uf' ? { ui: '' } : {}) }));
+    this.expandido.set('');
   }
-  setF(k: keyof Filters, v: string) {
-    const f = { ...this.f(), [k]: v } as Filters;
-    if (k === 'tema') {
-      this.allView.set(false);
-      if (f.servico && !allSvcNames(v).includes(f.servico)) f.servico = '';
-      this.allSvc.set(false);
-    }
-    if (k === 'uf' && f.unidade && f.uf && !UNITS[f.uf].includes(f.unidade)) f.unidade = '';
-    if (k === 'unidade' && v) f.uf = v.split('/').pop() as string;
-    this.f.set(f);
+  limpar(k?: Campo) {
+    if (k) this.alterar(k, PADRAO[k]);
+    else this.filtro.set({ ...PADRAO });
   }
-  toggleF(k: keyof Filters, v: string) {
-    if (k === 'servico') this.allView.set(false);
-    this.setF(k, this.f()[k] === v ? '' : v);
+  ordenar(id: string, i: number) {
+    this.ordem.update((o) => ({ ...o, [id]: [i, o[id][0] == i ? -o[id][1] : -1] }));
   }
-  clearAll() {
-    this.f.update((f) => ({ ...f, tema: '', servico: '', status: '', uf: '', unidade: '' }));
+
+  private passa(l: Linha, semMes = false) {
+    const f = this.filtro();
+    return (
+      (semMes || l.m == +f.m) &&
+      (f.uf == '' || UNIDADES[l.ui].uf == f.uf) &&
+      (f.ui === '' || l.ui == +f.ui) &&
+      (f.s === '' || l.s == +f.s)
+    );
   }
-  firstMonth() { return MONTHS[12 - +this.f().periodo]; }
 }

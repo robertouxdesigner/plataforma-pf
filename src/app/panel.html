@@ -1,0 +1,83 @@
+@for (linha of kpis(); track $index; let i = $index) {
+  <div class="kpis" [class.k4]="i === 1">
+    @for (k of linha; track $index) {
+      <section appKpi [titulo]="k.titulo" [valor]="k.valor" [variacao]="k.variacao" [nota]="k.nota" [neg]="k.neg"></section>
+    }
+  </div>
+}
+
+<div class="row">
+  <section appCard cardId="c1" heading="Serviço × status" fonte="PTFTB009 · PTFTB004" sub="Estoque por status, mais decididas e canceladas / arquivadas na competência">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>@for (h of cabecalhoServico; track h) {<th>{{ h }}</th>}</tr>
+        </thead>
+        <tbody>
+          @for (r of servicos(); track r.k) {
+            <tr>
+              <td>{{ r.nome }}</td>
+              <td [style.background]="r.calorNovo">{{ nf(r.novo) }}</td>
+              <td [style.background]="r.calorAnal">{{ nf(r.anal) }}</td>
+              <td>{{ nf(r.devo) }}</td>
+              <td>{{ nf(r.rec) }}</td>
+              <td>{{ nf(r.dec) }}</td>
+              <td>{{ nf(r.enc) }}</td>
+              <td><b>{{ nf(r.tram) }}</b></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section appCard cardId="c2" heading="Em andamento por serviço" fonte="PTFTB009" sub="Novo × Em análise (não decididas)">
+    <div appHbars [itens]="barrasServico()" [series]="serie"></div>
+    <app-legend [series]="serie" />
+  </section>
+</div>
+
+<div class="row">
+  <section appCard cardId="c3" heading="Evolução do estoque" fonte="PTFTB011" sub="Novo × Em análise (respeita todos os filtros, exceto competência)">
+    <div acoes class="seg">
+      <button type="button" [attr.aria-pressed]="!store.diaria()" (click)="store.diaria.set(false)">Mensal</button>
+      <button type="button" [attr.aria-pressed]="store.diaria()" (click)="store.diaria.set(true)">Diária (60 dias úteis)</button>
+    </div>
+    <app-columns [cats]="periodos()" [series]="evolucao()" [empilhado]="true" />
+    <app-legend [series]="serie" />
+  </section>
+  <section appCard cardId="c4" heading="Tempo em andamento, por faixa de dias" fonte="PTFTB009" sub="Dias desde a entrada na fila interna. Vermelho (22 dias ou mais) = acima da meta de 21 dias">
+    <app-columns [cats]="faixas" [series]="faixasValores()" [cores]="coresFaixa" />
+    <app-legend [series]="serieMeta" />
+  </section>
+</div>
+
+<div class="row">
+  <section
+    appCard
+    cardId="c5"
+    [heading]="'Fluxo: entradas × decididas' + (store.diaria() ? '' : ' × canceladas / arquivadas')"
+    fonte="PTFTB011 · PTFTB018_GRU"
+    [sub]="store.diaria() ? 'Por dia útil' : 'Por mês — dez/26 é parcial (até 02/12/2026)'"
+  >
+    <app-columns [cats]="periodos()" [series]="fluxo()" />
+    <app-legend [series]="fluxo()" />
+  </section>
+  <section appCard cardId="c6" heading="Por UF" fonte="NR_UNIDADE_DISTRIBUICAO" sub="Em andamento (Novo + Em análise) — 15 UFs com mais solicitações">
+    <app-bars [itens]="porUf()" cor="var(--c-anal)" />
+  </section>
+</div>
+
+<div class="row tb">
+  <section appCard cardId="c7" heading="Ranking por unidade de distribuição" fonte="NR_UNIDADE_DISTRIBUICAO" sub="Clique no cabeçalho para ordenar">
+    <div appSortTable tabela="rank" [colunas]="colunasRank" [linhas]="ranking()"></div>
+  </section>
+  <section
+    appCard
+    cardId="c8"
+    heading="Responsável pelo processo"
+    fonte="NR_CPF_ANALISTA"
+    [sub]="nf(analistas().length) + ' responsáveis com solicitação em análise. ' + nf(store.total().novo) + ' em Novo ainda sem responsável atribuído. Nomes fictícios.'"
+  >
+    <div appSortTable tabela="ana" [colunas]="colunasAnalista" [linhas]="analistas()"></div>
+  </section>
+</div>

@@ -1,0 +1,128 @@
+import { Component, computed, inject } from '@angular/core';
+import { Card } from './card';
+import { Bars, Columns, HBars, Legend, Serie } from './charts';
+import { ANALISTAS, MESES, MES_ATUAL, SERVICOS, UNIDADES, agg, grupo, nf, pct } from './data';
+import { Kpi, delta } from './kpi';
+import { Celula, Coluna, SortTable } from './sort-table';
+import { Store } from './store';
+
+const NOVO = 'var(--c-novo)';
+const ANAL = 'var(--c-anal)';
+const OK = 'var(--c-graf-ok)';
+const ERRO = 'var(--c-err)';
+const FAIXAS = ['0–7 dias', '8–21 dias', '22–42 dias', '43–60 dias', '61+ dias'];
+
+@Component({
+  selector: 'app-panel',
+  imports: [Card, Kpi, Columns, Bars, HBars, Legend, SortTable],
+  templateUrl: './panel.html',
+})
+export class Panel {
+  protected readonly store = inject(Store);
+  protected readonly nf = nf;
+  protected readonly cabecalhoServico = ['Serviço', 'Novo', 'Em análise', 'Devolução', 'Em recurso', 'Decididas', 'Canceladas / arquivadas', 'Em tramitação'];
+  protected readonly serie: Serie[] = [{ nome: 'Novo', cor: NOVO }, { nome: 'Em análise (não decididas)', cor: ANAL }];
+  protected readonly serieMeta: Serie[] = [{ nome: 'Dentro da meta', cor: OK }, { nome: 'Acima da meta', cor: ERRO }];
+  protected readonly faixas = FAIXAS;
+  protected readonly coresFaixa = FAIXAS.map((_, i) => (i < 2 ? OK : ERRO));
+  protected readonly colunasRank: Coluna[] = [
+    { nome: 'Unidade' }, { nome: 'Novo', tipo: 'num' }, { nome: 'Em análise', tipo: 'num' }, { nome: 'Em andamento', tipo: 'num' },
+    { nome: 'Decididas', tipo: 'num' }, { nome: 'Idade média', tipo: 'dias' }, { nome: '% acima meta', tipo: 'pct' },
+  ];
+  protected readonly colunasAnalista: Coluna[] = [
+    { nome: 'Responsável' }, { nome: 'Unidade' }, { nome: 'Em análise', tipo: 'num' }, { nome: 'Idade méd.', tipo: 'dias' },
+    { nome: '% acima meta', tipo: 'pct' }, { nome: 'Encaminhadas p/ decisão', tipo: 'num' }, { nome: 'Ciclo médio', tipo: 'dias' },
+  ];
+
+  protected readonly kpis = computed(() => {
+    const m = this.store.mes();
+    const a = this.store.total();
+    const ant = agg(this.store.todos().filter((l) => l.m == m - 1));
+    const parcial = m == MES_ATUAL;
+    const dias = parcial ? 2 : 21;
+    const diasAnt = m ? (m - 1 == MES_ATUAL ? 2 : 21) : 0;
+    const p = parcial ? ' (parcial)' : '';
+    const estoque = (k: 'tram' | 'novo' | 'anal' | 'devo' | 'idade') => delta(a[k], ant[k], true);
+    // fluxo comparado por dia útil
+    const fluxo = (k: 'ent' | 'dec' | 'enc', inv = false) => delta(a[k] / dias, diasAnt ? ant[k] / diasAnt : 0, inv);
+    const taxa = (r: typeof a) => (r.and ? r.acima / r.and : 0);
+    return [
+      [
+        { titulo: 'Em tramitação', valor: nf(a.tram), variacao: estoque('tram'), nota: 'estoque na competência', neg: false },
+        { titulo: 'Novo (aguardando análise)', valor: nf(a.novo), variacao: estoque('novo'), nota: pct(a.novo, a.and) + ' do em andamento', neg: false },
+        { titulo: 'Em análise, não decididas', valor: nf(a.anal), variacao: estoque('anal'), nota: pct(a.anal, a.and) + ' do em andamento', neg: false },
+        { titulo: 'Devolução ao solicitante', valor: nf(a.devo), variacao: estoque('devo'), nota: 'fora da contagem de prazo', neg: false },
+        { titulo: 'Idade média (dias)', valor: String(Math.round(a.idade)), variacao: estoque('idade'), nota: 'Novo + Em análise', neg: false },
+      ],
+      [
+        { titulo: 'Acima da meta (21 dias)', valor: pct(a.acima, a.and), variacao: delta(taxa(a), taxa(ant), true), nota: nf(a.acima) + ' solicitações', neg: true },
+        { titulo: 'Entradas' + p, valor: nf(a.ent), variacao: fluxo('ent'), nota: nf(a.ent / dias) + '/dia útil', neg: false },
+        { titulo: 'Decididas' + p, valor: nf(a.dec), variacao: fluxo('dec'), nota: `${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`, neg: false },
+        { titulo: 'Canceladas / arquivadas' + p, valor: nf(a.enc), variacao: fluxo('enc', true), nota: `${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`, neg: false },
+      ],
+    ];
+  });
+
+  protected readonly servicos = computed(() => {
+    const srv = grupo(this.store.atual(), (l) => l.s).sort((x, y) => y.and - x.and);
+    const mx = Math.max(1, ...srv.map((r) => Math.max(r.novo, r.anal)));
+    const calor = (v: number) => `rgba(193,149,21,${(0.08 + (v / mx) * 0.42).toFixed(2)})`;
+    return srv.map((r) => ({ ...r, nome: SERVICOS[r.k], calorNovo: calor(r.novo), calorAnal: calor(r.anal) }));
+  });
+  protected readonly barrasServico = computed(() => this.servicos().map((r) => ({ nome: r.nome, valores: [r.novo, r.anal] })));
+
+  private readonly porMes = computed(() => MESES.map((_, m) => agg(this.store.todos().filter((l) => l.m == m))));
+
+  // série diária: 60 dias úteis até 02/12/2026
+  private readonly porDia = computed(() => {
+    const du: Date[] = [];
+    for (let d = new Date(2026, 11, 2); du.length < 60; d.setDate(d.getDate() - 1)) if (d.getDay() % 6) du.unshift(new Date(d));
+    const meses = this.porMes();
+    const dd = (n: number) => String(n).padStart(2, '0');
+    return du.map((d, i) => {
+      const m = d.getMonth() - 5, r = meses[m], ruido = 1 + Math.sin(i * 1.7) * 0.04, k = m == MES_ATUAL ? 2 : 21;
+      return { l: `${dd(d.getDate())}/${dd(d.getMonth() + 1)}`, novo: r.novo * ruido, anal: r.anal * (2 - ruido), ent: (r.ent / k) * ruido, dec: (r.dec / k) * (2 - ruido) };
+    });
+  });
+
+  protected readonly periodos = computed(() => (this.store.diaria() ? this.porDia().map((d) => d.l) : MESES));
+  protected readonly evolucao = computed(() => {
+    const dados: { novo: number; anal: number }[] = this.store.diaria() ? this.porDia() : this.porMes();
+    return [
+      { nome: 'Novo', cor: NOVO, valores: dados.map((d) => d.novo) },
+      { nome: 'Em análise', cor: ANAL, valores: dados.map((d) => d.anal) },
+    ];
+  });
+  protected readonly fluxo = computed(() => {
+    const diaria = this.store.diaria();
+    const dados: { ent: number; dec: number }[] = diaria ? this.porDia() : this.porMes();
+    const series = [
+      { nome: 'Entradas', cor: 'var(--pf-grey-400)', valores: dados.map((d) => d.ent) },
+      { nome: 'Decididas', cor: OK, valores: dados.map((d) => d.dec) },
+    ];
+    if (!diaria) series.push({ nome: 'Canceladas / arquivadas', cor: NOVO, valores: this.porMes().map((r) => r.enc) });
+    return series;
+  });
+  protected readonly faixasValores = computed(() => [{ nome: 'Solicitações', cor: '', valores: this.store.total().fx }]);
+
+  protected readonly porUf = computed(() =>
+    grupo(this.store.atual(), (l) => UNIDADES[l.ui].uf)
+      .sort((x, y) => y.and - x.and)
+      .slice(0, 15)
+      .map((r) => ({ nome: r.k, valor: r.and })),
+  );
+
+  private readonly porUnidade = computed(() => grupo(this.store.atual(), (l) => l.ui));
+  protected readonly ranking = computed<Celula[][]>(() =>
+    this.porUnidade().map((r) => [UNIDADES[r.k].n, r.novo, r.anal, r.and, r.dec, Math.round(r.idade), r.and ? (r.acima / r.and) * 100 : 0]),
+  );
+  protected readonly analistas = computed<Celula[][]>(() => {
+    const porU = new Map(this.porUnidade().map((r) => [r.k, r]));
+    return ANALISTAS.filter((x) => porU.has(x.ui))
+      .map((x) => {
+        const r = porU.get(x.ui)!;
+        return [x.n, UNIDADES[x.ui].n, Math.round(r.anal * x.w), Math.round(r.idade * x.age), Math.min(99, (r.and ? (r.acima / r.and) * 100 : 0) * x.age), Math.round(r.dec * x.w), x.ciclo];
+      })
+      .filter((l) => l[2]);
+  });
+}

@@ -92,10 +92,11 @@ export class Columns {
 export class Bars {
   readonly itens = input.required<{ nome: string; valor: number }[]>();
   readonly cor = input.required<string>();
+  readonly formato = input<(v: number) => string>(nf);
 
   protected readonly linhas = computed(() => {
     const max = Math.max(1, ...this.itens().map((i) => i.valor));
-    return this.itens().map((i) => ({ nome: i.nome, total: nf(i.valor), w: (i.valor / max) * (480 - 32 - 48) }));
+    return this.itens().map((i) => ({ nome: i.nome, total: this.formato()(i.valor), w: (i.valor / max) * (480 - 32 - 48) }));
   });
 }
 
@@ -116,13 +117,34 @@ export class Bars {
 export class HBars {
   readonly itens = input.required<Item[]>();
   readonly series = input.required<Serie[]>();
+  readonly formato = input<(v: number) => string>(nf);
 
   protected readonly linhas = computed(() => {
     const max = Math.max(1, ...this.itens().map((i) => sum(i.valores)));
     return this.itens().map((i) => ({
       nome: i.nome,
-      total: nf(sum(i.valores)),
-      partes: i.valores.map((v, j) => ({ w: (v / max) * 100, cor: this.series()[j].cor, dica: `${i.nome} · ${this.series()[j].nome}: ${nf(v)}` })),
+      total: this.formato()(sum(i.valores)),
+      partes: i.valores.map((v, j) => ({ w: (v / max) * 100, cor: this.series()[j].cor, dica: `${i.nome} · ${this.series()[j].nome}: ${this.formato()(v)}` })),
     }));
   });
+}
+
+/** Visão de tabela dos gráficos. */
+@Component({
+  selector: 'div[appDataTable]',
+  host: { class: 'scroll' },
+  template: `<table>
+    <thead>
+      <tr>@for (c of cabecalho(); track $index) {<th>{{ c }}</th>}</tr>
+    </thead>
+    <tbody>
+      @for (l of linhas(); track $index) {
+        <tr>@for (v of l; track $index) {<td>{{ v }}</td>}</tr>
+      }
+    </tbody>
+  </table>`,
+})
+export class DataTable {
+  readonly cabecalho = input.required<string[]>();
+  readonly linhas = input.required<string[][]>();
 }

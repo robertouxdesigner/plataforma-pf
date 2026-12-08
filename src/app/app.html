@@ -28,10 +28,20 @@
         <button role="tab" type="button" [attr.aria-selected]="painel" (click)="abrir('painel')">Painel</button>
         <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('mapa')">Mapa</button>
       </div>
-      <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></svg>
-        <span>Legenda gráficos</span>
-      </button>
+      <div class="tabbar-r">
+        <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></svg>
+          <span>Legenda gráficos</span>
+        </button>
+        <div class="seg vis" role="group" aria-label="Formato de visualização" [hidden]="!painel">
+          <button type="button" aria-label="Visão de gráfico" title="Visão de gráfico" [attr.aria-pressed]="store.visao() === 'grafico'" (click)="store.visao.set('grafico')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7" /></svg>
+          </button>
+          <button type="button" aria-label="Visão de tabela" title="Visão de tabela" [attr.aria-pressed]="store.visao() === 'tabela'" (click)="store.visao.set('tabela')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M10 4v16" /></svg>
+          </button>
+        </div>
+      </div>
     </div>
     <section class="filters" id="legBox" aria-labelledby="legT" [hidden]="!painel || !store.legendaAberta()">
       <div class="filters-h">

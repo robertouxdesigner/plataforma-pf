@@ -1,53 +1,75 @@
 @for (linha of kpis(); track $index; let i = $index) {
   <div class="kpis" [class.k4]="i === 1">
     @for (k of linha; track $index) {
-      <section appKpi [icone]="k.icone" [titulo]="k.titulo" [valor]="k.valor" [variacao]="k.variacao" [nota]="k.nota" [neg]="k.neg"></section>
+      <section appKpi [icone]="k.icone" [titulo]="k.titulo" [valor]="k.valor" [variacao]="k.variacao" [nota]="k.nota" [neg]="k.neg" [selecionado]="store.indicador() === k.chave" (selecionar)="store.selecionar(k.chave)"></section>
     }
   </div>
 }
+
+@let tabela = store.visao() === 'tabela';
+<p class="sel-ind" aria-live="polite">
+  @if (sel(); as m) {
+    Gráficos exibindo <b>{{ m.rotulo }}</b>
+    <button class="link" type="button" (click)="store.selecionar(store.indicador())">Limpar seleção</button>
+  }
+</p>
 
 <div class="row">
   <section appCard cardId="c1" heading="Serviço × status" fonte="PTFTB009 · PTFTB004" sub="Estoque por status, mais decididas e canceladas / arquivadas na competência">
     <div class="scroll">
       <table>
         <thead>
-          <tr>@for (h of cabecalhoServico; track h) {<th>{{ h }}</th>}</tr>
+          <tr>@for (h of cabecalhoServico; track h; let i = $index) {<th [class.sel]="sel()?.colServico === i">{{ h }}</th>}</tr>
         </thead>
         <tbody>
           @for (r of servicos(); track r.k) {
             <tr>
               <td>{{ r.nome }}</td>
-              <td [style.background]="r.calorNovo">{{ nf(r.novo) }}</td>
-              <td [style.background]="r.calorAnal">{{ nf(r.anal) }}</td>
-              <td>{{ nf(r.devo) }}</td>
-              <td>{{ nf(r.rec) }}</td>
-              <td>{{ nf(r.dec) }}</td>
-              <td>{{ nf(r.enc) }}</td>
-              <td><b>{{ nf(r.tram) }}</b></td>
+              <td [class.sel]="sel()?.colServico === 1" [style.background]="r.calorNovo">{{ nf(r.novo) }}</td>
+              <td [class.sel]="sel()?.colServico === 2" [style.background]="r.calorAnal">{{ nf(r.anal) }}</td>
+              <td [class.sel]="sel()?.colServico === 3">{{ nf(r.devo) }}</td>
+              <td [class.sel]="sel()?.colServico === 4">{{ nf(r.rec) }}</td>
+              <td [class.sel]="sel()?.colServico === 5">{{ nf(r.dec) }}</td>
+              <td [class.sel]="sel()?.colServico === 6">{{ nf(r.enc) }}</td>
+              <td [class.sel]="sel()?.colServico === 7"><b>{{ nf(r.tram) }}</b></td>
             </tr>
           }
         </tbody>
       </table>
     </div>
   </section>
-  <section appCard cardId="c2" heading="Em andamento por serviço" fonte="PTFTB009" sub="Novo × Em análise (não decididas)">
-    <div appHbars [itens]="barrasServico()" [series]="serie"></div>
-    <app-legend [series]="serie" />
+  <section appCard cardId="c2" [heading]="(sel()?.rotulo ?? 'Em andamento') + ' por serviço'" fonte="PTFTB009" [sub]="sel() ? 'Indicador selecionado' : 'Novo × Em análise (não decididas)'">
+    @if (tabela) {
+      <div appDataTable [cabecalho]="cabecalhoBarras()" [linhas]="tabelaServico()"></div>
+    } @else {
+      <div appHbars [itens]="barrasServico()" [series]="serieServico()" [formato]="formato()"></div>
+      <app-legend [series]="serieServico()" />
+    }
   </section>
 </div>
 
 <div class="row">
-  <section appCard cardId="c3" heading="Evolução do estoque" fonte="PTFTB011" sub="Novo × Em análise (respeita todos os filtros, exceto competência)">
-    <div acoes class="seg">
-      <button type="button" [attr.aria-pressed]="!store.diaria()" (click)="store.diaria.set(false)">Mensal</button>
-      <button type="button" [attr.aria-pressed]="store.diaria()" (click)="store.diaria.set(true)">Diária (60 dias úteis)</button>
-    </div>
-    <app-columns [cats]="periodos()" [series]="evolucao()" [empilhado]="true" />
-    <app-legend [series]="serie" />
+  <section appCard cardId="c3" [heading]="sel() ? 'Evolução: ' + sel()!.rotulo : 'Evolução do estoque'" fonte="PTFTB011" [sub]="sel() ? 'Por competência (respeita todos os filtros, exceto competência) — dez/26 é parcial' : 'Novo × Em análise (respeita todos os filtros, exceto competência)'">
+    @if (!sel()) {
+      <div acoes class="seg">
+        <button type="button" [attr.aria-pressed]="!store.diaria()" (click)="store.diaria.set(false)">Mensal</button>
+        <button type="button" [attr.aria-pressed]="store.diaria()" (click)="store.diaria.set(true)">Diária (60 dias úteis)</button>
+      </div>
+    }
+    @if (tabela) {
+      <div appDataTable [cabecalho]="cabecalhoEvolucao()" [linhas]="tabelaEvolucao()"></div>
+    } @else {
+      <app-columns [cats]="periodos()" [series]="evolucao()" [empilhado]="true" />
+      <app-legend [series]="sel() ? evolucao() : serie" />
+    }
   </section>
   <section appCard cardId="c4" heading="Tempo em andamento, por faixa de dias" fonte="PTFTB009" sub="Dias desde a entrada na fila interna. Vermelho (22 dias ou mais) = acima da meta de 21 dias">
-    <app-columns [cats]="faixas" [series]="faixasValores()" [cores]="coresFaixa" />
-    <app-legend [series]="serieMeta" />
+    @if (tabela) {
+      <div appDataTable [cabecalho]="['Faixa', 'Solicitações', 'Situação']" [linhas]="tabelaFaixas()"></div>
+    } @else {
+      <app-columns [cats]="faixas" [series]="faixasValores()" [cores]="coresFaixa" />
+      <app-legend [series]="serieMeta" />
+    }
   </section>
 </div>
 
@@ -59,11 +81,19 @@
     fonte="PTFTB011 · PTFTB018_GRU"
     [sub]="store.diaria() ? 'Por dia útil' : 'Por mês — dez/26 é parcial (até 02/12/2026)'"
   >
-    <app-columns [cats]="periodos()" [series]="fluxo()" />
-    <app-legend [series]="fluxo()" />
+    @if (tabela) {
+      <div appDataTable [cabecalho]="cabecalhoFluxo()" [linhas]="tabelaFluxo()"></div>
+    } @else {
+      <app-columns [cats]="periodos()" [series]="fluxo()" />
+      <app-legend [series]="fluxo()" />
+    }
   </section>
-  <section appCard cardId="c6" heading="Por UF" fonte="NR_UNIDADE_DISTRIBUICAO" sub="Em andamento (Novo + Em análise) — 15 UFs com mais solicitações">
-    <app-bars [itens]="porUf()" cor="var(--c-anal)" />
+  <section appCard cardId="c6" [heading]="sel() ? sel()!.rotulo + ' por UF' : 'Por UF'" fonte="NR_UNIDADE_DISTRIBUICAO" [sub]="(sel()?.rotulo ?? 'Em andamento (Novo + Em análise)') + ' — 15 UFs com maior valor'">
+    @if (tabela) {
+      <div appDataTable [cabecalho]="['UF', sel()?.rotulo ?? 'Em andamento']" [linhas]="tabelaUf()"></div>
+    } @else {
+      <app-bars [itens]="porUf()" [cor]="sel() ? 'var(--c-novo)' : 'var(--c-anal)'" [formato]="formato()" />
+    }
   </section>
 </div>
 

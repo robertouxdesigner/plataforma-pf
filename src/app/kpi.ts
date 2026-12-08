@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 export interface Delta {
   texto: string;
@@ -20,7 +20,16 @@ export function delta(a: number, b: number, inv = false): Delta {
 
 @Component({
   selector: 'section[appKpi]',
-  host: { class: 'kpi', '[class.neg]': 'neg()' },
+  host: {
+    class: 'kpi',
+    role: 'button',
+    tabindex: '0',
+    '[class.neg]': 'neg()',
+    '[attr.aria-pressed]': 'selecionado()',
+    '(click)': 'selecionar.emit()',
+    '(keydown.enter)': 'selecionar.emit()',
+    '(keydown.space)': '$event.preventDefault(); selecionar.emit()',
+  },
   template: `<h2 class="kpi-h">
       <span class="ico-s"
         ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="icone()" /></svg></span
@@ -42,4 +51,6 @@ export class Kpi {
   readonly variacao = input.required<Delta>();
   readonly nota = input('');
   readonly neg = input(false);
+  readonly selecionado = input(false);
+  readonly selecionar = output<void>();
 }

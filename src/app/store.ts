@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { LINHAS, Linha, MESES, MES_ATUAL, SERVICOS, UNIDADES, agg } from './data';
+import { INDICADORES, Indicador } from './metrics';
 
 export type Campo = 'm' | 'uf' | 'ui' | 's';
 const PADRAO: Record<Campo, string> = { m: String(MES_ATUAL), uf: '', ui: '', s: '' };
@@ -12,6 +13,8 @@ export class Store {
   readonly filtroAberto = signal(false);
   readonly legendaAberta = signal(false);
   readonly diaria = signal(false);
+  readonly indicador = signal<Indicador | ''>('');
+  readonly visao = signal<'grafico' | 'tabela'>('grafico');
   readonly expandido = signal('');
   readonly ordem = signal<Record<string, [number, number]>>({ rank: [3, -1], ana: [2, -1] });
 
@@ -38,6 +41,14 @@ export class Store {
   limpar(k?: Campo) {
     if (k) this.alterar(k, PADRAO[k]);
     else this.filtro.set({ ...PADRAO });
+  }
+  /** clicar de novo no mesmo indicador desfaz a seleção */
+  selecionar(k: Indicador | '') {
+    const novo = this.indicador() === k ? '' : k;
+    this.indicador.set(novo);
+    this.diaria.set(false);
+    const col = (novo && INDICADORES[novo].colRank) || 3;
+    this.ordem.update((o) => ({ ...o, rank: [col, -1] }));
   }
   ordenar(id: string, i: number) {
     this.ordem.update((o) => ({ ...o, [id]: [i, o[id][0] == i ? -o[id][1] : -1] }));

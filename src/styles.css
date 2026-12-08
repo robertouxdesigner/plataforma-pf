@@ -127,6 +127,16 @@ app-root,app-panel,app-columns,app-bars{display:block}
 .kpi:hover .ico-s{background:rgba(255,255,255,.2);color:#fff}
 .kpi:hover .delta{background:#fff}
 @media(prefers-reduced-motion:no-preference){.kpi{transition:background .15s,border-color .15s}}
+/* indicador selecionado */
+.kpi{cursor:pointer}
+.kpi[aria-pressed=true]:not(:hover){border-color:var(--pf-blue-700);background:var(--pf-blue-100)}
+.kpi[aria-pressed=true]:not(:hover) .ico-s{background:#fff}
+.kpi[aria-pressed=true] .delta{background:#fff}
+.sel-ind{margin:0 0 var(--s2);color:var(--muted)}.sel-ind:not(:has(b)){margin:0}.sel-ind b{color:var(--pf-blue-700)}
+th.sel,td.sel{box-shadow:inset 2px 0 var(--action),inset -2px 0 var(--action);font-weight:700}
+.tabbar-r{display:flex;align-items:center;gap:var(--s1);margin-left:auto}
+.seg.vis[hidden]{display:none}.seg.vis button{display:grid;place-items:center;width:40px;height:32px;padding:0}.seg.vis svg{width:18px;height:18px;fill:none}
+@media(max-width:576px){.tabbar{flex-wrap:wrap}}
 /* Mapa por UF (versão 03) */
 app-uf-map{display:block}
 .mapa{padding:var(--s3);min-width:0}

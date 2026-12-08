@@ -1,8 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { Card } from './card';
-import { Bars, Columns, HBars, Legend, Serie } from './charts';
+import { Bars, Columns, DataTable, HBars, Legend, Serie } from './charts';
 import { ANALISTAS, MESES, MES_ATUAL, SERVICOS, UNIDADES, agg, grupo, nf, pct } from './data';
 import { Kpi, delta } from './kpi';
+import { INDICADORES, Indicador } from './metrics';
 import { Celula, Coluna, SortTable } from './sort-table';
 import { Store } from './store';
 
@@ -26,7 +27,7 @@ const FAIXAS = ['0–7 dias', '8–21 dias', '22–42 dias', '43–60 dias', '61
 
 @Component({
   selector: 'app-panel',
-  imports: [Card, Kpi, Columns, Bars, HBars, Legend, SortTable],
+  imports: [Card, Kpi, Columns, Bars, HBars, Legend, DataTable, SortTable],
   templateUrl: './panel.html',
 })
 export class Panel {
@@ -46,6 +47,12 @@ export class Panel {
     { nome: '% acima meta', tipo: 'pct' }, { nome: 'Encaminhadas p/ decisão', tipo: 'num' }, { nome: 'Ciclo médio', tipo: 'dias' },
   ];
 
+  /** métrica do indicador clicado (null = visão geral) */
+  protected readonly sel = computed(() => {
+    const k = this.store.indicador();
+    return k ? INDICADORES[k] : null;
+  });
+
   protected readonly kpis = computed(() => {
     const m = this.store.mes();
     const a = this.store.total();
@@ -60,17 +67,17 @@ export class Panel {
     const taxa = (r: typeof a) => (r.and ? r.acima / r.and : 0);
     return [
       [
-        { icone: ICONE.tramitacao, titulo: 'Em tramitação', valor: nf(a.tram), variacao: estoque('tram'), nota: 'estoque na competência', neg: false },
-        { icone: ICONE.novo, titulo: 'Novo (aguardando análise)', valor: nf(a.novo), variacao: estoque('novo'), nota: pct(a.novo, a.and) + ' do em andamento', neg: false },
-        { icone: ICONE.analise, titulo: 'Em análise, não decididas', valor: nf(a.anal), variacao: estoque('anal'), nota: pct(a.anal, a.and) + ' do em andamento', neg: false },
-        { icone: ICONE.devolucao, titulo: 'Devolução ao solicitante', valor: nf(a.devo), variacao: estoque('devo'), nota: 'fora da contagem de prazo', neg: false },
-        { icone: ICONE.idade, titulo: 'Idade média (dias)', valor: String(Math.round(a.idade)), variacao: estoque('idade'), nota: 'Novo + Em análise', neg: false },
+        { chave: 'tram' as Indicador, icone: ICONE.tramitacao, titulo: 'Em tramitação', valor: nf(a.tram), variacao: estoque('tram'), nota: 'estoque na competência', neg: false },
+        { chave: 'novo' as Indicador, icone: ICONE.novo, titulo: 'Novo (aguardando análise)', valor: nf(a.novo), variacao: estoque('novo'), nota: pct(a.novo, a.and) + ' do em andamento', neg: false },
+        { chave: 'anal' as Indicador, icone: ICONE.analise, titulo: 'Em análise, não decididas', valor: nf(a.anal), variacao: estoque('anal'), nota: pct(a.anal, a.and) + ' do em andamento', neg: false },
+        { chave: 'devo' as Indicador, icone: ICONE.devolucao, titulo: 'Devolução ao solicitante', valor: nf(a.devo), variacao: estoque('devo'), nota: 'fora da contagem de prazo', neg: false },
+        { chave: 'idade' as Indicador, icone: ICONE.idade, titulo: 'Idade média (dias)', valor: String(Math.round(a.idade)), variacao: estoque('idade'), nota: 'Novo + Em análise', neg: false },
       ],
       [
-        { icone: ICONE.meta, titulo: 'Acima da meta (21 dias)', valor: pct(a.acima, a.and), variacao: delta(taxa(a), taxa(ant), true), nota: nf(a.acima) + ' solicitações', neg: true },
-        { icone: ICONE.entradas, titulo: 'Entradas' + p, valor: nf(a.ent), variacao: fluxo('ent'), nota: nf(a.ent / dias) + '/dia útil', neg: false },
-        { icone: ICONE.decididas, titulo: 'Decididas' + p, valor: nf(a.dec), variacao: fluxo('dec'), nota: `${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`, neg: false },
-        { icone: ICONE.canceladas, titulo: 'Canceladas / arquivadas' + p, valor: nf(a.enc), variacao: fluxo('enc', true), nota: `${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`, neg: false },
+        { chave: 'acima' as Indicador, icone: ICONE.meta, titulo: 'Acima da meta (21 dias)', valor: pct(a.acima, a.and), variacao: delta(taxa(a), taxa(ant), true), nota: nf(a.acima) + ' solicitações', neg: true },
+        { chave: 'ent' as Indicador, icone: ICONE.entradas, titulo: 'Entradas' + p, valor: nf(a.ent), variacao: fluxo('ent'), nota: nf(a.ent / dias) + '/dia útil', neg: false },
+        { chave: 'dec' as Indicador, icone: ICONE.decididas, titulo: 'Decididas' + p, valor: nf(a.dec), variacao: fluxo('dec'), nota: `${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`, neg: false },
+        { chave: 'enc' as Indicador, icone: ICONE.canceladas, titulo: 'Canceladas / arquivadas' + p, valor: nf(a.enc), variacao: fluxo('enc', true), nota: `${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`, neg: false },
       ],
     ];
   });
@@ -81,7 +88,18 @@ export class Panel {
     const calor = (v: number) => `rgba(193,149,21,${(0.08 + (v / mx) * 0.42).toFixed(2)})`;
     return srv.map((r) => ({ ...r, nome: SERVICOS[r.k], calorNovo: calor(r.novo), calorAnal: calor(r.anal) }));
   });
-  protected readonly barrasServico = computed(() => this.servicos().map((r) => ({ nome: r.nome, valores: [r.novo, r.anal] })));
+  protected readonly barrasServico = computed(() => {
+    const m = this.sel();
+    if (!m) return this.servicos().map((r) => ({ nome: r.nome, valores: [r.novo, r.anal] }));
+    return this.servicos()
+      .map((r) => ({ nome: r.nome, valores: [m.valor(r)] }))
+      .sort((a, b) => b.valores[0] - a.valores[0]);
+  });
+  protected readonly serieServico = computed<Serie[]>(() => {
+    const m = this.sel();
+    return m ? [{ nome: m.rotulo, cor: NOVO }] : this.serie;
+  });
+  protected readonly formato = computed(() => this.sel()?.formato ?? nf);
 
   private readonly porMes = computed(() => MESES.map((_, m) => agg(this.store.todos().filter((l) => l.m == m))));
 
@@ -99,6 +117,8 @@ export class Panel {
 
   protected readonly periodos = computed(() => (this.store.diaria() ? this.porDia().map((d) => d.l) : MESES));
   protected readonly evolucao = computed(() => {
+    const m = this.sel();
+    if (m) return [{ nome: m.rotulo, cor: NOVO, valores: this.porMes().map(m.valor) }];
     const dados: { novo: number; anal: number }[] = this.store.diaria() ? this.porDia() : this.porMes();
     return [
       { nome: 'Novo', cor: NOVO, valores: dados.map((d) => d.novo) },
@@ -117,12 +137,31 @@ export class Panel {
   });
   protected readonly faixasValores = computed(() => [{ nome: 'Solicitações', cor: '', valores: this.store.total().fx }]);
 
-  protected readonly porUf = computed(() =>
-    grupo(this.store.atual(), (l) => UNIDADES[l.ui].uf)
-      .sort((x, y) => y.and - x.and)
-      .slice(0, 15)
-      .map((r) => ({ nome: r.k, valor: r.and })),
+  protected readonly porUf = computed(() => {
+    const m = this.sel();
+    return grupo(this.store.atual(), (l) => UNIDADES[l.ui].uf)
+      .map((r) => ({ nome: r.k, valor: m ? m.valor(r) : r.and }))
+      .sort((x, y) => y.valor - x.valor)
+      .slice(0, 15);
+  });
+
+  // linhas da visão de tabela
+  protected readonly tabelaServico = computed(() => {
+    const f = this.formato();
+    return this.barrasServico().map((b) => [b.nome, ...b.valores.map(f), ...(this.sel() ? [] : [nf(b.valores[0] + b.valores[1])])]);
+  });
+  protected readonly cabecalhoBarras = computed(() =>
+    this.sel() ? ['Serviço', this.sel()!.rotulo] : ['Serviço', 'Novo', 'Em análise', 'Total'],
   );
+  protected readonly tabelaEvolucao = computed(() => {
+    const f = this.formato();
+    return this.periodos().map((p, i) => [p, ...this.evolucao().map((s) => f(s.valores[i]))]);
+  });
+  protected readonly tabelaFluxo = computed(() => this.periodos().map((p, i) => [p, ...this.fluxo().map((s) => nf(s.valores[i]))]));
+  protected readonly tabelaFaixas = computed(() => this.store.total().fx.map((v, i) => [FAIXAS[i], nf(v), i < 2 ? 'Dentro da meta' : 'Acima da meta']));
+  protected readonly tabelaUf = computed(() => this.porUf().map((u) => [u.nome, this.formato()(u.valor)]));
+  protected readonly cabecalhoEvolucao = computed(() => ['Período', ...this.evolucao().map((s) => s.nome)]);
+  protected readonly cabecalhoFluxo = computed(() => ['Período', ...this.fluxo().map((s) => s.nome)]);
 
   private readonly porUnidade = computed(() => grupo(this.store.atual(), (l) => l.ui));
   protected readonly ranking = computed<Celula[][]>(() =>

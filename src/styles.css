@@ -141,6 +141,7 @@ app-uf-map{display:block}
 .tile:hover{outline:2px solid var(--action)}.tile[aria-pressed=true]{outline:3px solid var(--action);outline-offset:1px}
 .tile.empty{visibility:hidden}
 .ufstats{display:flex;gap:var(--s4);flex-wrap:wrap}.ufstats small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase}.ufstats strong{font-size:24px;line-height:32px}
+.parcial{border-left:3px solid var(--action);padding-left:var(--s2)}.parcial strong{display:block;color:var(--pf-blue-700)}.parcial span{display:block;color:var(--muted);font-size:12px}
 .uflist{display:grid;grid-auto-flow:column;grid-template-rows:repeat(9,auto);gap:0 var(--s2);margin-top:var(--s1)}
 .ufrow{display:grid;grid-template-columns:14px 1fr auto;gap:6px;align-items:center;border:0;background:none;padding:6px 4px;border-radius:4px;font-size:12px;text-align:left}
 .ufrow:hover,.ufrow[aria-pressed=true]{background:var(--pf-blue-100)}

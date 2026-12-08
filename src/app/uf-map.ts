@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { LINHAS, UFS, UNIDADES, agg, grupo, nf } from './data';
+import { LINHAS, UFS, UNIDADES, agg, grupo, nf, pct } from './data';
 import { Store } from './store';
 
 // posição [linha, coluna] de cada UF no mapa em blocos
@@ -25,9 +25,12 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
           }
         </div>
         <div>
-          <div class="ufstats">
+          <div class="ufstats" aria-live="polite">
             <div><small>Total de solicitações</small><strong>{{ d.soma }}</strong></div>
             <div><small>Média por UF</small><strong>{{ d.media }}</strong></div>
+            @if (store.filtro().uf; as uf) {
+              <div class="parcial"><small>Parcial · {{ uf }}</small><strong>{{ d.total[uf] }}</strong><span>{{ d.parte[uf] }} do total</span></div>
+            }
           </div>
           <p class="mapa-sub tot"><b>Totais por UF</b> · {{ d.acima }} UFs acima da média</p>
           <div class="uflist">
@@ -63,6 +66,7 @@ export class UfMap {
       acima: UFS.filter((u) => valor[u] > media).length,
       ordem: [...UFS].sort((a, b) => valor[b] - valor[a]),
       total: Object.fromEntries(UFS.map((u) => [u, nf(valor[u])])),
+      parte: Object.fromEntries(UFS.map((u) => [u, pct(valor[u], soma)])),
       classe: Object.fromEntries(UFS.map((u) => [u, valor[u] >= 2 * media ? 'm2' : valor[u] > media ? 'm1' : ''])),
     };
   });

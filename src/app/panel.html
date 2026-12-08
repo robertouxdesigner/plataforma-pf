@@ -1,7 +1,7 @@
 @for (linha of kpis(); track $index; let i = $index) {
   <div class="kpis" [class.k4]="i === 1">
     @for (k of linha; track $index) {
-      <section appKpi [titulo]="k.titulo" [valor]="k.valor" [variacao]="k.variacao" [nota]="k.nota" [neg]="k.neg"></section>
+      <section appKpi [icone]="k.icone" [titulo]="k.titulo" [valor]="k.valor" [variacao]="k.variacao" [nota]="k.nota" [neg]="k.neg"></section>
     }
   </div>
 }

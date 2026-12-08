@@ -23,7 +23,7 @@ export function delta(a: number, b: number, inv = false): Delta {
   host: { class: 'kpi', '[class.neg]': 'neg()' },
   template: `<h2 class="kpi-h">
       <span class="ico-s"
-        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" /></svg></span
+        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path [attr.d]="icone()" /></svg></span
       >{{ titulo() }}
     </h2>
     <div class="kpi-b"><strong>{{ valor() }}</strong></div>
@@ -36,6 +36,7 @@ export function delta(a: number, b: number, inv = false): Delta {
     </span>`,
 })
 export class Kpi {
+  readonly icone = input.required<string>();
   readonly titulo = input.required<string>();
   readonly valor = input.required<string | number>();
   readonly variacao = input.required<Delta>();

@@ -8,7 +8,7 @@ const ROTULO: Record<Campo, string> = { m: 'Competência', uf: 'UF', ui: 'Unidad
 @Injectable({ providedIn: 'root' })
 export class Store {
   readonly filtro = signal({ ...PADRAO });
-  readonly tab = signal<'painel' | 'dic'>('painel');
+  readonly tab = signal<'painel' | 'mapa'>('painel');
   readonly filtroAberto = signal(false);
   readonly legendaAberta = signal(false);
   readonly diaria = signal(false);

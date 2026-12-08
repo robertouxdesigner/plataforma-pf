@@ -14,20 +14,19 @@
     <div class="head">
       <div>
         <h1>Painel de Solicitações</h1>
-        <p>Versão 04 de teste · dados 100% fictícios: demonstram o modelo do painel, não a situação real.</p>
       </div>
       <div class="head-r">
         <span>Atualizado às {{ hora }}</span>
-        <button class="fab" id="fab" type="button" aria-controls="filters" [hidden]="!painel" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
+        <button class="fab" id="fab" type="button" aria-controls="filters" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9z" /></svg>
         </button>
       </div>
     </div>
-    <section appFilters [hidden]="!painel || !store.filtroAberto()"></section>
+    <section appFilters [hidden]="!store.filtroAberto()"></section>
     <div class="tabbar">
       <div class="tabs" role="tablist">
         <button role="tab" type="button" [attr.aria-selected]="painel" (click)="abrir('painel')">Painel</button>
-        <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('dic')">Dicionário de dados</button>
+        <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('mapa')">Mapa</button>
       </div>
       <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></svg>
@@ -51,7 +50,7 @@
     @if (painel) {
       <app-panel />
     } @else {
-      <app-dictionary />
+      <app-uf-map />
     }
   </main>
 </div>

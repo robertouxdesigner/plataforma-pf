@@ -10,6 +10,18 @@ const NOVO = 'var(--c-novo)';
 const ANAL = 'var(--c-anal)';
 const OK = 'var(--c-graf-ok)';
 const ERRO = 'var(--c-err)';
+// um ícone por indicador (traço, viewBox 24)
+const ICONE = {
+  tramitacao: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+  novo: 'M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z',
+  analise: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
+  devolucao: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
+  idade: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+  meta: 'M12 3l10 18H2zM12 10v5M12 18v.5',
+  entradas: 'M14 4h5v16h-5M3 12h11M10 8l4 4-4 4',
+  decididas: 'M12 3a9 9 0 100 18 9 9 0 000-18zM7.5 12.5l3 3 6-7',
+  canceladas: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
+};
 const FAIXAS = ['0–7 dias', '8–21 dias', '22–42 dias', '43–60 dias', '61+ dias'];
 
 @Component({
@@ -48,17 +60,17 @@ export class Panel {
     const taxa = (r: typeof a) => (r.and ? r.acima / r.and : 0);
     return [
       [
-        { titulo: 'Em tramitação', valor: nf(a.tram), variacao: estoque('tram'), nota: 'estoque na competência', neg: false },
-        { titulo: 'Novo (aguardando análise)', valor: nf(a.novo), variacao: estoque('novo'), nota: pct(a.novo, a.and) + ' do em andamento', neg: false },
-        { titulo: 'Em análise, não decididas', valor: nf(a.anal), variacao: estoque('anal'), nota: pct(a.anal, a.and) + ' do em andamento', neg: false },
-        { titulo: 'Devolução ao solicitante', valor: nf(a.devo), variacao: estoque('devo'), nota: 'fora da contagem de prazo', neg: false },
-        { titulo: 'Idade média (dias)', valor: String(Math.round(a.idade)), variacao: estoque('idade'), nota: 'Novo + Em análise', neg: false },
+        { icone: ICONE.tramitacao, titulo: 'Em tramitação', valor: nf(a.tram), variacao: estoque('tram'), nota: 'estoque na competência', neg: false },
+        { icone: ICONE.novo, titulo: 'Novo (aguardando análise)', valor: nf(a.novo), variacao: estoque('novo'), nota: pct(a.novo, a.and) + ' do em andamento', neg: false },
+        { icone: ICONE.analise, titulo: 'Em análise, não decididas', valor: nf(a.anal), variacao: estoque('anal'), nota: pct(a.anal, a.and) + ' do em andamento', neg: false },
+        { icone: ICONE.devolucao, titulo: 'Devolução ao solicitante', valor: nf(a.devo), variacao: estoque('devo'), nota: 'fora da contagem de prazo', neg: false },
+        { icone: ICONE.idade, titulo: 'Idade média (dias)', valor: String(Math.round(a.idade)), variacao: estoque('idade'), nota: 'Novo + Em análise', neg: false },
       ],
       [
-        { titulo: 'Acima da meta (21 dias)', valor: pct(a.acima, a.and), variacao: delta(taxa(a), taxa(ant), true), nota: nf(a.acima) + ' solicitações', neg: true },
-        { titulo: 'Entradas' + p, valor: nf(a.ent), variacao: fluxo('ent'), nota: nf(a.ent / dias) + '/dia útil', neg: false },
-        { titulo: 'Decididas' + p, valor: nf(a.dec), variacao: fluxo('dec'), nota: `${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`, neg: false },
-        { titulo: 'Canceladas / arquivadas' + p, valor: nf(a.enc), variacao: fluxo('enc', true), nota: `${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`, neg: false },
+        { icone: ICONE.meta, titulo: 'Acima da meta (21 dias)', valor: pct(a.acima, a.and), variacao: delta(taxa(a), taxa(ant), true), nota: nf(a.acima) + ' solicitações', neg: true },
+        { icone: ICONE.entradas, titulo: 'Entradas' + p, valor: nf(a.ent), variacao: fluxo('ent'), nota: nf(a.ent / dias) + '/dia útil', neg: false },
+        { icone: ICONE.decididas, titulo: 'Decididas' + p, valor: nf(a.dec), variacao: fluxo('dec'), nota: `${nf(a.def)} deferidas · ${nf(a.ind)} indeferidas`, neg: false },
+        { icone: ICONE.canceladas, titulo: 'Canceladas / arquivadas' + p, valor: nf(a.enc), variacao: fluxo('enc', true), nota: `${nf(a.canc)} canceladas · ${nf(a.arq)} arquivadas`, neg: false },
       ],
     ];
   });

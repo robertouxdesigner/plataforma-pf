@@ -1,0 +1,104 @@
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { Aviso, Modal, Trilha, data, dataHora, restante } from './shared';
+import { AdmStore, Servico } from './store';
+
+type Janela = '' | 'agendar' | 'cancelar' | 'excluir' | 'rascunho' | 'editar' | 'ver';
+
+@Component({
+  selector: 'app-servico',
+  imports: [NgTemplateOutlet, RouterLink, Trilha, Modal, Aviso],
+  templateUrl: './servico.html',
+  host: { '(document:click)': 'menu.set(false)', '(document:keydown.escape)': 'menu.set(false)' },
+})
+export class ServicoDetalhe {
+  readonly temaId = input.required<string>();
+  readonly servicoId = input.required<string>();
+  protected readonly store = inject(AdmStore);
+  private readonly router = inject(Router);
+  protected readonly menu = signal(false);
+  protected readonly janela = signal<Janela>('');
+  protected readonly quandoNovo = signal('');
+  protected readonly erroData = signal(false);
+  protected readonly fechados = signal<string[]>([]);
+  protected readonly inativas = signal<string[]>([]);
+  protected readonly tema = computed(() => this.store.tema(this.temaId()));
+  protected readonly s = computed(() => this.store.servicos().find((x) => x.id === this.servicoId()));
+  protected readonly tempo = computed(() => restante(this.s()!.agendamento!, this.store.agora()));
+  protected readonly quando = computed(() => dataHora(this.s()!.agendamento!));
+
+  protected campos(s: Servico, rascunho: boolean) {
+    const versaoAtual = rascunho ? s.versao : s.versao - (s.rascunho ? 1 : 0);
+    return [
+      ['Nome do Serviço', s.nome],
+      ['Responsável', s.responsavel],
+      ['Data da Criação', data(s.criacao)],
+      ['Atualizador', 'Francisco Mederaldo Silva'],
+      ['Data da Última Atualização', data(s.atualizacao)],
+      ['Aprovador', rascunho && !s.aprovado ? '—' : 'Roberto Lima Sales'],
+      ['Data da Publicação', rascunho ? '—' : data(s.publicacao)],
+      ['Status', rascunho ? (s.aprovado ? 'Aprovado' : 'Rascunho') : 'Publicado'],
+      ['Versão', String(versaoAtual).padStart(2, '0')],
+    ];
+  }
+  /** Há versão publicada quando o serviço já foi publicado alguma vez. */
+  protected publicado(s: Servico) {
+    return s.status === 'Publicado' || (s.rascunho && s.versao > 1);
+  }
+  protected alternar(lista: typeof this.fechados, nome: string) {
+    lista.update((l) => (l.includes(nome) ? l.filter((x) => x !== nome) : [...l, nome]));
+  }
+  protected emBreve(oQue: string) {
+    this.store.avisar(`${oQue} ainda não foi implementado neste protótipo.`);
+  }
+  protected aprovar() {
+    this.store.alterar(this.servicoId(), { aprovado: true });
+    this.store.avisar('Serviço aprovado.');
+  }
+  protected publicar() {
+    this.store.publicar(this.servicoId());
+    this.store.avisar('Serviço publicado.');
+  }
+  protected abrirAgenda() {
+    this.quandoNovo.set('');
+    this.erroData.set(false);
+    this.janela.set('agendar');
+  }
+  protected agendar() {
+    const d = new Date(this.quandoNovo());
+    if (!(+d > Date.now())) {
+      this.erroData.set(true);
+      return;
+    }
+    this.store.alterar(this.servicoId(), { agendamento: d, status: 'Publicação agendada' });
+    this.janela.set('');
+  }
+  protected cancelarAgenda() {
+    this.store.alterar(this.servicoId(), { agendamento: null, status: 'Em construção' });
+    this.janela.set('');
+  }
+  protected excluir() {
+    this.store.excluirServico(this.servicoId());
+    this.router.navigate(['/administracao/temas', this.temaId()]);
+  }
+  protected excluirRascunho() {
+    this.store.alterar(this.servicoId(), { rascunho: false, agendamento: null, status: 'Publicado', versao: this.s()!.versao - 1 });
+    this.janela.set('');
+  }
+  protected editar(nome: string, descricao: string) {
+    const s = this.s()!;
+    if (!nome.trim()) return;
+    // editar um serviço publicado abre uma nova versão em rascunho
+    const novaVersao = s.rascunho ? {} : { rascunho: true, versao: s.versao + 1, status: 'Em construção' as const };
+    this.store.alterar(s.id, { ...novaVersao, nome: nome.trim(), descricao, atualizacao: new Date(), aprovado: false });
+    this.janela.set('');
+  }
+  protected baixar(s: Servico) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }));
+    a.download = `servico-${s.id}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+}

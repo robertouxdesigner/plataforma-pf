@@ -1,0 +1,157 @@
+@if (s(); as s) {
+  @if (s.agendamento) {
+    <aside class="tarja">
+      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+      <div><b>Serviço agendado</b><small>{{ quando() }}</small></div>
+      <ul class="contador" aria-label="Tempo restante">
+        @for (t of tempo(); track t.r) {
+          <li><b>{{ t.v }}</b><small>{{ t.r }}</small></li>
+        }
+      </ul>
+      <div class="tarja-acoes">
+        <button type="button" class="btn sec" (click)="emBreve('O banner de notícia')">Criar Banner Notícia</button>
+        <button type="button" class="btn erro" (click)="janela.set('cancelar')">Cancelar publicação</button>
+        <button type="button" class="btn" (click)="abrirAgenda()">Reagendar</button>
+      </div>
+    </aside>
+  }
+  <main class="adm">
+    <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Tema', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome }]" />
+    <h1>{{ s.nome }}</h1>
+    <div class="topo barra">
+      <label class="chave">Serviço: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.ativo" (change)="store.alterar(s.id, { ativo: $any($event.target).checked })" /></label>
+      <div>
+        <button type="button" class="btn sec" aria-label="Download do Serviço" title="Download do Serviço" (click)="baixar(s)"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+        @if (!s.usado) {
+          <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
+        }
+        <button type="button" class="btn sec" [disabled]="!s.rascunho || s.aprovado" (click)="aprovar()">Aprovar</button>
+        <span class="com-menu">
+          <button type="button" class="btn" [disabled]="!s.rascunho" aria-haspopup="menu" [attr.aria-expanded]="menu()" (click)="$event.stopPropagation(); menu.set(!menu())">Publicar<i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
+          @if (menu()) {
+            <div class="popover publicar" role="menu">
+              <button type="button" role="menuitem" (click)="publicar()"><b>Publicar</b><small>Disponibilizar o serviço agora</small></button>
+              <button type="button" role="menuitem" (click)="abrirAgenda()"><b>Agendar publicação</b><small>Escolher uma data e um horário</small></button>
+            </div>
+          }
+        </span>
+      </div>
+    </div>
+
+    <section class="bloco">
+      <h2>Dados do Serviço</h2>
+      @if (publicado(s)) {
+        <div class="versao" [class.antiga]="s.rascunho">
+          <div class="linha"><span class="pilula">Atual</span><button type="button" class="redondo" aria-label="Visualizar versão atual" (click)="janela.set('ver')"><i class="fa-regular fa-eye" aria-hidden="true"></i></button></div>
+          <ng-container *ngTemplateOutlet="ficha; context: { $implicit: campos(s, false) }" />
+        </div>
+      }
+      @if (s.rascunho) {
+        <div class="versao">
+          <div class="linha"><span class="pilula">Rascunho</span><button type="button" class="redondo" aria-label="Editar rascunho" (click)="janela.set('editar')"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div>
+          <ng-container *ngTemplateOutlet="ficha; context: { $implicit: campos(s, true) }" />
+        </div>
+      } @else {
+        <div class="fim"><button type="button" class="btn sec" (click)="janela.set('editar')">Cadastrar Nova Versão</button></div>
+      }
+      <div class="topo">
+        <label class="chave">Seção: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.secaoAtiva" (change)="store.alterar(s.id, { secaoAtiva: $any($event.target).checked })" /></label>
+        @if (s.rascunho && publicado(s)) {
+          <button type="button" class="btn erro" (click)="janela.set('rascunho')">Excluir</button>
+        }
+      </div>
+    </section>
+
+    @for (nome of ['Formulário', 'Documentos', 'Termos', 'Recurso']; track nome) {
+      <section class="bloco">
+        <div class="topo">
+          <h2>{{ nome }}</h2>
+          <div>
+            <label class="chave">{{ inativas().includes(nome) ? 'Inativo' : 'Ativo' }}<input type="checkbox" role="switch" [attr.aria-label]="'Seção ' + nome" [checked]="!inativas().includes(nome)" (change)="alternar(inativas, nome)" /></label>
+            <button type="button" class="seta" [attr.aria-label]="'Mostrar ou ocultar ' + nome" [attr.aria-expanded]="!fechados().includes(nome)" (click)="alternar(fechados, nome)"><i class="fa-solid" [class.fa-angle-down]="fechados().includes(nome)" [class.fa-angle-up]="!fechados().includes(nome)" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        @if (!fechados().includes(nome)) {
+          <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="emBreve('O construtor de ' + nome)">Iniciar Versão</button></div>
+        }
+      </section>
+    }
+    <app-aviso />
+  </main>
+
+  @switch (janela()) {
+    @case ('agendar') {
+      <app-modal [titulo]="s.agendamento ? 'Reagendar do Serviço' : 'Publicar Serviço'" (fechar)="janela.set('')">
+        <p>Escolha a data e o horário em que o serviço será publicado.</p>
+        <label class="campo">Data de início*
+          <input type="datetime-local" [value]="quandoNovo()" (input)="quandoNovo.set($any($event.target).value); erroData.set(false)" [attr.aria-invalid]="erroData()" />
+          @if (erroData()) { <em>Escolha uma data e um horário no futuro.</em> }
+        </label>
+        <footer>
+          <button type="button" class="btn erro" (click)="janela.set('')">Cancelar</button>
+          <button type="button" class="btn" (click)="agendar()">{{ s.agendamento ? 'Reagendar' : 'Publicar' }}</button>
+        </footer>
+      </app-modal>
+    }
+    @case ('cancelar') {
+      <app-modal titulo="Cancelar publicação" (fechar)="janela.set('')">
+        <p>Deseja mesmo cancelar a publicação agendada?</p>
+        <footer>
+          <button type="button" class="btn sec" (click)="janela.set('')">Não</button>
+          <button type="button" class="btn erro" (click)="cancelarAgenda()">Sim</button>
+        </footer>
+      </app-modal>
+    }
+    @case ('excluir') {
+      <app-modal titulo="Excluir Serviço" (fechar)="janela.set('')">
+        <p>Você deseja excluir este item? Os seus dados serão excluídos permanentemente.</p>
+        <footer>
+          <button type="button" class="btn sec" (click)="janela.set('')">Cancelar</button>
+          <button type="button" class="btn erro" (click)="excluir()">Excluir</button>
+        </footer>
+      </app-modal>
+    }
+    @case ('rascunho') {
+      <app-modal titulo="Excluir rascunho" (fechar)="janela.set('')">
+        <p>Deseja mesmo excluir o Rascunho dos Dados do Serviço? Após a confirmação as informações serão perdidas.</p>
+        <footer>
+          <button type="button" class="btn sec" (click)="janela.set('')">Não</button>
+          <button type="button" class="btn erro" (click)="excluirRascunho()">Sim</button>
+        </footer>
+      </app-modal>
+    }
+    @case ('editar') {
+      <app-modal titulo="Dados gerais" (fechar)="janela.set('')">
+        <label class="campo">Nome do Serviço<input #nome type="text" [value]="s.nome" /></label>
+        <label class="campo">Descrição<textarea #desc rows="5" maxlength="2000" [value]="s.descricao"></textarea></label>
+        <footer>
+          <button type="button" class="btn sec" (click)="janela.set('')">Cancelar</button>
+          <button type="button" class="btn" (click)="editar(nome.value, desc.value)">Salvar</button>
+        </footer>
+      </app-modal>
+    }
+    @case ('ver') {
+      <app-modal titulo="Versão atual" (fechar)="janela.set('')">
+        <p><b>{{ s.nome }}</b></p>
+        <p>{{ s.descricao || 'Sem descrição.' }}</p>
+        <p>Cobrança: {{ s.cobranca === 'gratuito' ? 'Gratuito' : s.valor + (s.cobranca === 'item' ? ' por item' : '') }}</p>
+      </app-modal>
+    }
+  }
+} @else {
+  <main class="adm"><p>Serviço não encontrado. <a routerLink="/administracao/temas">Voltar para Temas</a></p></main>
+}
+
+<ng-template #ficha let-campos>
+  <div class="ficha">
+    <span class="foto" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+    <dl>
+      @for (c of campos; track c[0]) {
+        <div>
+          <dt>{{ c[0] }}</dt>
+          <dd [class.selo]="c[0] === 'Status'">{{ c[1] }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</ng-template>

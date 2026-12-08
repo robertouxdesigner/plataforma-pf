@@ -1,0 +1,137 @@
+import { Injectable, computed, signal } from '@angular/core';
+
+export type Status = 'Em construção' | 'Publicação agendada' | 'Erro de publicação' | 'Publicado';
+export type Cobranca = 'gratuito' | 'unica' | 'item';
+
+export interface Tema {
+  id: string;
+  nome: string;
+  descricao: string;
+  icone: string;
+  gestorTema: string;
+  gestorServico: string;
+  editor: string;
+}
+
+export interface Servico {
+  id: string;
+  temaId: string;
+  nome: string;
+  descricao: string;
+  cobranca: Cobranca;
+  valor: string;
+  ativo: boolean;
+  secaoAtiva: boolean;
+  responsavel: string;
+  criacao: Date;
+  atualizacao: Date;
+  publicacao: Date | null;
+  agendamento: Date | null;
+  status: Status;
+  versao: number;
+  aprovado: boolean;
+  rascunho: boolean;
+  usado: boolean;
+}
+
+export const PESSOAS = ['Lúcio Santos', 'Fábio Augusto', 'Mauro Lima', 'João Marcos Silva', 'Roberto Lima Sales', 'Francisco Mederaldo Silva'];
+export const BIBLIOTECA = ['anchor', 'lifebuoy', 'file', 'flask', 'folder', 'globe', 'graduation', 'badge', 'plane', 'shield', 'briefcase'];
+
+const tema = (id: string, nome: string, descricao = ''): Tema => ({
+  id,
+  nome,
+  descricao: descricao || `Serviços relacionados a ${nome.toLowerCase()}.`,
+  icone: `adm/tema-${id}.svg`,
+  gestorTema: 'Lúcio Santos',
+  gestorServico: 'Fábio Augusto',
+  editor: 'Mauro Lima',
+});
+
+const servico = (id: string, nome: string, status: Status, versao: number, data: string): Servico => ({
+  id,
+  temaId: 'armas',
+  nome,
+  descricao: `Solicitação de ${nome.toLowerCase()}.`,
+  cobranca: 'unica',
+  valor: 'R$ 88,00',
+  ativo: status === 'Publicado',
+  secaoAtiva: true,
+  responsavel: 'João Marcos Silva',
+  criacao: new Date(data),
+  atualizacao: new Date(data),
+  publicacao: status === 'Publicado' ? new Date(data) : null,
+  agendamento: null,
+  status,
+  versao,
+  aprovado: status === 'Publicado',
+  rascunho: status !== 'Publicado',
+  usado: status === 'Publicado',
+});
+
+/** Dados fictícios em memória: ao recarregar a página, voltam ao início. */
+@Injectable({ providedIn: 'root' })
+export class AdmStore {
+  readonly temas = signal<Tema[]>([
+    tema('armas', 'Armas', 'Uma arma é qualquer artefato ou instrumento criado ou adaptado para dar vantagem no ataque ou na defesa, aumentando a capacidade de combate do ser humano.'),
+    tema('adocao', 'Adoção Internacional'),
+    tema('aeroporto', 'Segurança Aeroportuária'),
+    tema('portuario', 'Segurança Portuária'),
+    tema('antecedentes', 'Antecedentes Criminais'),
+    tema('migracao', 'Migração'),
+    tema('passaporte', 'Passaporte'),
+    tema('quimicos', 'Produtos Químicos'),
+    tema('privada', 'Segurança Privada'),
+  ]);
+  readonly servicos = signal<Servico[]>([
+    servico('craf', 'Renovação de CRAF', 'Em construção', 3, '2026-11-06T10:00'),
+    servico('registro', 'Registro de Arma de Fogo', 'Publicado', 4, '2026-08-02T10:00'),
+    servico('guia', 'Guia de Tráfego', 'Publicado', 6, '2026-05-12T10:00'),
+    servico('ocorrencia', 'Ocorrência em Arma de Fogo', 'Publicado', 1, '2026-09-14T10:00'),
+  ]);
+  readonly agora = signal(Date.now());
+  readonly aviso = signal('');
+  readonly proximo = computed(() =>
+    this.servicos()
+      .filter((s) => s.agendamento)
+      .sort((a, b) => +a.agendamento! - +b.agendamento!)[0],
+  );
+  private timerAviso = 0;
+
+  constructor() {
+    setInterval(() => {
+      this.agora.set(Date.now());
+      for (const s of this.servicos()) if (s.agendamento && +s.agendamento <= Date.now()) this.publicar(s.id);
+    }, 1000);
+  }
+
+  tema(id: string) {
+    return this.temas().find((t) => t.id === id);
+  }
+  doTema(id: string) {
+    return this.servicos().filter((s) => s.temaId === id);
+  }
+  salvarTema(t: Tema) {
+    this.temas.update((l) => (l.some((x) => x.id === t.id) ? l.map((x) => (x.id === t.id ? t : x)) : [...l, t]));
+  }
+  excluirTema(id: string) {
+    this.temas.update((l) => l.filter((t) => t.id !== id));
+    this.servicos.update((l) => l.filter((s) => s.temaId !== id));
+  }
+  incluirServico(s: Servico) {
+    this.servicos.update((l) => [...l, s]);
+  }
+  alterar(id: string, dados: Partial<Servico>) {
+    this.servicos.update((l) => l.map((s) => (s.id === id ? { ...s, ...dados } : s)));
+  }
+  excluirServico(id: string) {
+    this.servicos.update((l) => l.filter((s) => s.id !== id));
+  }
+  publicar(id: string) {
+    this.alterar(id, { status: 'Publicado', publicacao: new Date(), agendamento: null, rascunho: false, ativo: true });
+  }
+  avisar(texto: string) {
+    this.aviso.set(texto);
+    clearTimeout(this.timerAviso);
+    this.timerAviso = window.setTimeout(() => this.aviso.set(''), 5000);
+  }
+}

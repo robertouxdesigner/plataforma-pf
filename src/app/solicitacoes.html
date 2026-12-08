@@ -1,0 +1,54 @@
+  <main>
+    @let painel = store.tab() === 'painel';
+    <div class="head">
+      <div>
+        <h1>Painel de Solicitações</h1>
+      </div>
+      <div class="head-r">
+        <span>Atualizado às {{ hora }}</span>
+        <button class="fab" id="fab" type="button" aria-controls="filters" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9z" /></svg>
+        </button>
+      </div>
+    </div>
+    <section appFilters [hidden]="!store.filtroAberto()"></section>
+    <div class="tabbar">
+      <div class="tabs" role="tablist">
+        <button role="tab" type="button" [attr.aria-selected]="painel" (click)="abrir('painel')">Painel</button>
+        <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('mapa')">Mapa</button>
+      </div>
+      <div class="tabbar-r">
+        <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></svg>
+          <span>Legenda gráficos</span>
+        </button>
+        <div class="seg vis" role="group" aria-label="Formato de visualização" [hidden]="!painel">
+          <button type="button" aria-label="Visão de gráfico" title="Visão de gráfico" [attr.aria-pressed]="store.visao() === 'grafico'" (click)="store.visao.set('grafico')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7" /></svg>
+          </button>
+          <button type="button" aria-label="Visão de tabela" title="Visão de tabela" [attr.aria-pressed]="store.visao() === 'tabela'" (click)="store.visao.set('tabela')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M10 4v16" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <section class="filters" id="legBox" aria-labelledby="legT" [hidden]="!painel || !store.legendaAberta()">
+      <div class="filters-h">
+        <h2 id="legT">Legenda de leitura dos gráficos</h2>
+        <button class="link" type="button" (click)="store.legendaAberta.set(false)">Recolher legenda</button>
+      </div>
+      <ul>
+        <li>A solicitação só entra na fila da PF depois da GRU compensada.</li>
+        <li><b>Em análise, não decididas</b> = Em análise + Com pendência + Aguardando decisão.</li>
+        <li><b>Em recurso</b> = Iniciar análise recurso + Recurso em análise + Recurso em decisão.</li>
+        <li><b>Decididas</b> = Deferidas + Indeferidas. <b>Canceladas / arquivadas</b> = Cancelado + Arquivado.</li>
+        <li><b>Em andamento</b> = Novo + Em análise, não decididas (sem Devolução e sem recurso).</li>
+        <li>O Analista não decide: por isso a tabela mostra “Encaminhadas p/ decisão”.</li>
+      </ul>
+    </section>
+    @if (painel) {
+      <app-panel />
+    } @else {
+      <app-uf-map />
+    }
+  </main>

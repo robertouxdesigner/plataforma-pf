@@ -9,8 +9,8 @@
   <nav class="side" aria-label="Principal">
     <ul>
       <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" title="Fila de Trabalho"><img src="adm/fila.svg" alt="" width="16" height="16" /><span>Fila de Trabalho</span></a></li>
-      <li><a routerLink="/solicitacoes" routerLinkActive="ativo" ariaCurrentWhenActive="page" title="Solicitações"><img src="adm/solicitacoes.svg" alt="" width="16" height="16" /><span>Solicitações</span></a></li>
-      <li class="alto"><a href="" (click)="$event.preventDefault()" aria-disabled="true" title="Relatórios"><img src="adm/relatorios.svg" alt="" width="14.25" height="16" /><span>Relatórios</span></a></li>
+      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" title="Solicitações"><img src="adm/solicitacoes.svg" alt="" width="16" height="16" /><span>Solicitações</span></a></li>
+      <li class="alto"><a routerLink="/relatorios" routerLinkActive="ativo" ariaCurrentWhenActive="page" title="Relatórios"><img src="adm/relatorios.svg" alt="" width="14.25" height="16" /><span>Relatórios</span></a></li>
       <li class="alto"><a routerLink="/administracao" routerLinkActive="ativo" ariaCurrentWhenActive="page" title="Administração"><span class="ico"><img src="adm/administracao.svg" alt="" width="10.33" height="11.67" /></span><span>Administração</span></a></li>
     </ul>
     <button type="button" class="recolher" [attr.aria-expanded]="!recolhido()" (click)="recolhido.set(!recolhido())">

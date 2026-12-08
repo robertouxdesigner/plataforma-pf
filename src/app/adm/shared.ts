@@ -11,7 +11,7 @@ export interface Passo {
   selector: 'app-trilha',
   imports: [RouterLink],
   template: `<nav class="trilha" aria-label="Você está em">
-    <a routerLink="/solicitacoes" aria-label="Início"><img src="adm/home.svg" alt="" width="16" height="14.2" /></a>
+    <a routerLink="/relatorios" aria-label="Início"><img src="adm/home.svg" alt="" width="16" height="14.2" /></a>
     @for (p of passos(); track p.rotulo) {
       <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
       @if (p.link) {

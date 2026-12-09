@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Aviso, Modal, Trilha, data, dataHora, restante } from './shared';
@@ -15,8 +15,6 @@ type Janela = '' | 'agendar' | 'cancelar' | 'excluir' | 'rascunho' | 'editar' | 
 export class ServicoDetalhe {
   readonly temaId = input.required<string>();
   readonly servicoId = input.required<string>();
-  /** Vindo da tabela do tema (?editar=1): já abre a janela de edição. */
-  readonly editarAoAbrir = input<string>(undefined, { alias: 'editar' });
   protected readonly store = inject(AdmStore);
   private readonly router = inject(Router);
   protected readonly menu = signal(false);
@@ -52,17 +50,11 @@ export class ServicoDetalhe {
     lista.update((l) => (l.includes(nome) ? l.filter((x) => x !== nome) : [...l, nome]));
   }
   protected readonly data = data;
-  protected qtdCampos(v: { secoes: { campos: unknown[] }[] }) {
-    return v.secoes.reduce((n, s) => n + s.campos.length, 0);
+  protected qtdItens(nome: string, v: unknown) {
+    if (nome === 'Documentos') return (v as { itens: unknown[] }).itens.length;
+    return (v as { secoes: { campos: unknown[] }[] }).secoes.reduce((n, s) => n + s.campos.length, 0);
   }
   protected readonly String = String;
-  private abriuEdicao = false;
-  private readonly abrirEdicao = effect(() => {
-    if (this.editarAoAbrir() === '1' && this.s() && !this.abriuEdicao) {
-      this.abriuEdicao = true;
-      this.janela.set('editar');
-    }
-  });
   protected editarTema() {
     this.router.navigate(['/administracao/temas', this.temaId(), 'editar']);
   }
@@ -73,9 +65,14 @@ export class ServicoDetalhe {
   protected abrirParametrizacao() {
     this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'parametrizacao']);
   }
-  protected abrirFormulario() {
-    this.store.iniciarFormulario(this.servicoId());
-    this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'formulario']);
+  protected abrirConstrutor(nome: string) {
+    const rota = nome === 'Formulário' ? 'formulario' : 'documentos';
+    if (nome === 'Formulário') this.store.iniciarFormulario(this.servicoId());
+    else this.store.iniciarDocumentos(this.servicoId());
+    this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), rota]);
+  }
+  protected editarServico() {
+    this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'editar']);
   }
   protected emBreve(oQue: string) {
     this.store.avisar(`${oQue} ainda não foi implementado neste protótipo.`);

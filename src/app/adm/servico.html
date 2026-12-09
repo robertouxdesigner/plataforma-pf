@@ -31,7 +31,7 @@
         @if (!s.usado) {
           <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
         }
-        <button type="button" class="btn sec" (click)="janela.set('editar')">Editar Serviço</button>
+        <button type="button" class="btn sec" (click)="editarServico()">Editar Serviço</button>
         <button type="button" class="btn sec" [disabled]="!s.rascunho || s.aprovado" (click)="aprovar()">Aprovar</button>
         <span class="com-menu">
           <button type="button" class="btn" [disabled]="!s.rascunho" aria-haspopup="menu" [attr.aria-expanded]="menu()" (click)="$event.stopPropagation(); menu.set(!menu())">Publicar<i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
@@ -80,25 +80,25 @@
           </div>
         </div>
         @if (!fechados().includes(nome)) {
-          @if (nome === 'Formulário') {
-            @let f = s.formulario;
+          @if (nome === 'Formulário' || nome === 'Documentos') {
+            @let f = nome === 'Formulário' ? s.formulario : s.documentos;
             @for (v of [f.atual, f.rascunho]; track $index) {
               @if (v) {
                 <div class="versao-form">
                   <h3>{{ $index ? 'Rascunho' : 'Atual' }}</h3>
                   <dl class="meta-form">
-                    <div><dt>Quant. de campos</dt><dd>{{ qtdCampos(v) }}</dd></div>
+                    <div><dt>{{ nome === 'Formulário' ? 'Quant. de campos' : 'Quant. de documentos' }}</dt><dd>{{ qtdItens(nome, v) }}</dd></div>
                     <div><dt>Data da Criação</dt><dd>{{ data(v.criacao) }}</dd></div>
                     <div><dt>Data da Última Atualização</dt><dd>{{ data(v.atualizacao) }}</dd></div>
                     <div><dt>Status</dt><dd>{{ v.status }}</dd></div>
                     <div><dt>Versão</dt><dd>{{ String(v.versao).padStart(2, '0') }}</dd></div>
                   </dl>
-                  @if ($index) { <button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirFormulario()">Continuar edição</button> }
+                  @if ($index) { <button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirConstrutor(nome)">Continuar edição</button> }
                 </div>
               }
             }
             @if (!f.rascunho) {
-              <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirFormulario()">{{ f.atual ? 'Cadastrar Nova Versão' : 'Iniciar Versão' }}</button></div>
+              <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirConstrutor(nome)">{{ f.atual ? 'Cadastrar Nova Versão' : 'Iniciar Versão' }}</button></div>
             }
           } @else {
             <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="emBreve('O construtor de ' + nome)">Iniciar Versão</button></div>

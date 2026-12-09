@@ -41,6 +41,30 @@ export interface ItemBiblioteca {
   icone: string;
 }
 
+export interface RegraDoc {
+  campo: string;
+  condicoes: string[];
+  opcoes: string[];
+}
+
+export interface Documento {
+  id: string;
+  titulo: string;
+  obrigatorio: boolean | null;
+  possuiTipos: boolean | null;
+  tipos: string[];
+  condicional: boolean | null;
+  regras: RegraDoc[];
+}
+
+export interface DocVersao {
+  versao: number;
+  itens: Documento[];
+  criacao: Date;
+  atualizacao: Date;
+  status: 'Rascunho' | 'Publicado';
+}
+
 export interface FormVersao {
   versao: number;
   secoes: Secao[];
@@ -90,6 +114,7 @@ export interface Servico {
   usado: boolean;
   formulario: { atual: FormVersao | null; rascunho: FormVersao | null };
   recurso: Recurso;
+  documentos: { atual: DocVersao | null; rascunho: DocVersao | null };
 }
 
 export const PESSOAS = ['Lúcio Santos', 'Fábio Augusto', 'Mauro Lima', 'João Marcos Silva', 'Roberto Lima Sales', 'Francisco Mederaldo Silva'];
@@ -126,6 +151,7 @@ const servico = (id: string, nome: string, status: Status, versao: number, data:
   usado: status === 'Publicado',
   formulario: { atual: null, rascunho: null },
   recurso: { ...RECURSO_PADRAO },
+  documentos: { atual: null, rascunho: null },
 });
 
 /** Dados fictícios em memória: ao recarregar a página, voltam ao início. */
@@ -217,13 +243,39 @@ export class AdmStore {
         : { ...s.formulario, rascunho: { ...v, status: 'Rascunho', atualizacao: agora } },
     });
   }
+  /** Cria o rascunho dos documentos (copiando a versão atual, se houver). */
+  iniciarDocumentos(id: string) {
+    const sv = this.servicos().find((x) => x.id === id);
+    if (!sv || sv.documentos.rascunho) return;
+    const base = sv.documentos.atual;
+    const agora = new Date();
+    this.alterar(id, {
+      documentos: {
+        ...sv.documentos,
+        rascunho: {
+          versao: (base?.versao ?? 0) + 1,
+          itens: structuredClone(base?.itens ?? [{ id: 'doc-1', titulo: '', obrigatorio: null, possuiTipos: null, tipos: [], condicional: null, regras: [] }]),
+          criacao: agora,
+          atualizacao: agora,
+          status: 'Rascunho',
+        },
+      },
+    });
+  }
+  salvarDocumentos(id: string, v: DocVersao) {
+    const sv = this.servicos().find((x) => x.id === id);
+    if (!sv) return;
+    this.alterar(id, { documentos: { ...sv.documentos, rascunho: { ...v, status: 'Rascunho', atualizacao: new Date() } } });
+  }
   publicar(id: string) {
     const f = this.servicos().find((x) => x.id === id)?.formulario;
     // O rascunho do formulário (se tiver campos) é publicado junto com o serviço.
     const formulario = f?.rascunho?.secoes.some((x) => x.campos.length)
       ? { atual: { ...f.rascunho, status: 'Publicado' as const, atualizacao: new Date() }, rascunho: null }
       : f;
-    this.alterar(id, { status: 'Publicado', publicacao: new Date(), agendamento: null, rascunho: false, ativo: true, ...(formulario ? { formulario } : {}) });
+    const d = this.servicos().find((x) => x.id === id)?.documentos;
+    const documentos = d?.rascunho?.itens.length ? { atual: { ...d.rascunho, status: 'Publicado' as const, atualizacao: new Date() }, rascunho: null } : d;
+    this.alterar(id, { status: 'Publicado', publicacao: new Date(), agendamento: null, rascunho: false, ativo: true, ...(formulario ? { formulario } : {}), ...(documentos ? { documentos } : {}) });
   }
   avisar(texto: string) {
     this.aviso.set(texto);

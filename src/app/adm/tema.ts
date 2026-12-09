@@ -81,7 +81,7 @@ const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
                     <td>v{{ s.versao }}</td>
                     <td><div class="acoes-tabela">
                       <a class="olho" [routerLink]="['servicos', s.id]" [attr.aria-label]="'Ver ' + s.nome" [title]="'Ver ' + s.nome"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-                      <a class="olho" [routerLink]="['servicos', s.id]" [queryParams]="{ editar: 1 }" [attr.aria-label]="'Editar ' + s.nome" [title]="'Editar ' + s.nome"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                      <a class="olho" [routerLink]="['servicos', s.id, 'editar']" [attr.aria-label]="'Editar ' + s.nome" [title]="'Editar ' + s.nome"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
                     </div></td>
                   </tr>
                 } @empty {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Modal, Trilha } from './shared';
 import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
@@ -7,8 +7,8 @@ import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
   selector: 'app-servico-form',
   imports: [RouterLink, Trilha, Modal],
   template: `<main class="adm">
-    <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Serviços', link: '/administracao/temas/' + temaId() }, { rotulo: 'Inclusão de Serviço' }]" />
-    <h1>Inclusão de Serviço</h1>
+    <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Serviços', link: '/administracao/temas/' + temaId() }, ...(existente() ? [{ rotulo: existente()!.nome, link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }] : []), { rotulo: existente() ? 'Edição de Serviço' : 'Inclusão de Serviço' }]" />
+    <h1>{{ existente() ? 'Edição de Serviço' : 'Inclusão de Serviço' }}</h1>
     <form class="bloco" (submit)="$event.preventDefault(); salvar()" novalidate>
       <h2 class="azul">Dados gerais</h2>
       <label class="campo">Nome do Serviço
@@ -48,7 +48,7 @@ import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
       </div>
       @if (enviado() && !cobrancaOk()) { <em class="erro-form">Escolha a cobrança e, se houver taxa, informe o valor.</em> }
       <div class="acoes">
-        <a class="btn sec" [routerLink]="['/administracao/temas', temaId()]">Voltar</a>
+        <a class="btn sec" [routerLink]="existente() ? ['/administracao/temas', temaId(), 'servicos', servicoId()] : ['/administracao/temas', temaId()]">Voltar</a>
         <span></span>
         <button type="button" class="btn sec" (click)="limpar()">Limpar</button>
         <button type="submit" class="btn primario">Salvar</button>
@@ -63,10 +63,13 @@ import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
 })
 export class ServicoForm {
   readonly temaId = input.required<string>();
+  /** Presente na rota de edição; ausente na inclusão. */
+  readonly servicoId = input<string>();
   private readonly store = inject(AdmStore);
   private readonly router = inject(Router);
   private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
   protected readonly tema = computed(() => this.store.tema(this.temaId()));
+  protected readonly existente = computed(() => this.store.servicos().find((x) => x.id === this.servicoId()));
   protected readonly nome = signal('');
   protected readonly html = signal('');
   protected readonly tamanho = signal(0);
@@ -89,6 +92,18 @@ export class ServicoForm {
     { id: 'item', titulo: 'COBRANÇA POR ITEM', texto: 'Valor por item', img: '' },
   ];
 
+  constructor() {
+    afterNextRender(() => {
+      const s = this.existente();
+      if (!s) return;
+      this.nome.set(s.nome);
+      this.area().nativeElement.textContent = s.descricao;
+      this.digitar();
+      this.cobranca.set(s.cobranca);
+      this.valor.set(s.valor);
+    });
+  }
+
   protected formatar(cmd: string) {
     this.area().nativeElement.focus();
     document.execCommand(cmd);
@@ -110,6 +125,19 @@ export class ServicoForm {
   protected salvar() {
     this.enviado.set(true);
     if (!this.nome().trim() || !this.cobrancaOk() || this.tamanho() > 2000) return;
+    const atual = this.existente();
+    if (atual) {
+      // editar um serviço publicado abre uma nova versão em rascunho
+      const novaVersao = atual.rascunho ? {} : { rascunho: true, versao: atual.versao + 1, status: 'Em construção' as const };
+      this.store.alterar(atual.id, {
+        ...novaVersao, nome: this.nome().trim(), descricao: this.area().nativeElement.textContent!,
+        cobranca: this.cobranca() as Cobranca, valor: this.cobranca() === 'gratuito' ? '' : this.valor(),
+        atualizacao: new Date(), aprovado: false,
+      });
+      this.store.avisar('Serviço atualizado.');
+      this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', atual.id]);
+      return;
+    }
     const id = `servico-${Date.now()}`;
     const agora = new Date();
     this.store.incluirServico({
@@ -119,6 +147,7 @@ export class ServicoForm {
       publicacao: null, agendamento: null, status: 'Em construção', versao: 1, aprovado: false, rascunho: true, usado: false,
       formulario: { atual: null, rascunho: null },
       recurso: { ...RECURSO_PADRAO },
+      documentos: { atual: null, rascunho: null },
     });
     this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', id]);
   }

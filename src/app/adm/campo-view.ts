@@ -43,6 +43,12 @@ import { Campo } from './store';
             <label class="opcao"><input type="radio" [name]="c.id" /><span>{{ o }}</span></label>
           }
         }
+        @case ('select') {
+          <select [attr.aria-label]="titulo()">
+            <option value="">Selecione</option>
+            @for (o of opcoes(); track $index) { <option>{{ o }}</option> }
+          </select>
+        }
         @case ('data') {
           @let m = modelo();
           <div class="datas">
@@ -71,12 +77,13 @@ export class CampoView {
   protected readonly titulo = computed(() => {
     const c = this.campo();
     if (c.titulo.trim()) return c.titulo;
-    return { texto: 'Nome do Campo', multipla: 'Título do campo', unica: 'Título do campo', toggle: 'Título do campo', data: 'Data', alfa: nomeMascara(c) || 'Alfanumérico' }[c.tipo];
+    return { texto: 'Nome do Campo', multipla: 'Título do campo', unica: 'Título do campo', select: 'Título do campo', toggle: 'Título do campo', data: 'Data', alfa: nomeMascara(c) || 'Alfanumérico' }[c.tipo];
   });
   protected readonly orientacao = computed(() => {
     const c = this.campo();
     if (c.tipo === 'multipla') return c.exemplo || 'Selecione todos os itens que se aplicam.';
     if (c.tipo === 'unica') return c.exemplo || 'Selecione uma das opções.';
+    if (c.tipo === 'select') return c.exemplo || 'Selecione uma opção na lista.';
     return '';
   });
   protected readonly opcoes = computed(() => this.campo().opcoes.map((o, i) => o.trim() || `Opção de resposta ${String(i + 1).padStart(2, '0')}`));

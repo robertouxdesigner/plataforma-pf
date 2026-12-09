@@ -21,9 +21,10 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
           <h2>Biblioteca de Campos</h2>
           <div class="bib-corpo">
             <button type="button" class="bib-grupo" [attr.aria-expanded]="govAberto()" (click)="govAberto.set(!govAberto())">
-              <span>1. Campos GOV.BR (Pré-preenchidos)</span>
+              <span>1. Campos Predefinidos</span>
               <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!govAberto()" />
             </button>
+            <p class="bib-descricao">Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
             @if (govAberto()) {
               <div class="bib-lista">
                 @for (b of govbr(); track b.campo.id) { <ng-container [ngTemplateOutlet]="itemBib" [ngTemplateOutletContext]="{ $implicit: b }" /> }
@@ -31,12 +32,12 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
             }
 
             <div class="bib-grupo-linha">
-              <button type="button" class="bib-grupo" [attr.aria-expanded]="customAberto()" (click)="customAberto.set(!customAberto())">
-                <span>2. Campos Reutilizáveis (Customizados)</span>
+              <button type="button" class="bib-grupo negrito" [attr.aria-expanded]="customAberto()" (click)="customAberto.set(!customAberto())">
+                <span>Campos</span>
                 <img src="adm/bib-seta.svg" alt="" width="14" height="16" [class.girado]="!customAberto()" />
               </button>
-              <button type="button" class="botao-icone peq" aria-label="Novo grupo de campos" (click)="store.avisar('Grupos de campos ainda não foram implementados neste protótipo.')"><img src="adm/bib-pasta.svg" alt="" width="16" height="16" /></button>
             </div>
+            <p class="bib-descricao">Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
             @if (customAberto()) {
               <label class="bib-busca">
                 <img src="adm/bib-busca.svg" alt="" width="16" height="16" />
@@ -56,12 +57,6 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
 
         <div class="centro">
           <header class="topo-centro">
-            <div class="linha-topo">
-              <button type="button" class="link-voltar" (click)="voltar()">← Voltar para Detalhes do Serviço</button>
-              <span class="botoes-topo">
-                <button type="button" class="btn verde largo" (click)="salvar()">Salvar</button>
-              </span>
-            </div>
             <h1>{{ s.nome }}</h1>
           </header>
 
@@ -119,6 +114,10 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
               </div>
             </section>
           </div>
+          <footer class="rodape-centro">
+            <button type="button" class="btn sec grande" (click)="voltar()">Voltar</button>
+            <button type="button" class="btn verde grande" (click)="salvar()">Salvar</button>
+          </footer>
           <app-aviso />
         </div>
 

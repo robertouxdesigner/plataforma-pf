@@ -4,7 +4,7 @@ import { BIBLIOTECA_INICIAL } from './biblioteca';
 export type Status = 'Em construção' | 'Publicação agendada' | 'Erro de publicação' | 'Publicado';
 export type Cobranca = 'gratuito' | 'unica' | 'item';
 
-export type TipoCampo = 'multipla' | 'unica' | 'toggle' | 'texto' | 'data' | 'alfa';
+export type TipoCampo = 'multipla' | 'unica' | 'select' | 'toggle' | 'texto' | 'data' | 'alfa';
 export type ModeloData = 'dma' | 'ma' | 'a' | 'periodo';
 
 export interface Campo {

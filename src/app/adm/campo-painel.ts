@@ -48,6 +48,7 @@ import { Campo, TipoCampo } from './store';
           }
           @case ('multipla') { <ng-container [ngTemplateOutlet]="escolha" /> }
           @case ('unica') { <ng-container [ngTemplateOutlet]="escolha" /> }
+          @case ('select') { <ng-container [ngTemplateOutlet]="escolha" /> }
           @case ('toggle') {
             <label class="marca"><input type="checkbox" [checked]="c().obrigatorio" (change)="set('obrigatorio', $any($event.target).checked)" />Campo Obrigatório</label>
           }
@@ -143,7 +144,7 @@ export class CampoPainel {
   protected readonly nomeTipo = computed(() => PALETA.find((p) => p.tipo === this.c().tipo)!.titulo);
   protected readonly opcoesValidas = computed(() => this.c().opcoes.filter((o) => o.trim()).length);
   protected readonly exTitulo = computed(
-    () => ({ texto: 'Ex: Nº do Passaporte Anterior (se houver)', multipla: 'Ex: Quais tipos de serviços', unica: 'Ex: Quais tipos de serviços', toggle: 'Ex: Você possui registro?', data: 'Ex: Data de nascimento', alfa: 'Ex: Código' })[this.c().tipo],
+    () => ({ texto: 'Ex: Nº do Passaporte Anterior (se houver)', multipla: 'Ex: Quais tipos de serviços', unica: 'Ex: Quais tipos de serviços', select: 'Ex: Estado de residência', toggle: 'Ex: Você possui registro?', data: 'Ex: Data de nascimento', alfa: 'Ex: Código' })[this.c().tipo],
   );
 
   protected set<K extends keyof Campo>(k: K, v: Campo[K]) {
@@ -151,7 +152,7 @@ export class CampoPainel {
   }
   protected trocar(tipo: TipoCampo) {
     const atual = this.c();
-    const precisa = tipo === 'multipla' || tipo === 'unica';
+    const precisa = tipo === 'multipla' || tipo === 'unica' || tipo === 'select';
     this.rascunho.set({ ...atual, tipo, opcoes: precisa ? (atual.opcoes.length ? atual.opcoes : ['', '']) : atual.opcoes });
     this.tentou.set(false);
   }
@@ -166,7 +167,7 @@ export class CampoPainel {
   }
   protected incluir() {
     const c = this.c();
-    const escolha = c.tipo === 'multipla' || c.tipo === 'unica';
+    const escolha = c.tipo === 'multipla' || c.tipo === 'unica' || c.tipo === 'select';
     const ok =
       !!c.titulo.trim() &&
       (!escolha || this.opcoesValidas() >= 2) &&

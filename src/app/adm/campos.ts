@@ -3,6 +3,7 @@ import { Campo, ModeloData, TipoCampo } from './store';
 export const PALETA: { tipo: TipoCampo; rotulo: string; titulo: string; icone: string }[] = [
   { tipo: 'multipla', rotulo: 'Múltipla Escolha', titulo: 'Múltipla escolha', icone: 'adm/pal-multipla.svg' },
   { tipo: 'unica', rotulo: 'Escolha Única', titulo: 'Escolha única', icone: 'adm/pal-unica.svg' },
+  { tipo: 'select', rotulo: 'Select', titulo: 'Select', icone: 'adm/bib-seta.svg' },
   { tipo: 'toggle', rotulo: 'Switch', titulo: 'Toggle', icone: 'adm/pal-switch.svg' },
   { tipo: 'texto', rotulo: 'Texto', titulo: 'Texto', icone: 'adm/campo-texto.svg' },
   { tipo: 'data', rotulo: 'Data', titulo: 'Data', icone: 'adm/pal-data.svg' },
@@ -41,7 +42,7 @@ export function novoCampo(tipo: TipoCampo): Campo {
     textoLongo: false,
     apenasNumeros: false,
     max: '',
-    opcoes: tipo === 'multipla' || tipo === 'unica' ? ['', ''] : [],
+    opcoes: tipo === 'multipla' || tipo === 'unica' || tipo === 'select' ? ['', ''] : [],
     modeloData: 'dma',
     mascara: '',
     mascaraCustom: '',

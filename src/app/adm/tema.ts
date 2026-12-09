@@ -79,7 +79,10 @@ const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
                     @for (c of colunas.slice(1, 6); track c.rotulo) { <td>{{ c.valor(s) }}</td> }
                     <td><span class="status" [attr.data-status]="s.status">{{ s.status }}</span></td>
                     <td>v{{ s.versao }}</td>
-                    <td><a class="olho" [routerLink]="['servicos', s.id]" [attr.aria-label]="'Ver ' + s.nome"><i class="fa-regular fa-eye" aria-hidden="true"></i></a></td>
+                    <td><div class="acoes-tabela">
+                      <a class="olho" [routerLink]="['servicos', s.id]" [attr.aria-label]="'Ver ' + s.nome" [title]="'Ver ' + s.nome"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                      <a class="olho" [routerLink]="['servicos', s.id]" [queryParams]="{ editar: 1 }" [attr.aria-label]="'Editar ' + s.nome" [title]="'Editar ' + s.nome"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                    </div></td>
                   </tr>
                 } @empty {
                   <tr><td colspan="9">Nenhum serviço encontrado com esse filtro.</td></tr>

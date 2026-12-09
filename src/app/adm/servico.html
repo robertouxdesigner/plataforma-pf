@@ -31,6 +31,7 @@
         @if (!s.usado) {
           <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
         }
+        <button type="button" class="btn sec" (click)="janela.set('editar')">Editar Serviço</button>
         <button type="button" class="btn sec" [disabled]="!s.rascunho || s.aprovado" (click)="aprovar()">Aprovar</button>
         <span class="com-menu">
           <button type="button" class="btn" [disabled]="!s.rascunho" aria-haspopup="menu" [attr.aria-expanded]="menu()" (click)="$event.stopPropagation(); menu.set(!menu())">Publicar<i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
@@ -150,7 +151,7 @@
       </app-modal>
     }
     @case ('editar') {
-      <app-modal titulo="Dados gerais" (fechar)="janela.set('')">
+      <app-modal titulo="Editar Serviço" (fechar)="janela.set('')">
         <label class="campo">Nome do Serviço<input #nome type="text" [value]="s.nome" /></label>
         <label class="campo">Descrição<textarea #desc rows="5" maxlength="2000" [value]="s.descricao"></textarea></label>
         <footer>

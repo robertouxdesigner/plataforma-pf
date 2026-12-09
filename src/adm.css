@@ -290,3 +290,5 @@ a.painel-card:hover{border-color:var(--pf-blue-400);box-shadow:var(--shadow)}
 .param-descricao textarea{min-height:92px;padding:10px 12px;border:1px solid var(--pf-grey-400);border-radius:4px;font:14px/20px Roboto,sans-serif;color:var(--pf-grey-600);resize:vertical}
 .param-conta{padding-top:6px;text-align:right;font-size:12px;line-height:18px;color:var(--pf-grey-500)}
 @media(max-width:768px){.param-grade{grid-template-columns:1fr}.param-linha{flex-direction:column;gap:var(--s2)}.param-botoes{gap:16px}}
+
+.acoes-tabela{display:flex;gap:8px}

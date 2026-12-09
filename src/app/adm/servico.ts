@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Aviso, Modal, Trilha, data, dataHora, restante } from './shared';
@@ -15,6 +15,8 @@ type Janela = '' | 'agendar' | 'cancelar' | 'excluir' | 'rascunho' | 'editar' | 
 export class ServicoDetalhe {
   readonly temaId = input.required<string>();
   readonly servicoId = input.required<string>();
+  /** Vindo da tabela do tema (?editar=1): já abre a janela de edição. */
+  readonly editarAoAbrir = input<string>(undefined, { alias: 'editar' });
   protected readonly store = inject(AdmStore);
   private readonly router = inject(Router);
   protected readonly menu = signal(false);
@@ -54,6 +56,13 @@ export class ServicoDetalhe {
     return v.secoes.reduce((n, s) => n + s.campos.length, 0);
   }
   protected readonly String = String;
+  private abriuEdicao = false;
+  private readonly abrirEdicao = effect(() => {
+    if (this.editarAoAbrir() === '1' && this.s() && !this.abriuEdicao) {
+      this.abriuEdicao = true;
+      this.janela.set('editar');
+    }
+  });
   protected editarTema() {
     this.router.navigate(['/administracao/temas', this.temaId(), 'editar']);
   }

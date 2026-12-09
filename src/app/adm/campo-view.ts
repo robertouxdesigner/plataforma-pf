@@ -31,7 +31,7 @@ import { Campo } from './store';
           } @else {
             <input type="text" [placeholder]="c.exemplo || 'Digite'" [attr.maxlength]="c.max || null" [attr.inputmode]="c.apenasNumeros ? 'numeric' : null" (input)="contar($any($event.target))" />
           }
-          <small class="conta">{{ digitado() }}/{{ c.max || 140 }} caracteres</small>
+          <small class="contagem">{{ digitado() }}/{{ c.max || 140 }} caracteres</small>
         }
         @case ('multipla') {
           @for (o of opcoes(); track $index) {

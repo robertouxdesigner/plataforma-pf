@@ -54,6 +54,9 @@ export class ServicoDetalhe {
     return v.secoes.reduce((n, s) => n + s.campos.length, 0);
   }
   protected readonly String = String;
+  protected abrirParametrizacao() {
+    this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'parametrizacao']);
+  }
   protected abrirFormulario() {
     this.store.iniciarFormulario(this.servicoId());
     this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'formulario']);

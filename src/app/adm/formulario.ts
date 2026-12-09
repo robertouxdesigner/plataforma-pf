@@ -59,8 +59,7 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
             <div class="linha-topo">
               <button type="button" class="link-voltar" (click)="voltar()">← Voltar para Detalhes do Serviço</button>
               <span class="botoes-topo">
-                <button type="button" class="btn verde largo" (click)="salvar(false)">Salvar</button>
-                <button type="button" class="btn verde largo" (click)="salvar(true)">Salvar e Publicar</button>
+                <button type="button" class="btn verde largo" (click)="salvar()">Salvar</button>
               </span>
             </div>
             <h1>{{ s.nome }}</h1>
@@ -111,7 +110,7 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
                           }
                         </div>
                       } @else {
-                        <p class="vazio">Arraste campos aqui</p>
+                        <p class="zona-vazia">Arraste campos aqui</p>
                       }
                     </div>
                   </section>
@@ -311,10 +310,9 @@ export class Formulario {
   private versao(): FormVersao {
     return { ...this.s()!.formulario.rascunho!, secoes: this.secoes() };
   }
-  protected salvar(publicar: boolean) {
-    if (publicar && !this.secoes().some((x) => x.campos.length)) return this.store.avisar('Inclua ao menos um campo para publicar o formulário.');
-    this.store.salvarFormulario(this.servicoId(), this.versao(), publicar);
-    this.store.avisar(publicar ? 'Formulário publicado.' : 'Rascunho do formulário salvo.');
+  protected salvar() {
+    this.store.salvarFormulario(this.servicoId(), this.versao(), false);
+    this.store.avisar('Rascunho do formulário salvo.');
     this.voltar();
   }
   protected voltar() {

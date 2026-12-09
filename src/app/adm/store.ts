@@ -59,6 +59,16 @@ export interface Tema {
   editor: string;
 }
 
+export interface Recurso {
+  exigeDocumento: boolean;
+  maxArquivos: string;
+  tamanhoMb: string;
+  formatos: string[];
+  descricao: string;
+}
+export const FORMATOS_RECURSO = ['PDF', 'JPG', 'PNG', 'DOC', 'DOCX'];
+export const RECURSO_PADRAO: Recurso = { exigeDocumento: true, maxArquivos: '5', tamanhoMb: '11', formatos: [], descricao: '' };
+
 export interface Servico {
   id: string;
   temaId: string;
@@ -79,6 +89,7 @@ export interface Servico {
   rascunho: boolean;
   usado: boolean;
   formulario: { atual: FormVersao | null; rascunho: FormVersao | null };
+  recurso: Recurso;
 }
 
 export const PESSOAS = ['Lúcio Santos', 'Fábio Augusto', 'Mauro Lima', 'João Marcos Silva', 'Roberto Lima Sales', 'Francisco Mederaldo Silva'];
@@ -114,6 +125,7 @@ const servico = (id: string, nome: string, status: Status, versao: number, data:
   rascunho: status !== 'Publicado',
   usado: status === 'Publicado',
   formulario: { atual: null, rascunho: null },
+  recurso: { ...RECURSO_PADRAO },
 });
 
 /** Dados fictícios em memória: ao recarregar a página, voltam ao início. */
@@ -206,7 +218,12 @@ export class AdmStore {
     });
   }
   publicar(id: string) {
-    this.alterar(id, { status: 'Publicado', publicacao: new Date(), agendamento: null, rascunho: false, ativo: true });
+    const f = this.servicos().find((x) => x.id === id)?.formulario;
+    // O rascunho do formulário (se tiver campos) é publicado junto com o serviço.
+    const formulario = f?.rascunho?.secoes.some((x) => x.campos.length)
+      ? { atual: { ...f.rascunho, status: 'Publicado' as const, atualizacao: new Date() }, rascunho: null }
+      : f;
+    this.alterar(id, { status: 'Publicado', publicacao: new Date(), agendamento: null, rascunho: false, ativo: true, ...(formulario ? { formulario } : {}) });
   }
   avisar(texto: string) {
     this.aviso.set(texto);

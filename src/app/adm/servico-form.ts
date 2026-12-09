@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Modal, Trilha } from './shared';
-import { AdmStore, Cobranca } from './store';
+import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
 
 @Component({
   selector: 'app-servico-form',
@@ -118,6 +118,7 @@ export class ServicoForm {
       ativo: false, secaoAtiva: true, responsavel: this.tema()?.gestorServico ?? '', criacao: agora, atualizacao: agora,
       publicacao: null, agendamento: null, status: 'Em construção', versao: 1, aprovado: false, rascunho: true, usado: false,
       formulario: { atual: null, rascunho: null },
+      recurso: { ...RECURSO_PADRAO },
     });
     this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', id]);
   }

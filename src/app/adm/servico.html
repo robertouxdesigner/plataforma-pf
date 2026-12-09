@@ -17,7 +17,10 @@
   }
   <main class="adm">
     <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Tema', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome }]" />
-    <h1>{{ s.nome }}</h1>
+    <div class="titulo-linha">
+      <h1>{{ s.nome }}</h1>
+      <button type="button" class="btn texto" (click)="abrirParametrizacao()"><img src="adm/engrenagem.svg" alt="" width="17.49" height="17.5" />Parametrização</button>
+    </div>
     <div class="topo barra">
       <label class="chave">Serviço: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.ativo" (change)="store.alterar(s.id, { ativo: $any($event.target).checked })" /></label>
       <div>
@@ -78,7 +81,7 @@
               @if (v) {
                 <div class="versao-form">
                   <h3>{{ $index ? 'Rascunho' : 'Atual' }}</h3>
-                  <dl class="meta">
+                  <dl class="meta-form">
                     <div><dt>Quant. de campos</dt><dd>{{ qtdCampos(v) }}</dd></div>
                     <div><dt>Data da Criação</dt><dd>{{ data(v.criacao) }}</dd></div>
                     <div><dt>Data da Última Atualização</dt><dd>{{ data(v.atualizacao) }}</dd></div>

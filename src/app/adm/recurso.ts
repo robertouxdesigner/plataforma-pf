@@ -12,10 +12,6 @@ import { AdmStore, FORMATOS_RECURSO, Recurso } from './store';
         <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Tema', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome, link: voltarLink() }, { rotulo: 'Parametrização' }]" />
         <div class="titulo-linha param-topo">
           <h1>Parametrização do recurso: {{ s.nome }}</h1>
-          <div class="param-botoes">
-            <button type="button" class="btn sec" (click)="voltar()">Voltar</button>
-            <button type="button" class="btn largo" (click)="salvar()">Salvar</button>
-          </div>
         </div>
         <p class="lead">Defina parâmetros para decisão deste serviço.</p>
 
@@ -75,6 +71,10 @@ import { AdmStore, FORMATOS_RECURSO, Recurso } from './store';
           </section>
         </div>
         <app-aviso />
+        <div class="doc-rodape rodape-servico">
+          <button type="button" class="btn sec doc-botao" (click)="voltar()">Voltar</button>
+          <button type="button" class="btn verde doc-botao" (click)="salvar()">Salvar</button>
+        </div>
       </main>
     }
   `,

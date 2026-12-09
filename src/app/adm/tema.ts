@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Modal, Trilha, data } from './shared';
+import { Aviso, Modal, Trilha, data } from './shared';
 import { AdmStore, Servico } from './store';
 
 const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
@@ -16,7 +16,7 @@ const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
 
 @Component({
   selector: 'app-tema',
-  imports: [RouterLink, Trilha, Modal],
+  imports: [RouterLink, Trilha, Modal, Aviso],
   template: `@if (tema(); as t) {
       <main class="adm">
         <app-trilha [passos]="[{ rotulo: 'Gestão de Serviços', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: t.nome }]" />
@@ -82,6 +82,7 @@ const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
                     <td><div class="acoes-tabela">
                       <a class="olho" [routerLink]="['servicos', s.id]" [attr.aria-label]="'Ver ' + s.nome" [title]="'Ver ' + s.nome"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
                       <a class="olho" [routerLink]="['servicos', s.id, 'editar']" [attr.aria-label]="'Editar ' + s.nome" [title]="'Editar ' + s.nome"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                      <button type="button" class="olho perigo" [disabled]="s.usado" [attr.aria-label]="'Excluir ' + s.nome" [title]="s.usado ? 'Serviço em uso não pode ser excluído' : 'Excluir ' + s.nome" (click)="servicoExcluir.set(s)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                     </div></td>
                   </tr>
                 } @empty {
@@ -103,6 +104,16 @@ const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
           </div>
         }
       </main>
+      <app-aviso />
+      @if (servicoExcluir(); as sv) {
+        <app-modal titulo="Excluir Serviço" (fechar)="servicoExcluir.set(null)">
+          <p>Você deseja excluir o serviço <b>{{ sv.nome }}</b>? Os seus dados serão excluídos permanentemente.</p>
+          <footer>
+            <button type="button" class="btn sec" (click)="servicoExcluir.set(null)">Cancelar</button>
+            <button type="button" class="btn erro" (click)="excluirServico(sv)">Excluir</button>
+          </footer>
+        </app-modal>
+      }
       @if (excluindo()) {
         <app-modal titulo="Excluir tema" (fechar)="excluindo.set(false)">
           <p>Você deseja excluir este item? Os seus dados serão excluídos permanentemente.</p>
@@ -122,7 +133,13 @@ export class TemaDetalhe {
   private readonly router = inject(Router);
   protected readonly colunas = COLUNAS;
   protected readonly excluindo = signal(false);
+  protected readonly servicoExcluir = signal<Servico | null>(null);
   protected readonly aberto = signal(-1);
+  protected excluirServico(s: Servico) {
+    this.store.excluirServico(s.id);
+    this.servicoExcluir.set(null);
+    this.store.avisar('Serviço excluído.');
+  }
   protected readonly filtros = signal<Record<number, string>>({});
   protected readonly tamanho = signal(5);
   protected readonly num = signal(0);

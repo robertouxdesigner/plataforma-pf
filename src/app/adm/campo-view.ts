@@ -10,12 +10,12 @@ import { Campo } from './store';
     @let c = campo();
     @if (c.tipo === 'toggle') {
       <label class="toggle-linha">
-        <span>{{ titulo() }}@if (c.obrigatorio) {<span class="req">*</span>}</span>
+        <span>{{ titulo() }}@if (c.obrigatorio || (previa() && !c.titulo.trim())) {<span class="req">*</span>}</span>
         <input type="checkbox" class="interruptor" role="switch" [checked]="ligado()" (change)="ligado.set($any($event.target).checked)" />
       </label>
     } @else {
       <div class="rotulo">
-        <span>{{ titulo() }}@if (c.obrigatorio) {<span class="req">*</span>}</span>
+        <span>{{ titulo() }}@if (c.obrigatorio || (previa() && !c.titulo.trim())) {<span class="req">*</span>}</span>
         @if (c.tipo === 'alfa') {
           <span class="info" tabindex="0" role="img" aria-label="Legenda de caracteres: A igual a letras, 9 igual a números">
             <i class="fa-regular fa-circle-info" aria-hidden="true"></i>
@@ -26,8 +26,8 @@ import { Campo } from './store';
       @if (orientacao()) { <p class="orienta">{{ orientacao() }}</p> }
       @switch (c.tipo) {
         @case ('texto') {
-          @if (c.textoLongo) {
-            <textarea rows="4" [placeholder]="c.exemplo || 'Digite'" [attr.maxlength]="c.max || null" (input)="contar($any($event.target))"></textarea>
+          @if (c.textoLongo || previa()) {
+            <textarea rows="4" [class.alto]="previa()" [placeholder]="c.exemplo || 'Digite'" [attr.maxlength]="c.max || null" (input)="contar($any($event.target))"></textarea>
           } @else {
             <input type="text" [placeholder]="c.exemplo || 'Digite'" [attr.maxlength]="c.max || null" [attr.inputmode]="c.apenasNumeros ? 'numeric' : null" (input)="contar($any($event.target))" />
           }
@@ -62,6 +62,7 @@ import { Campo } from './store';
 })
 export class CampoView {
   readonly campo = input.required<Campo>();
+  readonly previa = input(false);
   protected readonly ligado = signal(false);
   protected readonly digitado = signal(0);
   protected readonly modelo = computed(() => MODELOS_DATA.find((m) => m.id === this.campo().modeloData) ?? MODELOS_DATA[0]);

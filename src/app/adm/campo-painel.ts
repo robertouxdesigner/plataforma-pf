@@ -119,8 +119,10 @@ import { Campo, TipoCampo } from './store';
       </div>
     </aside>
     <section class="previa" aria-label="Visualização">
-      <h2>Visualização: <span>{{ nomeTipo() }}</span></h2>
-      <div class="caixa"><app-campo-view [campo]="c()" /></div>
+      <div class="cartao-previa">
+        <h2>Visualização: <span>{{ nomeTipo() }}</span></h2>
+        <div class="caixa"><app-campo-view [campo]="c()" [previa]="true" /></div>
+      </div>
     </section>
   `,
 })

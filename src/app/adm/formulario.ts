@@ -40,9 +40,17 @@ type Painel = { campo: Campo; indice: number | null; editando: boolean };
             <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: 'Serviços', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome, link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Detalhes do Serviço', link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Construtor de Formulário' }]" />
             <section class="cartao-form" aria-label="Formulário">
               <div class="secao-form">
+                <div class="cab-secao">
+                <div class="textos-secao">
                 <input class="titulo-form" type="text" [value]="titulo()" placeholder="Clique aqui para escrever o título do formulário" aria-label="Título do formulário" [attr.aria-invalid]="erroTitulo()" (input)="titulo.set($any($event.target).value); erroTitulo.set(false)" />
                 @if (erroTitulo()) { <em class="erro-form">Informe o título do formulário.</em> }
                 <input class="subtitulo-form" type="text" [value]="subtitulo()" placeholder="Clique para adicionar um subtítulo" aria-label="Subtítulo do formulário" (input)="subtitulo.set($any($event.target).value)" />
+                </div>
+                <div class="acoes-secao">
+                  <button type="button" class="botao-icone" aria-label="Colunas da seção" aria-controls="propriedades" [attr.aria-expanded]="propriedades()" (click)="propriedades.set(true)"><img src="adm/secao-colunas.svg" alt="" width="20" height="20" /></button>
+                  <button type="button" class="botao-icone" aria-label="Configurações da seção" aria-controls="propriedades" [attr.aria-expanded]="propriedades()" (click)="propriedades.set(true)"><img src="adm/secao-config.svg" alt="" width="20" height="20" /></button>
+                </div>
+                </div>
 
                 <div class="lista" (dragover)="sobre($event)" (drop)="soltar($event, campos().length)">
                   @for (c of campos(); track c.id; let i = $index) {
@@ -67,6 +75,27 @@ type Painel = { campo: Campo; indice: number | null; editando: boolean };
               </footer>
             </section>
           </div>
+
+          @if (propriedades()) {
+            <aside class="propriedades" id="propriedades" aria-label="Propriedades">
+              <header>
+                <h2>Propriedades</h2>
+                <button type="button" class="botao-icone" aria-label="Fechar propriedades" (click)="propriedades.set(false)"><img src="adm/fechar.svg" alt="" width="20" height="20" /></button>
+              </header>
+              <div class="corpo-prop">
+                <label>Título da Seção
+                  <input type="text" [value]="titulo()" placeholder="Digite o título" (input)="titulo.set($any($event.target).value); erroTitulo.set(false)" />
+                </label>
+                <label>Subtítulo
+                  <input type="text" [value]="subtitulo()" placeholder="Digite o subtítulo" (input)="subtitulo.set($any($event.target).value)" />
+                </label>
+                <label>Visibilidade
+                  <select><option>Sempre visível</option></select>
+                </label>
+                <label class="marca-prop"><input type="checkbox" [checked]="secaoObrigatoria()" (change)="secaoObrigatoria.set($any($event.target).checked)" />Seção obrigatória</label>
+              </div>
+            </aside>
+          }
         </div>
         <app-aviso />
       </div>
@@ -107,6 +136,8 @@ export class Formulario {
   protected readonly subtitulo = signal('');
   protected readonly campos = signal<Campo[]>([]);
   protected readonly erroTitulo = signal(false);
+  protected readonly propriedades = signal(false);
+  protected readonly secaoObrigatoria = signal(false);
   protected readonly painel = signal<Painel | null>(null);
   protected readonly excluir = signal<number | null>(null);
   protected readonly limpar = signal(false);
@@ -127,6 +158,7 @@ export class Formulario {
       if (!r) return;
       this.titulo.set(r.titulo);
       this.subtitulo.set(r.subtitulo);
+      this.secaoObrigatoria.set(!!r.secaoObrigatoria);
       this.campos.set(structuredClone(r.campos));
     });
   }
@@ -185,7 +217,7 @@ export class Formulario {
 
   private versao(): FormVersao {
     const r = this.s()!.formulario.rascunho!;
-    return { ...r, titulo: this.titulo().trim(), subtitulo: this.subtitulo().trim(), campos: this.campos() };
+    return { ...r, titulo: this.titulo().trim(), subtitulo: this.subtitulo().trim(), campos: this.campos(), secaoObrigatoria: this.secaoObrigatoria() };
   }
   protected salvar(publicar: boolean) {
     if (publicar && !this.titulo().trim()) return this.erroTitulo.set(true);

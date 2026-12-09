@@ -29,6 +29,7 @@ export interface FormVersao {
   titulo: string;
   subtitulo: string;
   campos: Campo[];
+  secaoObrigatoria?: boolean;
   criacao: Date;
   atualizacao: Date;
   status: 'Rascunho' | 'Publicado';

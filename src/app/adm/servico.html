@@ -22,9 +22,9 @@
       <div class="titulo-acoes">
         <button type="button" class="btn texto" (click)="editarTema()"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar Tema</button>
         <button type="button" class="btn texto" (click)="previsualizar()"><i class="fa-solid fa-eye" aria-hidden="true"></i>Previsualizar serviço</button>
-        <button type="button" class="btn texto" (click)="abrirParametrizacao()"><img src="adm/engrenagem.svg" alt="" width="17.49" height="17.5" />Parametrização</button>
       </div>
     </div>
+    <p class="serv-descricao">{{ s.descricao }}</p>
     <div class="topo barra">
       <label class="chave">Serviço: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.ativo" (change)="store.alterar(s.id, { ativo: $any($event.target).checked })" /></label>
       <div>
@@ -91,8 +91,6 @@
             @if (!f.rascunho) {
               <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirConstrutor(nome)">{{ f.atual ? 'Cadastrar Nova Versão' : 'Iniciar Versão' }}</button></div>
             }
-          } @else {
-            <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="emBreve('O construtor de ' + nome)">Iniciar Versão</button></div>
           }
         }
       </section>

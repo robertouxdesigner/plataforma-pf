@@ -34,7 +34,8 @@ export class ServicoDetalhe {
     const versaoAtual = rascunho ? s.versao : s.versao - (s.rascunho ? 1 : 0);
     return [
       ['Nome do Serviço', s.nome],
-      ['Responsável', s.responsavel],
+      ['Gestor titular do serviço', s.responsavel || '—'],
+      ['Gestor substituto do serviço', s.substituto || '—'],
       ['Data da Criação', data(s.criacao)],
       ['Atualizador', 'Francisco Mederaldo Silva'],
       ['Data da Última Atualização', data(s.atualizacao)],

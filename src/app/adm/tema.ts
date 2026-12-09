@@ -40,7 +40,7 @@ const COLUNAS: { rotulo: string; valor: (s: Servico) => string }[] = [
           </div>
           <div>
             <h3>Responsáveis</h3>
-            <p><b>Gestor do Tema:</b> {{ t.gestorTema }}; <b>Gestor do Serviço:</b> {{ t.gestorServico }}; <b>Editor do Serviço:</b> {{ t.editor }}.</p>
+            <p><b>Gestor do Tema:</b> {{ t.gestorTema }}; <b>Substituto do Tema:</b> {{ t.gestorServico }}.</p>
           </div>
         </div>
         <hr />

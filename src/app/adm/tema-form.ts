@@ -77,9 +77,8 @@ export class TemaForm implements OnInit {
   protected readonly nomes = NOMES_ICONE;
   protected readonly pessoas = PESSOAS;
   protected readonly responsaveis = [
-    { chave: 'gestorTema', rotulo: 'Gestor do tema' },
-    { chave: 'gestorServico', rotulo: 'Gestor do Serviço' },
-    { chave: 'editor', rotulo: 'Editor do Serviço' },
+    { chave: 'gestorTema', rotulo: 'Gestor do Tema' },
+    { chave: 'gestorServico', rotulo: 'Substituto do Tema' },
   ] as const;
   protected readonly t = signal<Tema>({ id: '', nome: '', descricao: '', icone: '', gestorTema: '', gestorServico: '', editor: '' });
   protected readonly enviado = signal(false);
@@ -109,7 +108,7 @@ export class TemaForm implements OnInit {
   protected salvar(continuar: boolean) {
     this.enviado.set(true);
     const t = this.t();
-    if (![t.nome, t.icone, t.gestorTema, t.gestorServico, t.editor].every((v) => v.trim())) return;
+    if (![t.nome, t.icone, t.gestorTema, t.gestorServico].every((v) => v.trim())) return;
     const salvo = { ...t, id: t.id || `tema-${Date.now()}` };
     this.store.salvarTema(salvo);
     this.router.navigate(['/administracao/temas', salvo.id, ...(continuar ? ['servicos', 'novo'] : [])]);

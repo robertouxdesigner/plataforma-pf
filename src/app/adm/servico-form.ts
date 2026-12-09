@@ -1,15 +1,17 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Modal, Trilha } from './shared';
-import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
+import { DocumentoFinal } from './documento-final';
+import { AdmStore, Cobranca, DocFinal, PESSOAS, RECURSO_PADRAO } from './store';
 
 @Component({
   selector: 'app-servico-form',
-  imports: [RouterLink, Trilha, Modal],
+  imports: [RouterLink, Trilha, Modal, DocumentoFinal],
   template: `<main class="adm">
     <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Serviços', link: '/administracao/temas/' + temaId() }, ...(existente() ? [{ rotulo: existente()!.nome, link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }] : []), { rotulo: existente() ? 'Edição de Serviço' : 'Inclusão de Serviço' }]" />
     <h1>{{ existente() ? 'Edição de Serviço' : 'Inclusão de Serviço' }}</h1>
-    <form class="bloco" (submit)="$event.preventDefault(); salvar()" novalidate>
+    <form (submit)="$event.preventDefault(); salvar()" novalidate>
+    <section class="bloco">
       <h2 class="azul">Dados gerais</h2>
       <label class="campo">Nome do Serviço
         <input type="text" [value]="nome()" (input)="nome.set($any($event.target).value)" [attr.aria-invalid]="enviado() && !nome().trim()" />
@@ -47,13 +49,28 @@ import { AdmStore, Cobranca, RECURSO_PADRAO } from './store';
         }
       </div>
       @if (enviado() && !cobrancaOk()) { <em class="erro-form">Escolha a cobrança e, se houver taxa, informe o valor.</em> }
-      <div class="acoes">
-        <a class="btn sec" [routerLink]="existente() ? ['/administracao/temas', temaId(), 'servicos', servicoId()] : ['/administracao/temas', temaId()]">Voltar</a>
-        <span></span>
-        <button type="button" class="btn sec" (click)="limpar()">Limpar</button>
-        <button type="submit" class="btn primario">Salvar</button>
-      </div>
+    </section>
+    <section class="bloco">
+      <h2 class="azul">Responsáveis</h2>
+      <label class="campo">Gestor titular do serviço
+        <input type="text" list="pessoas" placeholder="Buscar por nome, matrícula, login ou CPF" [value]="gestor()" (input)="gestor.set($any($event.target).value)" />
+      </label>
+      <label class="campo">Gestor substituto do serviço
+        <input type="text" list="pessoas" placeholder="Buscar por nome, matrícula, login ou CPF" [value]="substituto()" (input)="substituto.set($any($event.target).value)" />
+      </label>
+      <datalist id="pessoas">
+        @for (p of pessoas; track p) { <option [value]="p"></option> }
+      </datalist>
+    </section>
+    <app-documento-final [doc]="docFinal()" (docChange)="docFinal.set($event)" />
     </form>
+    <div class="doc-rodape rodape-servico">
+      <a class="btn sec doc-botao" [routerLink]="existente() ? ['/administracao/temas', temaId(), 'servicos', servicoId()] : ['/administracao/temas', temaId()]">Voltar</a>
+      <span class="rodape-esq">
+        <button type="button" class="btn sec doc-botao" (click)="limpar()">Limpar</button>
+        <button type="button" class="btn verde doc-botao" (click)="salvar()">Salvar</button>
+      </span>
+    </div>
   </main>
   @if (vendo()) {
     <app-modal titulo="Descrição do serviço" (fechar)="vendo.set(false)">
@@ -70,6 +87,10 @@ export class ServicoForm {
   private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
   protected readonly tema = computed(() => this.store.tema(this.temaId()));
   protected readonly existente = computed(() => this.store.servicos().find((x) => x.id === this.servicoId()));
+  protected readonly pessoas = PESSOAS;
+  protected readonly gestor = signal('');
+  protected readonly substituto = signal('');
+  protected readonly docFinal = signal<DocFinal | null>(null);
   protected readonly nome = signal('');
   protected readonly html = signal('');
   protected readonly tamanho = signal(0);
@@ -97,6 +118,9 @@ export class ServicoForm {
       const s = this.existente();
       if (!s) return;
       this.nome.set(s.nome);
+      this.gestor.set(s.responsavel);
+      this.docFinal.set(s.docFinal ?? null);
+      this.substituto.set(s.substituto ?? '');
       this.area().nativeElement.textContent = s.descricao;
       this.digitar();
       this.cobranca.set(s.cobranca);
@@ -116,6 +140,9 @@ export class ServicoForm {
   }
   protected limpar() {
     this.nome.set('');
+    this.gestor.set('');
+    this.substituto.set('');
+    this.docFinal.set(null);
     this.area().nativeElement.innerHTML = '';
     this.digitar();
     this.cobranca.set('');
@@ -130,7 +157,7 @@ export class ServicoForm {
       // editar um serviço publicado abre uma nova versão em rascunho
       const novaVersao = atual.rascunho ? {} : { rascunho: true, versao: atual.versao + 1, status: 'Em construção' as const };
       this.store.alterar(atual.id, {
-        ...novaVersao, nome: this.nome().trim(), descricao: this.area().nativeElement.textContent!,
+        ...novaVersao, nome: this.nome().trim(), responsavel: this.gestor().trim(), substituto: this.substituto().trim(), docFinal: this.docFinal(), descricao: this.area().nativeElement.textContent!,
         cobranca: this.cobranca() as Cobranca, valor: this.cobranca() === 'gratuito' ? '' : this.valor(),
         atualizacao: new Date(), aprovado: false,
       });
@@ -143,7 +170,7 @@ export class ServicoForm {
     this.store.incluirServico({
       id, temaId: this.temaId(), nome: this.nome().trim(), descricao: this.area().nativeElement.textContent!,
       cobranca: this.cobranca() as Cobranca, valor: this.cobranca() === 'gratuito' ? '' : this.valor(),
-      ativo: false, secaoAtiva: true, responsavel: this.tema()?.gestorServico ?? '', criacao: agora, atualizacao: agora,
+      ativo: false, secaoAtiva: true, responsavel: this.gestor().trim(), substituto: this.substituto().trim(), docFinal: this.docFinal(), criacao: agora, atualizacao: agora,
       publicacao: null, agendamento: null, status: 'Em construção', versao: 1, aprovado: false, rascunho: true, usado: false,
       formulario: { atual: null, rascunho: null },
       recurso: { ...RECURSO_PADRAO },

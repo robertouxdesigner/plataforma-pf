@@ -107,6 +107,37 @@ export interface NoticiaServico {
   interno: NoticiaConteudo | null;
 }
 
+export interface DocFinalCampo {
+  id: string;
+  rotulo: string;
+  exemplo: string;
+}
+export interface DocFinal {
+  template: string;
+  /** Linhas de texto do cabeçalho (ex.: nome do ministério). */
+  cabecalho: string[];
+  titulo: string;
+  campos: DocFinalCampo[];
+  /** Imagem de fundo (data URL); vazio = sem imagem. */
+  fundo: string;
+}
+export const TEMPLATES_DOC = ['CRAF', 'Passaporte', 'Carteira', 'Certificados'];
+const CAMPOS_DOC: Record<string, [string, string][]> = {
+  CRAF: [['Nome completo', 'João Marcos da Silva'], ['CPF', '123.456.789-00'], ['RG', '12.345.678-9'], ['Nº do CRAF', '2026.000123-4'], ['Espécie da arma', 'Pistola'], ['Marca / Modelo', 'Taurus PT 940'], ['Calibre', '.40 S&W'], ['Nº de série', 'SA123456'], ['Validade', '09/12/2031']],
+  Passaporte: [['Nome completo', 'João Marcos da Silva'], ['Nacionalidade', 'Brasileira'], ['Data de nascimento', '01/03/1985'], ['CPF', '123.456.789-00'], ['Nº do passaporte', 'FA123456'], ['Validade', '09/12/2036']],
+  Carteira: [['Nome completo', 'João Marcos da Silva'], ['RG', '12.345.678-9'], ['CPF', '123.456.789-00'], ['Filiação', 'Maria da Silva'], ['Validade', '09/12/2031']],
+  Certificados: [['Nome completo', 'João Marcos da Silva'], ['CPF', '123.456.789-00'], ['Nº do certificado', '2026/004567'], ['Data de emissão', '09/12/2026']],
+};
+export function docFinalPadrao(template: string): DocFinal {
+  return {
+    template,
+    cabecalho: ['República Federativa do Brasil', 'Ministério da Justiça e Segurança Pública', 'Polícia Federal'],
+    titulo: template === 'CRAF' ? 'Certificado de Registro de Arma de Fogo' : template,
+    campos: (CAMPOS_DOC[template] ?? []).map(([rotulo, exemplo], i) => ({ id: `c${i}`, rotulo, exemplo })),
+    fundo: '',
+  };
+}
+
 export interface Servico {
   id: string;
   temaId: string;
@@ -117,6 +148,7 @@ export interface Servico {
   ativo: boolean;
   secaoAtiva: boolean;
   responsavel: string;
+  substituto?: string;
   criacao: Date;
   atualizacao: Date;
   publicacao: Date | null;
@@ -130,6 +162,7 @@ export interface Servico {
   recurso: Recurso;
   documentos: { atual: DocVersao | null; rascunho: DocVersao | null };
   noticia?: NoticiaServico | null;
+  docFinal?: DocFinal | null;
 }
 
 export const PESSOAS = ['Lúcio Santos', 'Fábio Augusto', 'Mauro Lima', 'João Marcos Silva', 'Roberto Lima Sales', 'Francisco Mederaldo Silva'];
@@ -159,7 +192,8 @@ const servico = (id: string, nome: string, status: Status, versao: number, data:
   valor: 'R$ 88,00',
   ativo: status === 'Publicado',
   secaoAtiva: true,
-  responsavel: 'João Marcos Silva',
+  responsavel: 'Roberto Carlos',
+  substituto: 'Leandro Silva',
   criacao: new Date(data),
   atualizacao: new Date(data),
   publicacao: status === 'Publicado' ? new Date(data) : null,

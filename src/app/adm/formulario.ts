@@ -25,7 +25,7 @@ type Painel = { campo: Campo; indice: number | null; editando: boolean };
               <h2>Campos</h2>
               <p>Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
               @for (p of paleta; track p.tipo) {
-                <button type="button" class="item-paleta" draggable="true" (click)="novo(p.tipo)" (dragstart)="arrastar($event, 'novo:' + p.tipo)">
+                <button type="button" class="item-paleta" draggable="true" (click)="incluirPadrao(p.tipo)" (dragstart)="arrastar($event, 'novo:' + p.tipo)">
                   <img class="arraste" src="adm/pal-arraste.svg" alt="" width="16" height="16" />
                   @if (p.tipo === 'toggle') { <span class="ico-switch"><img [src]="p.icone" alt="" /></span> }
                   @else { <img [src]="p.icone" alt="" width="24" height="24" /> }
@@ -166,6 +166,14 @@ export class Formulario {
   protected novo(tipo: TipoCampo, indice: number | null = null) {
     this.painel.set({ campo: novoCampo(tipo), indice, editando: false });
   }
+  /** Campo predefinido: entra no formulário como está, sem abrir a aba lateral. */
+  protected incluirPadrao(tipo: TipoCampo, indice: number = this.campos().length) {
+    this.campos.update((l) => {
+      const novo = [...l];
+      novo.splice(indice, 0, novoCampo(tipo));
+      return novo;
+    });
+  }
   protected editar(i: number) {
     this.painel.set({ campo: structuredClone(this.campos()[i]), indice: i, editando: true });
   }
@@ -203,7 +211,7 @@ export class Formulario {
     e.stopPropagation();
     this.alvo.set(null);
     const dado = e.dataTransfer?.getData('text/plain') ?? '';
-    if (dado.startsWith('novo:')) this.novo(dado.slice(5) as TipoCampo, i);
+    if (dado.startsWith('novo:')) this.incluirPadrao(dado.slice(5) as TipoCampo, i);
     else if (dado.startsWith('mover:')) {
       const de = Number(dado.slice(6));
       this.campos.update((l) => {

@@ -254,7 +254,7 @@ export class AdmStore {
         ...sv.documentos,
         rascunho: {
           versao: (base?.versao ?? 0) + 1,
-          itens: structuredClone(base?.itens ?? [{ id: 'doc-1', titulo: '', obrigatorio: null, possuiTipos: null, tipos: [], condicional: null, regras: [] }]),
+          itens: structuredClone(base?.itens ?? [{ id: 'doc-1', titulo: '', obrigatorio: null, possuiTipos: null, tipos: [], condicional: false, regras: [] }]),
           criacao: agora,
           atualizacao: agora,
           status: 'Rascunho',

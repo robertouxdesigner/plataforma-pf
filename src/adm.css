@@ -341,3 +341,4 @@ app-multi-select{position:relative;display:block}
 .multi-lista input:checked{background:var(--pf-blue-500);border-color:var(--pf-blue-500)}.multi-lista input:checked::after{content:'\f00c';font:900 11px 'Font Awesome 6 Free';color:#fff}
 .multi-vazio{padding:12px 8px;font-size:14px;color:var(--pf-grey-400)}
 @media(max-width:992px){.doc-regra{grid-template-columns:1fr}.doc-linha{gap:24px}}
+.rodape-servico .btn.verde{background:var(--pf-green-600);border-color:var(--pf-green-600)}.rodape-servico .btn.verde:hover{background:#3C6841;border-color:#3C6841}

@@ -77,9 +77,8 @@ export class ServicoDetalhe {
   protected emBreve(oQue: string) {
     this.store.avisar(`${oQue} ainda não foi implementado neste protótipo.`);
   }
-  protected aprovar() {
-    this.store.alterar(this.servicoId(), { aprovado: true });
-    this.store.avisar('Serviço aprovado.');
+  protected voltar() {
+    this.router.navigate(['/administracao/temas', this.temaId()]);
   }
   protected publicar() {
     this.store.publicar(this.servicoId());

@@ -197,7 +197,7 @@ export class Documentos {
     this.docs.update((l) => l.map((d) => (d.id === id ? { ...d, ...dados } : d)));
   }
   protected adicionar() {
-    this.docs.update((l) => [...l, { id: `doc-${Date.now().toString(36)}`, titulo: '', obrigatorio: null, possuiTipos: null, tipos: [], condicional: null, regras: [] }]);
+    this.docs.update((l) => [...l, { id: `doc-${Date.now().toString(36)}`, titulo: '', obrigatorio: null, possuiTipos: null, tipos: [], condicional: false, regras: [] }]);
   }
   protected remover(id: string) {
     this.docs.update((l) => (l.length > 1 ? l.filter((d) => d.id !== id) : l));

@@ -32,9 +32,8 @@
           <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
         }
         <button type="button" class="btn sec" (click)="editarServico()">Editar Serviço</button>
-        <button type="button" class="btn sec" [disabled]="!s.rascunho || s.aprovado" (click)="aprovar()">Aprovar</button>
         <span class="com-menu">
-          <button type="button" class="btn" [disabled]="!s.rascunho" aria-haspopup="menu" [attr.aria-expanded]="menu()" (click)="$event.stopPropagation(); menu.set(!menu())">Publicar<i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
+          <button type="button" class="btn sec" [disabled]="!s.rascunho" aria-haspopup="menu" [attr.aria-expanded]="menu()" (click)="$event.stopPropagation(); menu.set(!menu())">Publicar<i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
           @if (menu()) {
             <div class="popover publicar" role="menu">
               <button type="button" role="menuitem" (click)="publicar()"><b>Publicar</b><small>Disponibilizar o serviço agora</small></button>
@@ -42,7 +41,6 @@
             </div>
           }
         </span>
-        <button type="button" class="btn" (click)="salvar()">Salvar</button>
       </div>
     </div>
 
@@ -107,6 +105,10 @@
       </section>
     }
     <app-aviso />
+    <div class="doc-rodape rodape-servico">
+      <button type="button" class="btn sec doc-botao" (click)="voltar()">Voltar</button>
+      <button type="button" class="btn verde doc-botao" (click)="salvar()">Salvar</button>
+    </div>
   </main>
 
   @switch (janela()) {

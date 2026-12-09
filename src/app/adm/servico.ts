@@ -50,6 +50,9 @@ export class ServicoDetalhe {
     lista.update((l) => (l.includes(nome) ? l.filter((x) => x !== nome) : [...l, nome]));
   }
   protected readonly data = data;
+  protected qtdCampos(v: { secoes: { campos: unknown[] }[] }) {
+    return v.secoes.reduce((n, s) => n + s.campos.length, 0);
+  }
   protected readonly String = String;
   protected abrirFormulario() {
     this.store.iniciarFormulario(this.servicoId());

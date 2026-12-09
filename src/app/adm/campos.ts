@@ -29,10 +29,11 @@ export const MODELOS_DATA: { id: ModeloData; rotulo: string; mascara: string }[]
 
 export const MAX_OPCOES = 10;
 let seq = 0;
+export const novoId = () => `campo-${Date.now().toString(36)}-${++seq}`;
 
 export function novoCampo(tipo: TipoCampo): Campo {
   return {
-    id: `campo-${Date.now().toString(36)}-${++seq}`,
+    id: novoId(),
     tipo,
     titulo: '',
     exemplo: '',

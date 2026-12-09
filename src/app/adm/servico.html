@@ -79,8 +79,7 @@
                 <div class="versao-form">
                   <h3>{{ $index ? 'Rascunho' : 'Atual' }}</h3>
                   <dl class="meta">
-                    <div><dt>Título</dt><dd>{{ v.titulo || '—' }}</dd></div>
-                    <div><dt>Quant. de campos</dt><dd>{{ v.campos.length }}</dd></div>
+                    <div><dt>Quant. de campos</dt><dd>{{ qtdCampos(v) }}</dd></div>
                     <div><dt>Data da Criação</dt><dd>{{ data(v.criacao) }}</dd></div>
                     <div><dt>Data da Última Atualização</dt><dd>{{ data(v.atualizacao) }}</dd></div>
                     <div><dt>Status</dt><dd>{{ v.status }}</dd></div>

@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { BIBLIOTECA_INICIAL } from './biblioteca';
 
 export type Status = 'Em construção' | 'Publicação agendada' | 'Erro de publicação' | 'Publicado';
 export type Cobranca = 'gratuito' | 'unica' | 'item';
@@ -24,12 +25,25 @@ export interface Campo {
   condCampo: string;
 }
 
-export interface FormVersao {
-  versao: number;
+export interface Secao {
+  id: string;
   titulo: string;
   subtitulo: string;
+  colunas: 1 | 2 | 3;
+  obrigatoria: boolean;
   campos: Campo[];
-  secaoObrigatoria?: boolean;
+}
+
+/** Campo salvo na biblioteca; ao ser arrastado, entra no formulário. */
+export interface ItemBiblioteca {
+  campo: Campo;
+  govbr: boolean;
+  icone: string;
+}
+
+export interface FormVersao {
+  versao: number;
+  secoes: Secao[];
   criacao: Date;
   atualizacao: Date;
   status: 'Rascunho' | 'Publicado';
@@ -105,6 +119,7 @@ const servico = (id: string, nome: string, status: Status, versao: number, data:
 /** Dados fictícios em memória: ao recarregar a página, voltam ao início. */
 @Injectable({ providedIn: 'root' })
 export class AdmStore {
+  readonly biblioteca = signal<ItemBiblioteca[]>(BIBLIOTECA_INICIAL);
   readonly temas = signal<Tema[]>([
     tema('armas', 'Armas', 'Uma arma é qualquer artefato ou instrumento criado ou adaptado para dar vantagem no ataque ou na defesa, aumentando a capacidade de combate do ser humano.'),
     tema('adocao', 'Adoção Internacional'),
@@ -172,9 +187,7 @@ export class AdmStore {
         ...s.formulario,
         rascunho: {
           versao: (base?.versao ?? 0) + 1,
-          titulo: base?.titulo ?? '',
-          subtitulo: base?.subtitulo ?? '',
-          campos: structuredClone(base?.campos ?? []),
+          secoes: structuredClone(base?.secoes ?? [{ id: 'secao-1', titulo: '', subtitulo: '', colunas: 1, obrigatoria: false, campos: [] }]),
           criacao: agora,
           atualizacao: agora,
           status: 'Rascunho',

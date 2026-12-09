@@ -18,7 +18,7 @@ import { Campo } from './store';
         <span>{{ titulo() }}@if (c.obrigatorio || (previa() && !c.titulo.trim())) {<span class="req">*</span>}</span>
         @if (c.tipo === 'alfa') {
           <span class="info" tabindex="0" role="img" aria-label="Legenda de caracteres: A igual a letras, 9 igual a números">
-            <i class="fa-regular fa-circle-info" aria-hidden="true"></i>
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             <span class="dica" role="tooltip">Legenda de caracteres:<br />A = Letras<br />9 = números</span>
           </span>
         }

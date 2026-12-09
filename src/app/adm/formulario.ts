@@ -1,103 +1,148 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CampoPainel } from './campo-painel';
 import { CampoView } from './campo-view';
-import { PALETA, novoCampo } from './campos';
-import { Aviso, Modal, Trilha } from './shared';
-import { AdmStore, Campo, FormVersao, TipoCampo } from './store';
+import { PALETA, novoId } from './campos';
+import { Aviso, Modal } from './shared';
+import { AdmStore, Campo, FormVersao, ItemBiblioteca, Secao } from './store';
 
-type Painel = { campo: Campo; indice: number | null; editando: boolean };
+type Destino = { biblioteca: true } | { biblioteca: false; secao: string; indice: number };
+type Painel = { campo: Campo; destino: Destino; editando: boolean };
 
 @Component({
   selector: 'app-formulario',
-  imports: [Trilha, Modal, Aviso, CampoPainel, CampoView],
+  imports: [NgTemplateOutlet, Modal, Aviso, CampoPainel, CampoView],
+  host: { '(document:click)': 'menuColunas.set(null)', '(document:keydown.escape)': 'menuColunas.set(null)' },
   template: `
     @if (s(); as s) {
       <div class="construtor-pagina">
-        <header class="barra-form">
-          <h1>{{ s.nome }}</h1>
-          <button type="button" class="btn verde" (click)="salvar(true)">Salvar e Publicar</button>
-        </header>
-
-        <div class="construtor">
-          <section class="paleta" aria-label="Campos">
-            <div class="paleta-topo">
-              <h2>Campos</h2>
-              <p>Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
-              @for (p of paleta; track p.tipo) {
-                <button type="button" class="item-paleta" draggable="true" (click)="incluirPadrao(p.tipo)" (dragstart)="arrastar($event, 'novo:' + p.tipo)">
-                  <img class="arraste" src="adm/pal-arraste.svg" alt="" width="16" height="16" />
-                  @if (p.tipo === 'toggle') { <span class="ico-switch"><img [src]="p.icone" alt="" /></span> }
-                  @else { <img [src]="p.icone" alt="" width="24" height="24" /> }
-                  <span>{{ p.rotulo }}</span>
-                </button>
-              }
-            </div>
-            <button type="button" class="btn azul-botao" (click)="novo('texto')">Adicionar Campo</button>
-          </section>
-
-          <div class="area-form">
-            <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: 'Serviços', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome, link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Detalhes do Serviço', link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Construtor de Formulário' }]" />
-            <section class="cartao-form" aria-label="Formulário">
-              <div class="secao-form">
-                <div class="cab-secao">
-                <div class="textos-secao">
-                <input class="titulo-form" type="text" [value]="titulo()" placeholder="Clique aqui para escrever o título do formulário" aria-label="Título do formulário" [attr.aria-invalid]="erroTitulo()" (input)="titulo.set($any($event.target).value); erroTitulo.set(false)" />
-                @if (erroTitulo()) { <em class="erro-form">Informe o título do formulário.</em> }
-                <input class="subtitulo-form" type="text" [value]="subtitulo()" placeholder="Clique para adicionar um subtítulo" aria-label="Subtítulo do formulário" (input)="subtitulo.set($any($event.target).value)" />
-                </div>
-                <div class="acoes-secao">
-                  <button type="button" class="botao-icone" aria-label="Colunas da seção" aria-controls="propriedades" [attr.aria-expanded]="propriedades()" (click)="propriedades.set(true)"><img src="adm/secao-colunas.svg" alt="" width="20" height="20" /></button>
-                  <button type="button" class="botao-icone" aria-label="Configurações da seção" aria-controls="propriedades" [attr.aria-expanded]="propriedades()" (click)="propriedades.set(true)"><img src="adm/secao-config.svg" alt="" width="20" height="20" /></button>
-                </div>
-                </div>
-
-                <div class="lista" (dragover)="sobre($event)" (drop)="soltar($event, campos().length)">
-                  @for (c of campos(); track c.id; let i = $index) {
-                    <div class="item-campo" [class.alvo]="alvo() === i" draggable="true" (dragstart)="arrastar($event, 'mover:' + i)" (dragover)="sobre($event, i)" (drop)="soltar($event, i)">
-                      <div class="acoes">
-                        <button type="button" [attr.aria-label]="'Excluir campo ' + (c.titulo || (i + 1))" (click)="excluir.set(i)"><img src="adm/lixeira.svg" alt="" width="16" height="16" /></button>
-                        <button type="button" [attr.aria-label]="'Editar campo ' + (c.titulo || (i + 1))" (click)="editar(i)"><img src="adm/lapis.svg" alt="" width="16" height="16" /></button>
-                      </div>
-                      <app-campo-view [campo]="c" />
-                    </div>
-                  }
-                  <div class="solte" [class.alvo]="alvo() === campos().length">Arraste campos aqui</div>
-                </div>
+        <aside class="bib-campos" aria-label="Biblioteca de Campos">
+          <h2>Biblioteca de Campos</h2>
+          <div class="bib-corpo">
+            <button type="button" class="bib-grupo" [attr.aria-expanded]="govAberto()" (click)="govAberto.set(!govAberto())">
+              <span>1. Campos GOV.BR (Pré-preenchidos)</span>
+              <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!govAberto()" />
+            </button>
+            @if (govAberto()) {
+              <div class="bib-lista">
+                @for (b of govbr(); track b.campo.id) { <ng-container [ngTemplateOutlet]="itemBib" [ngTemplateOutletContext]="{ $implicit: b }" /> }
               </div>
+            }
 
-              <footer class="rodape-form">
-                <button type="button" class="btn sec" (click)="voltar()">Cancelar</button>
-                <span>
-                  <button type="button" class="btn sec" [disabled]="!campos().length" (click)="limpar.set(true)">Limpar</button>
-                  <button type="button" class="btn verde" (click)="salvar(false)">Salvar</button>
-                </span>
-              </footer>
+            <div class="bib-grupo-linha">
+              <button type="button" class="bib-grupo" [attr.aria-expanded]="customAberto()" (click)="customAberto.set(!customAberto())">
+                <span>2. Campos Reutilizáveis (Customizados)</span>
+                <img src="adm/bib-seta.svg" alt="" width="14" height="16" [class.girado]="!customAberto()" />
+              </button>
+              <button type="button" class="botao-icone peq" aria-label="Novo grupo de campos" (click)="store.avisar('Grupos de campos ainda não foram implementados neste protótipo.')"><img src="adm/bib-pasta.svg" alt="" width="16" height="16" /></button>
+            </div>
+            @if (customAberto()) {
+              <label class="bib-busca">
+                <img src="adm/bib-busca.svg" alt="" width="16" height="16" />
+                <input type="text" placeholder="Buscar campo..." aria-label="Buscar campo" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+              </label>
+              <h3 class="bib-titulo">Campos Gerais</h3>
+              <div class="bib-lista">
+                @for (b of reutilizaveis(); track b.campo.id) { <ng-container [ngTemplateOutlet]="itemBib" [ngTemplateOutletContext]="{ $implicit: b }" /> }
+                @if (!reutilizaveis().length) { <p class="bib-vazio">Nenhum campo encontrado.</p> }
+              </div>
+            }
+          </div>
+          <footer class="bib-rodape">
+            <button type="button" class="btn azul-botao grande" (click)="criar()"><img src="adm/bib-mais.svg" alt="" width="20" height="20" />Criar Novo Campo</button>
+          </footer>
+        </aside>
+
+        <div class="centro">
+          <header class="topo-centro">
+            <div class="linha-topo">
+              <button type="button" class="link-voltar" (click)="voltar()">← Voltar para Detalhes do Serviço</button>
+              <span class="botoes-topo">
+                <button type="button" class="btn verde largo" (click)="salvar(false)">Salvar</button>
+                <button type="button" class="btn verde largo" (click)="salvar(true)">Salvar e Publicar</button>
+              </span>
+            </div>
+            <h1>{{ s.nome }}</h1>
+          </header>
+
+          <div class="conteudo-centro">
+            <section class="cartao-estrutura" aria-label="Estrutura do Formulário">
+              <header class="cab-estrutura">
+                <h2>Estrutura do Formulário</h2>
+                <img src="adm/bib-info.svg" alt="" width="16" height="16" title="Arraste os campos da biblioteca para dentro das seções." />
+              </header>
+              <div class="corpo-estrutura">
+                @for (sec of secoes(); track sec.id) {
+                  <section class="secao" [attr.aria-label]="'Seção ' + ($index + 1)">
+                    <div class="cab-secao">
+                      <div class="textos-secao">
+                        <input class="titulo-form" type="text" [value]="sec.titulo" placeholder="Clique aqui para escrever o título da seção" [attr.aria-label]="'Título da seção ' + ($index + 1)" (input)="alterarSecao(sec.id, { titulo: $any($event.target).value })" />
+                        <input class="subtitulo-form" type="text" [value]="sec.subtitulo" placeholder="Clique para adicionar um subtítulo" [attr.aria-label]="'Subtítulo da seção ' + ($index + 1)" (input)="alterarSecao(sec.id, { subtitulo: $any($event.target).value })" />
+                      </div>
+                      <div class="acoes-secao">
+                        <span class="menu-colunas" (click)="$event.stopPropagation()">
+                          <button type="button" class="botao-icone" aria-label="Dividir seção em colunas" aria-haspopup="menu" [attr.aria-expanded]="menuColunas() === sec.id" (click)="alternarMenu(sec.id)"><img src="adm/secao-colunas.svg" alt="" width="20" height="20" /></button>
+                          @if (menuColunas() === sec.id) {
+                            <div class="popover colunas" role="menu" aria-label="Número de colunas">
+                              @for (n of [1, 2, 3]; track n) {
+                                <button type="button" role="menuitemradio" [attr.aria-checked]="sec.colunas === n" [class.marcado]="sec.colunas === n" (click)="colunas(sec.id, n)">
+                                  <i class="fa-solid fa-check" aria-hidden="true"></i>{{ n }} {{ n === 1 ? 'coluna' : 'colunas' }}
+                                </button>
+                              }
+                            </div>
+                          }
+                        </span>
+                        <button type="button" class="botao-icone" aria-label="Configurações da seção" aria-controls="propriedades" [attr.aria-expanded]="propriedades() === sec.id" (click)="propriedades.set(sec.id); secaoAtiva.set(sec.id)"><img src="adm/secao-config.svg" alt="" width="20" height="20" /></button>
+                      </div>
+                    </div>
+
+                    <div class="zona" [class.alvo]="alvo()?.secao === sec.id && alvo()?.i === sec.campos.length" (dragover)="sobre($event, sec.id, sec.campos.length)" (drop)="soltar($event, sec.id, sec.campos.length)" (click)="secaoAtiva.set(sec.id)">
+                      @if (sec.campos.length) {
+                        <div class="grade" [style.--colunas]="sec.colunas">
+                          @for (c of sec.campos; track c.id; let i = $index) {
+                            <div class="item-campo" [class.alvo]="alvo()?.secao === sec.id && alvo()?.i === i" draggable="true" (dragstart)="arrastar($event, 'mover:' + sec.id + ':' + i)" (dragover)="sobre($event, sec.id, i)" (drop)="soltar($event, sec.id, i)">
+                              <div class="acoes">
+                                <button type="button" [attr.aria-label]="'Excluir campo ' + (c.titulo || (i + 1))" (click)="excluir.set({ secao: sec.id, indice: i })"><img src="adm/lixeira.svg" alt="" width="16" height="16" /></button>
+                                <button type="button" [attr.aria-label]="'Editar campo ' + (c.titulo || (i + 1))" (click)="editar(sec.id, i)"><img src="adm/lapis.svg" alt="" width="16" height="16" /></button>
+                              </div>
+                              <app-campo-view [campo]="c" />
+                            </div>
+                          }
+                        </div>
+                      } @else {
+                        <p class="vazio">Arraste campos aqui</p>
+                      }
+                    </div>
+                  </section>
+                }
+                <button type="button" class="nova-secao" (click)="novaSecao()"><img src="adm/bib-mais-cinza.svg" alt="" width="20" height="20" />Adicionar Nova Seção</button>
+              </div>
             </section>
           </div>
-
-          @if (propriedades()) {
-            <aside class="propriedades" id="propriedades" aria-label="Propriedades">
-              <header>
-                <h2>Propriedades</h2>
-                <button type="button" class="botao-icone" aria-label="Fechar propriedades" (click)="propriedades.set(false)"><img src="adm/fechar.svg" alt="" width="20" height="20" /></button>
-              </header>
-              <div class="corpo-prop">
-                <label>Título da Seção
-                  <input type="text" [value]="titulo()" placeholder="Digite o título" (input)="titulo.set($any($event.target).value); erroTitulo.set(false)" />
-                </label>
-                <label>Subtítulo
-                  <input type="text" [value]="subtitulo()" placeholder="Digite o subtítulo" (input)="subtitulo.set($any($event.target).value)" />
-                </label>
-                <label>Visibilidade
-                  <select><option>Sempre visível</option></select>
-                </label>
-                <label class="marca-prop"><input type="checkbox" [checked]="secaoObrigatoria()" (change)="secaoObrigatoria.set($any($event.target).checked)" />Seção obrigatória</label>
-              </div>
-            </aside>
-          }
+          <app-aviso />
         </div>
-        <app-aviso />
+
+        @if (secaoProp(); as sp) {
+          <aside class="propriedades" id="propriedades" aria-label="Propriedades">
+            <header>
+              <h2>Propriedades</h2>
+              <button type="button" class="botao-icone" aria-label="Fechar propriedades" (click)="propriedades.set(null)"><img src="adm/fechar.svg" alt="" width="20" height="20" /></button>
+            </header>
+            <div class="corpo-prop">
+              <label>Título da Seção
+                <input type="text" [value]="sp.titulo" placeholder="Digite o título" (input)="alterarSecao(sp.id, { titulo: $any($event.target).value })" />
+              </label>
+              <label>Subtítulo
+                <input type="text" [value]="sp.subtitulo" placeholder="Digite o subtítulo" (input)="alterarSecao(sp.id, { subtitulo: $any($event.target).value })" />
+              </label>
+              <label>Visibilidade
+                <select><option>Sempre visível</option></select>
+              </label>
+              <label class="marca-prop"><input type="checkbox" [checked]="sp.obrigatoria" (change)="alterarSecao(sp.id, { obrigatoria: $any($event.target).checked })" />Seção obrigatória</label>
+            </div>
+          </aside>
+        }
       </div>
 
       @if (painel(); as p) {
@@ -112,39 +157,51 @@ type Painel = { campo: Campo; indice: number | null; editando: boolean };
           </footer>
         </app-modal>
       }
-      @if (limpar()) {
-        <app-modal titulo="Limpar formulário" (fechar)="limpar.set(false)">
-          <p>Você deseja remover todos os campos do formulário? Os seus dados serão excluídos permanentemente.</p>
-          <footer>
-            <button type="button" class="btn sec" (click)="limpar.set(false)">Cancelar</button>
-            <button type="button" class="btn perigo" (click)="limparTudo()">Sim</button>
-          </footer>
-        </app-modal>
-      }
     }
+
+    <ng-template #itemBib let-b>
+      <button type="button" class="bib-item" [class.govbr]="b.govbr" draggable="true" [attr.aria-label]="'Incluir ' + b.campo.titulo + ' no formulário'" (click)="incluirDaBiblioteca(b.campo.id)" (dragstart)="arrastar($event, 'lib:' + b.campo.id)">
+        <img class="arraste" src="adm/bib-arraste.svg" alt="" width="16" height="16" />
+        @if (b.govbr) { <span class="ponto" aria-hidden="true"></span> }
+        <img [src]="b.icone" alt="" width="16" height="16" />
+        <span>{{ b.campo.titulo }}</span>
+      </button>
+    </ng-template>
   `,
 })
 export class Formulario {
   readonly temaId = input.required<string>();
   readonly servicoId = input.required<string>();
-  private readonly store = inject(AdmStore);
+  protected readonly store = inject(AdmStore);
   private readonly router = inject(Router);
-  protected readonly paleta = PALETA;
-  protected readonly tema = computed(() => this.store.tema(this.temaId()));
   protected readonly s = computed(() => this.store.servicos().find((x) => x.id === this.servicoId()));
-  protected readonly titulo = signal('');
-  protected readonly subtitulo = signal('');
-  protected readonly campos = signal<Campo[]>([]);
-  protected readonly erroTitulo = signal(false);
-  protected readonly propriedades = signal(false);
-  protected readonly secaoObrigatoria = signal(false);
+  protected readonly secoes = signal<Secao[]>([]);
+  protected readonly secaoAtiva = signal('');
+  protected readonly propriedades = signal<string | null>(null);
+  protected readonly secaoProp = computed(() => this.secoes().find((x) => x.id === this.propriedades()));
+  protected readonly menuColunas = signal<string | null>(null);
   protected readonly painel = signal<Painel | null>(null);
-  protected readonly excluir = signal<number | null>(null);
-  protected readonly limpar = signal(false);
-  protected readonly alvo = signal<number | null>(null);
+  protected readonly excluir = signal<{ secao: string; indice: number } | null>(null);
+  protected readonly alvo = signal<{ secao: string; i: number } | null>(null);
+  protected readonly govAberto = signal(true);
+  protected readonly customAberto = signal(true);
+  protected readonly busca = signal('');
+  protected readonly govbr = computed(() => this.store.biblioteca().filter((b) => b.govbr));
+  protected readonly reutilizaveis = computed(() => {
+    const q = this.busca().trim().toLowerCase();
+    return this.store.biblioteca().filter((b) => !b.govbr && b.campo.titulo.toLowerCase().includes(q));
+  });
+  /** Campos que vêm antes do campo em edição, para a regra "Exibir quando". */
   protected readonly anteriores = computed(() => {
     const p = this.painel();
-    return this.campos().slice(0, p?.indice ?? this.campos().length).filter((c) => c.id !== p?.campo.id);
+    if (!p || p.destino.biblioteca) return [];
+    const { secao, indice } = p.destino;
+    const lista: Campo[] = [];
+    for (const sec of this.secoes()) {
+      if (sec.id === secao) return [...lista, ...sec.campos.slice(0, indice)].filter((c) => c.id !== p.campo.id);
+      lista.push(...sec.campos);
+    }
+    return lista;
   });
   private carregado = '';
 
@@ -156,80 +213,106 @@ export class Formulario {
       this.store.iniciarFormulario(id);
       const r = this.store.servicos().find((x) => x.id === id)!.formulario.rascunho;
       if (!r) return;
-      this.titulo.set(r.titulo);
-      this.subtitulo.set(r.subtitulo);
-      this.secaoObrigatoria.set(!!r.secaoObrigatoria);
-      this.campos.set(structuredClone(r.campos));
+      this.secoes.set(structuredClone(r.secoes));
+      this.secaoAtiva.set(r.secoes[0]?.id ?? '');
     });
   }
 
-  protected novo(tipo: TipoCampo, indice: number | null = null) {
-    this.painel.set({ campo: novoCampo(tipo), indice, editando: false });
+  protected alterarSecao(id: string, dados: Partial<Secao>) {
+    this.secoes.update((l) => l.map((x) => (x.id === id ? { ...x, ...dados } : x)));
   }
-  /** Campo predefinido: entra no formulário como está, sem abrir a aba lateral. */
-  protected incluirPadrao(tipo: TipoCampo, indice: number = this.campos().length) {
-    this.campos.update((l) => {
-      const novo = [...l];
-      novo.splice(indice, 0, novoCampo(tipo));
-      return novo;
+  protected novaSecao() {
+    const id = `secao-${Date.now().toString(36)}`;
+    this.secoes.update((l) => [...l, { id, titulo: '', subtitulo: '', colunas: 1, obrigatoria: false, campos: [] }]);
+    this.secaoAtiva.set(id);
+  }
+  protected alternarMenu(id: string) {
+    this.menuColunas.set(this.menuColunas() === id ? null : id);
+  }
+  protected colunas(id: string, n: number) {
+    this.alterarSecao(id, { colunas: n as 1 | 2 | 3 });
+    this.menuColunas.set(null);
+  }
+
+  private inserir(secaoId: string, campo: Campo, indice?: number) {
+    this.secoes.update((l) =>
+      l.map((x) => {
+        if (x.id !== secaoId) return x;
+        const campos = [...x.campos];
+        campos.splice(indice ?? campos.length, 0, campo);
+        return { ...x, campos };
+      }),
+    );
+  }
+  /** Campo salvo na biblioteca: entra direto na estrutura, sem abrir a aba lateral. */
+  protected incluirDaBiblioteca(idItem: string, secaoId = this.secaoAtiva(), indice?: number) {
+    const item = this.store.biblioteca().find((b) => b.campo.id === idItem);
+    if (!item || !this.secoes().some((x) => x.id === secaoId)) return;
+    this.inserir(secaoId, { ...structuredClone(item.campo), id: novoId() }, indice);
+  }
+
+  /** "Criar Novo Campo": o campo é salvo na biblioteca, e não no formulário. */
+  protected criar() {
+    this.painel.set({
+      campo: { id: novoId(), tipo: 'texto', titulo: '', exemplo: '', obrigatorio: false, textoLongo: false, apenasNumeros: false, max: '', opcoes: [], modeloData: 'dma', mascara: '', mascaraCustom: '', limite: '', condicao: 'sempre', condCampo: '' },
+      destino: { biblioteca: true },
+      editando: false,
     });
   }
-  protected editar(i: number) {
-    this.painel.set({ campo: structuredClone(this.campos()[i]), indice: i, editando: true });
+  protected editar(secao: string, indice: number) {
+    const campo = structuredClone(this.secoes().find((x) => x.id === secao)!.campos[indice]);
+    this.painel.set({ campo, destino: { biblioteca: false, secao, indice }, editando: true });
   }
   protected gravar(c: Campo) {
     const p = this.painel()!;
-    this.campos.update((l) => {
-      if (p.editando && p.indice !== null) return l.map((x, i) => (i === p.indice ? c : x));
-      const novo = [...l];
-      novo.splice(p.indice ?? l.length, 0, c);
-      return novo;
-    });
+    if (p.destino.biblioteca) {
+      const icone = PALETA.find((t) => t.tipo === c.tipo)!.icone;
+      this.store.biblioteca.update((l) => [...l, { campo: c, govbr: false, icone } as ItemBiblioteca]);
+      this.customAberto.set(true);
+      this.store.avisar('Campo salvo na biblioteca. Arraste-o para uma seção.');
+    } else {
+      const { secao, indice } = p.destino;
+      this.secoes.update((l) => l.map((x) => (x.id === secao ? { ...x, campos: x.campos.map((k, i) => (i === indice ? c : k)) } : x)));
+    }
     this.painel.set(null);
   }
   protected remover() {
-    const i = this.excluir();
-    if (i !== null) this.campos.update((l) => l.filter((_, j) => j !== i));
+    const e = this.excluir();
+    if (e) this.secoes.update((l) => l.map((x) => (x.id === e.secao ? { ...x, campos: x.campos.filter((_, i) => i !== e.indice) } : x)));
     this.excluir.set(null);
-  }
-  protected limparTudo() {
-    this.campos.set([]);
-    this.limpar.set(false);
   }
 
   protected arrastar(e: DragEvent, dado: string) {
     e.dataTransfer?.setData('text/plain', dado);
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copyMove';
   }
-  protected sobre(e: DragEvent, i: number | null = null) {
+  protected sobre(e: DragEvent, secao: string, i: number) {
     e.preventDefault();
     e.stopPropagation();
-    this.alvo.set(i ?? this.campos().length);
+    this.alvo.set({ secao, i });
   }
-  protected soltar(e: DragEvent, i: number) {
+  protected soltar(e: DragEvent, secao: string, i: number) {
     e.preventDefault();
     e.stopPropagation();
     this.alvo.set(null);
+    this.secaoAtiva.set(secao);
     const dado = e.dataTransfer?.getData('text/plain') ?? '';
-    if (dado.startsWith('novo:')) this.incluirPadrao(dado.slice(5) as TipoCampo, i);
+    if (dado.startsWith('lib:')) this.incluirDaBiblioteca(dado.slice(4), secao, i);
     else if (dado.startsWith('mover:')) {
-      const de = Number(dado.slice(6));
-      this.campos.update((l) => {
-        const novo = [...l];
-        const [c] = novo.splice(de, 1);
-        novo.splice(i > de ? i - 1 : i, 0, c);
-        return novo;
-      });
+      const [, de, pos] = dado.split(':');
+      const campo = this.secoes().find((x) => x.id === de)?.campos[Number(pos)];
+      if (!campo) return;
+      const ajuste = de === secao && i > Number(pos) ? i - 1 : i;
+      this.secoes.update((l) => l.map((x) => (x.id === de ? { ...x, campos: x.campos.filter((_, k) => k !== Number(pos)) } : x)));
+      this.inserir(secao, campo, ajuste);
     }
   }
 
   private versao(): FormVersao {
-    const r = this.s()!.formulario.rascunho!;
-    return { ...r, titulo: this.titulo().trim(), subtitulo: this.subtitulo().trim(), campos: this.campos(), secaoObrigatoria: this.secaoObrigatoria() };
+    return { ...this.s()!.formulario.rascunho!, secoes: this.secoes() };
   }
   protected salvar(publicar: boolean) {
-    if (publicar && !this.titulo().trim()) return this.erroTitulo.set(true);
-    if (publicar && !this.campos().length) return this.store.avisar('Inclua ao menos um campo para publicar o formulário.');
+    if (publicar && !this.secoes().some((x) => x.campos.length)) return this.store.avisar('Inclua ao menos um campo para publicar o formulário.');
     this.store.salvarFormulario(this.servicoId(), this.versao(), publicar);
     this.store.avisar(publicar ? 'Formulário publicado.' : 'Rascunho do formulário salvo.');
     this.voltar();

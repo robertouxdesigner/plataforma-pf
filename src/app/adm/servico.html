@@ -9,7 +9,7 @@
         }
       </ul>
       <div class="tarja-acoes">
-        <button type="button" class="btn sec" (click)="emBreve('O banner de notícia')">Criar Banner Notícia</button>
+        <button type="button" class="btn sec" [disabled]="!!s.noticia" [attr.title]="s.noticia ? 'A notícia deste serviço já foi criada.' : null" (click)="emBreve('O banner de notícia')">Criar Banner Notícia</button>
         <button type="button" class="btn erro" (click)="janela.set('cancelar')">Cancelar publicação</button>
         <button type="button" class="btn" (click)="abrirAgenda()">Reagendar</button>
       </div>
@@ -21,6 +21,7 @@
       <h1>{{ s.nome }}</h1>
       <div class="titulo-acoes">
         <button type="button" class="btn texto" (click)="editarTema()"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar Tema</button>
+        <button type="button" class="btn texto" (click)="previsualizar()"><i class="fa-solid fa-eye" aria-hidden="true"></i>Previsualizar serviço</button>
         <button type="button" class="btn texto" (click)="abrirParametrizacao()"><img src="adm/engrenagem.svg" alt="" width="17.49" height="17.5" />Parametrização</button>
       </div>
     </div>
@@ -32,15 +33,7 @@
           <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
         }
         <button type="button" class="btn sec" (click)="editarServico()">Editar Serviço</button>
-        <span class="com-menu">
-          <button type="button" class="btn sec" [disabled]="!s.rascunho" aria-haspopup="menu" [attr.aria-expanded]="menu()" (click)="$event.stopPropagation(); menu.set(!menu())">Publicar<i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
-          @if (menu()) {
-            <div class="popover publicar" role="menu">
-              <button type="button" role="menuitem" (click)="publicar()"><b>Publicar</b><small>Disponibilizar o serviço agora</small></button>
-              <button type="button" role="menuitem" (click)="abrirAgenda()"><b>Agendar publicação</b><small>Escolher uma data e um horário</small></button>
-            </div>
-          }
-        </span>
+        <button type="button" class="btn sec" [disabled]="!s.rascunho || !!s.agendamento" [attr.title]="s.agendamento ? 'Publicação já agendada.' : null" (click)="janela.set('noticia')">Publicar</button>
       </div>
     </div>
 
@@ -104,20 +97,43 @@
         }
       </section>
     }
+    <section class="bloco">
+      <div class="topo">
+        <h2>GRU</h2>
+        <div>
+          <button type="button" class="seta" aria-label="Mostrar ou ocultar GRU" [attr.aria-expanded]="!fechados().includes('GRU')" (click)="alternar(fechados, 'GRU')"><i class="fa-solid" [class.fa-angle-down]="fechados().includes('GRU')" [class.fa-angle-up]="!fechados().includes('GRU')" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      @if (!fechados().includes('GRU')) {
+        <dl class="meta-form">
+          <div><dt>Possui GRU?</dt><dd>{{ s.cobranca === 'gratuito' ? 'Não' : 'Sim' }}</dd></div>
+          @if (s.cobranca !== 'gratuito') {
+            <div><dt>Tipo de cobrança</dt><dd>{{ s.cobranca === 'item' ? 'Por item' : 'Cobrança única' }}</dd></div>
+            <div><dt>Valor</dt><dd>{{ s.valor }}</dd></div>
+          }
+        </dl>
+      }
+    </section>
     <app-aviso />
     <div class="doc-rodape rodape-servico">
-      <button type="button" class="btn sec doc-botao" (click)="voltar()">Voltar</button>
+      <span class="rodape-esq">
+        <button type="button" class="btn sec doc-botao" (click)="voltar()">Voltar</button>
+        <button type="button" class="btn sec doc-botao" (click)="irParaTema()">Ir para o tema</button>
+      </span>
       <button type="button" class="btn verde doc-botao" (click)="salvar()">Salvar</button>
     </div>
   </main>
 
   @switch (janela()) {
+    @case ('noticia') {
+      <app-publicar-noticia [servico]="s" (fechar)="janela.set('')" (semBanner)="abrirPublicar()" (publicar)="publicarComNoticia($event)" />
+    }
     @case ('agendar') {
       <app-modal [titulo]="s.agendamento ? 'Reagendar do Serviço' : 'Publicar Serviço'" (fechar)="janela.set('')">
         <p>Escolha a data e o horário em que o serviço será publicado.</p>
         <label class="campo">Data de início*
           <input type="datetime-local" [value]="quandoNovo()" (input)="quandoNovo.set($any($event.target).value); erroData.set(false)" [attr.aria-invalid]="erroData()" />
-          @if (erroData()) { <em>Escolha uma data e um horário no futuro.</em> }
+          @if (erroData()) { <em>Informe a data e o horário.</em> }
         </label>
         <footer>
           <button type="button" class="btn erro" (click)="janela.set('')">Cancelar</button>

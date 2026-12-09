@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Aviso, Trilha } from './shared';
-import { AdmStore, BIBLIOTECA, PESSOAS, Tema } from './store';
+import { AdmStore, BIBLIOTECA, NOMES_ICONE, PESSOAS, Tema } from './store';
 
 @Component({
   selector: 'app-tema-form',
@@ -23,7 +23,7 @@ import { AdmStore, BIBLIOTECA, PESSOAS, Tema } from './store';
           <legend>Biblioteca de ícones para tema <span class="req">*</span></legend>
           <div class="biblioteca">
             @for (i of icones; track i) {
-              <button type="button" [attr.aria-label]="'Ícone ' + i" [attr.aria-pressed]="t().icone === 'adm/lib-' + i + '.svg'" (click)="mudar('icone', 'adm/lib-' + i + '.svg')">
+              <button type="button" [attr.aria-label]="'Ícone ' + nomes[i]" [title]="nomes[i]" [attr.aria-pressed]="t().icone === 'adm/lib-' + i + '.svg'" (click)="mudar('icone', 'adm/lib-' + i + '.svg')">
                 <img [src]="'adm/lib-' + i + '.svg'" alt="" width="22" height="22" />
               </button>
             }
@@ -74,6 +74,7 @@ export class TemaForm implements OnInit {
   private readonly store = inject(AdmStore);
   private readonly router = inject(Router);
   protected readonly icones = BIBLIOTECA;
+  protected readonly nomes = NOMES_ICONE;
   protected readonly pessoas = PESSOAS;
   protected readonly responsaveis = [
     { chave: 'gestorTema', rotulo: 'Gestor do tema' },

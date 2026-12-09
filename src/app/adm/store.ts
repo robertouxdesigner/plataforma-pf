@@ -93,6 +93,20 @@ export interface Recurso {
 export const FORMATOS_RECURSO = ['PDF', 'JPG', 'PNG', 'DOC', 'DOCX'];
 export const RECURSO_PADRAO: Recurso = { exigeDocumento: true, maxArquivos: '5', tamanhoMb: '11', formatos: [], descricao: '' };
 
+export interface NoticiaConteudo {
+  tipo: 'normal' | 'alerta';
+  titulo: string;
+  link: string;
+  descricao: string;
+}
+export interface NoticiaServico {
+  inicio: string;
+  fim: string;
+  externo: NoticiaConteudo;
+  /** null = mesma notícia do público externo. */
+  interno: NoticiaConteudo | null;
+}
+
 export interface Servico {
   id: string;
   temaId: string;
@@ -115,10 +129,16 @@ export interface Servico {
   formulario: { atual: FormVersao | null; rascunho: FormVersao | null };
   recurso: Recurso;
   documentos: { atual: DocVersao | null; rascunho: DocVersao | null };
+  noticia?: NoticiaServico | null;
 }
 
 export const PESSOAS = ['Lúcio Santos', 'Fábio Augusto', 'Mauro Lima', 'João Marcos Silva', 'Roberto Lima Sales', 'Francisco Mederaldo Silva'];
-export const BIBLIOTECA = ['anchor', 'lifebuoy', 'file', 'flask', 'folder', 'globe', 'graduation', 'badge', 'plane', 'shield', 'briefcase'];
+export const BIBLIOTECA = ['anchor', 'lifebuoy', 'file', 'flask', 'folder', 'globe', 'graduation', 'badge', 'plane', 'shield', 'briefcase', 'alvo', 'digital', 'balanca', 'cadeado', 'microscopio', 'olho', 'notebook', 'documento-id', 'viatura', 'folha'];
+export const NOMES_ICONE: Record<string, string> = {
+  alvo: 'Armas e controle', digital: 'Identificação criminal', balanca: 'Justiça e polícia judiciária', cadeado: 'Custódia e segurança', microscopio: 'Perícia criminal',
+  olho: 'Inteligência policial', notebook: 'Crimes cibernéticos', 'documento-id': 'Documentos e identificação', viatura: 'Policiamento e fronteiras', folha: 'Crimes ambientais',
+  anchor: 'Portuário', lifebuoy: 'Apoio', file: 'Documentos', flask: 'Produtos químicos', folder: 'Arquivos', globe: 'Migração', graduation: 'Ensino', badge: 'Distintivo', plane: 'Aeroportuário', shield: 'Segurança', briefcase: 'Corporativo',
+};
 
 const tema = (id: string, nome: string, descricao = ''): Tema => ({
   id,

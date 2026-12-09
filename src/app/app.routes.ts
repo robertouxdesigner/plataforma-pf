@@ -7,6 +7,7 @@ import { ServicoForm } from './adm/servico-form';
 import { ServicoDetalhe } from './adm/servico';
 import { ParametrizacaoRecurso } from './adm/recurso';
 import { Documentos } from './adm/documentos';
+import { Preview } from './adm/preview';
 import { Formulario } from './adm/formulario';
 import { Solicitacoes } from './solicitacoes';
 
@@ -22,6 +23,7 @@ export const routes: Routes = [
   { path: 'administracao/temas/:temaId/servicos/:servicoId/formulario', component: Formulario },
   { path: 'administracao/temas/:temaId/servicos/:servicoId/parametrizacao', component: ParametrizacaoRecurso },
   { path: 'administracao/temas/:temaId/servicos/:servicoId/documentos', component: Documentos },
+  { path: 'administracao/temas/:temaId/servicos/:servicoId/preview', component: Preview },
   { path: 'administracao/temas/:temaId/servicos/:servicoId/editar', component: ServicoForm },
   { path: '**', redirectTo: 'relatorios' },
 ];

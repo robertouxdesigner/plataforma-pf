@@ -1,14 +1,15 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Aviso, Modal, Trilha, data, dataHora, restante } from './shared';
-import { AdmStore, Servico } from './store';
+import { PublicarNoticia } from './publicar-noticia';
+import { AdmStore, NoticiaServico, Servico } from './store';
 
-type Janela = '' | 'agendar' | 'cancelar' | 'excluir' | 'rascunho' | 'editar' | 'ver';
+type Janela = '' | 'noticia' | 'agendar' | 'cancelar' | 'excluir' | 'rascunho' | 'editar' | 'ver';
 
 @Component({
   selector: 'app-servico',
-  imports: [NgTemplateOutlet, RouterLink, Trilha, Modal, Aviso],
+  imports: [NgTemplateOutlet, RouterLink, Trilha, Modal, Aviso, PublicarNoticia],
   templateUrl: './servico.html',
   host: { '(document:click)': 'menu.set(false)', '(document:keydown.escape)': 'menu.set(false)' },
 })
@@ -17,6 +18,7 @@ export class ServicoDetalhe {
   readonly servicoId = input.required<string>();
   protected readonly store = inject(AdmStore);
   private readonly router = inject(Router);
+  private readonly local = inject(Location);
   protected readonly menu = signal(false);
   protected readonly janela = signal<Janela>('');
   protected readonly quandoNovo = signal('');
@@ -78,7 +80,42 @@ export class ServicoDetalhe {
     this.store.avisar(`${oQue} ainda não foi implementado neste protótipo.`);
   }
   protected voltar() {
+    if (history.length > 1) this.local.back();
+    else this.irParaTema();
+  }
+  protected irParaTema() {
     this.router.navigate(['/administracao/temas', this.temaId()]);
+  }
+  protected abrirPublicar() {
+    this.quandoNovo.set(this.agora());
+    this.erroData.set(false);
+    this.janela.set('agendar');
+  }
+  private agora() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  }
+  /** Data futura agenda a publicação; data atual ou passada publica na hora. */
+  private publicarEm(quando: string) {
+    const d = new Date(quando);
+    if (+d > Date.now() + 60000) {
+      this.store.alterar(this.servicoId(), { agendamento: d, status: 'Publicação agendada', atualizacao: new Date() });
+      return 'agendado';
+    }
+    this.store.publicar(this.servicoId());
+    return 'publicado';
+  }
+  protected publicarComNoticia(e: { inicioServico: string; noticia: NoticiaServico }) {
+    // salva o serviço (e o tema, que já fica em memória) junto com a notícia
+    this.store.alterar(this.servicoId(), { noticia: e.noticia, atualizacao: new Date() });
+    const r = this.publicarEm(e.inicioServico);
+    this.store.avisar(r === 'agendado' ? 'Publicação agendada com notícia. Serviço e tema salvos.' : 'Serviço publicado com notícia. Serviço e tema salvos.');
+    this.janela.set('');
+  }
+  protected previsualizar(publicar = false) {
+    this.menu.set(false);
+    this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'preview'], { queryParams: publicar ? { publicar: 1 } : {} });
   }
   protected publicar() {
     this.store.publicar(this.servicoId());
@@ -90,12 +127,12 @@ export class ServicoDetalhe {
     this.janela.set('agendar');
   }
   protected agendar() {
-    const d = new Date(this.quandoNovo());
-    if (!(+d > Date.now())) {
+    if (!this.quandoNovo()) {
       this.erroData.set(true);
       return;
     }
-    this.store.alterar(this.servicoId(), { agendamento: d, status: 'Publicação agendada' });
+    const r = this.publicarEm(this.quandoNovo());
+    if (r === 'publicado') this.store.avisar('Serviço publicado.');
     this.janela.set('');
   }
   protected cancelarAgenda() {

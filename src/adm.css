@@ -256,7 +256,8 @@ a.painel-card:hover{border-color:var(--pf-blue-400);box-shadow:var(--shadow)}
 
 /* cabeçalho do serviço e parametrização do recurso */
 .titulo-linha{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
-.titulo-linha .btn.texto{gap:8px;margin-bottom:var(--s1);padding-right:0}
+.titulo-linha .btn.texto{gap:8px;margin-bottom:var(--s1)}
+.titulo-acoes{display:flex;align-items:center;gap:var(--s2)}.titulo-acoes .btn.texto:last-child{padding-right:0}.titulo-acoes .btn.texto i{font-size:16px}
 .titulo-linha.param-topo{align-items:center}
 .param-botoes{display:flex;align-items:center;gap:32px}.btn.largo{min-width:172px;min-height:34px}
 .param-cartoes{display:flex;flex-direction:column;gap:16px;margin-top:var(--s1)}

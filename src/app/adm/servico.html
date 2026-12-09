@@ -19,7 +19,10 @@
     <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome || 'Tema', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome }]" />
     <div class="titulo-linha">
       <h1>{{ s.nome }}</h1>
-      <button type="button" class="btn texto" (click)="abrirParametrizacao()"><img src="adm/engrenagem.svg" alt="" width="17.49" height="17.5" />Parametrização</button>
+      <div class="titulo-acoes">
+        <button type="button" class="btn texto" (click)="editarTema()"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar Tema</button>
+        <button type="button" class="btn texto" (click)="abrirParametrizacao()"><img src="adm/engrenagem.svg" alt="" width="17.49" height="17.5" />Parametrização</button>
+      </div>
     </div>
     <div class="topo barra">
       <label class="chave">Serviço: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.ativo" (change)="store.alterar(s.id, { ativo: $any($event.target).checked })" /></label>
@@ -38,6 +41,7 @@
             </div>
           }
         </span>
+        <button type="button" class="btn" (click)="salvar()">Salvar</button>
       </div>
     </div>
 

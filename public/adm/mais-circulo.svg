@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="button">
+<circle id="container" cx="20" cy="20" r="19.5" fill="white" stroke="#1351B4"/>
+<g id="plus-solid-full 1">
+<path id="Vector" d="M21 14C21 13.4469 20.5531 13 20 13C19.4469 13 19 13.4469 19 14V19H14C13.4469 19 13 19.4469 13 20C13 20.5531 13.4469 21 14 21H19V26C19 26.5531 19.4469 27 20 27C20.5531 27 21 26.5531 21 26V21H26C26.5531 21 27 20.5531 27 20C27 19.4469 26.5531 19 26 19H21V14Z" fill="#1351B4"/>
+</g>
+</g>
+</svg>

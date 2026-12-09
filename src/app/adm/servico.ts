@@ -49,6 +49,12 @@ export class ServicoDetalhe {
   protected alternar(lista: typeof this.fechados, nome: string) {
     lista.update((l) => (l.includes(nome) ? l.filter((x) => x !== nome) : [...l, nome]));
   }
+  protected readonly data = data;
+  protected readonly String = String;
+  protected abrirFormulario() {
+    this.store.iniciarFormulario(this.servicoId());
+    this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'formulario']);
+  }
   protected emBreve(oQue: string) {
     this.store.avisar(`${oQue} ainda não foi implementado neste protótipo.`);
   }

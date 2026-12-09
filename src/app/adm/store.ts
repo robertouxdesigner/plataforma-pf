@@ -3,6 +3,37 @@ import { Injectable, computed, signal } from '@angular/core';
 export type Status = 'Em construção' | 'Publicação agendada' | 'Erro de publicação' | 'Publicado';
 export type Cobranca = 'gratuito' | 'unica' | 'item';
 
+export type TipoCampo = 'multipla' | 'unica' | 'toggle' | 'texto' | 'data' | 'alfa';
+export type ModeloData = 'dma' | 'ma' | 'a' | 'periodo';
+
+export interface Campo {
+  id: string;
+  tipo: TipoCampo;
+  titulo: string;
+  exemplo: string;
+  obrigatorio: boolean;
+  textoLongo: boolean;
+  apenasNumeros: boolean;
+  max: string;
+  opcoes: string[];
+  modeloData: ModeloData;
+  mascara: string;
+  mascaraCustom: string;
+  limite: string;
+  condicao: 'sempre' | 'quando';
+  condCampo: string;
+}
+
+export interface FormVersao {
+  versao: number;
+  titulo: string;
+  subtitulo: string;
+  campos: Campo[];
+  criacao: Date;
+  atualizacao: Date;
+  status: 'Rascunho' | 'Publicado';
+}
+
 export interface Tema {
   id: string;
   nome: string;
@@ -32,6 +63,7 @@ export interface Servico {
   aprovado: boolean;
   rascunho: boolean;
   usado: boolean;
+  formulario: { atual: FormVersao | null; rascunho: FormVersao | null };
 }
 
 export const PESSOAS = ['Lúcio Santos', 'Fábio Augusto', 'Mauro Lima', 'João Marcos Silva', 'Roberto Lima Sales', 'Francisco Mederaldo Silva'];
@@ -66,6 +98,7 @@ const servico = (id: string, nome: string, status: Status, versao: number, data:
   aprovado: status === 'Publicado',
   rascunho: status !== 'Publicado',
   usado: status === 'Publicado',
+  formulario: { atual: null, rascunho: null },
 });
 
 /** Dados fictícios em memória: ao recarregar a página, voltam ao início. */
@@ -125,6 +158,38 @@ export class AdmStore {
   }
   excluirServico(id: string) {
     this.servicos.update((l) => l.filter((s) => s.id !== id));
+  }
+  /** Cria o rascunho do formulário (copiando a versão atual, se houver) e o devolve. */
+  iniciarFormulario(id: string) {
+    const s = this.servicos().find((x) => x.id === id);
+    if (!s) return;
+    if (s.formulario.rascunho) return;
+    const base = s.formulario.atual;
+    const agora = new Date();
+    this.alterar(id, {
+      formulario: {
+        ...s.formulario,
+        rascunho: {
+          versao: (base?.versao ?? 0) + 1,
+          titulo: base?.titulo ?? '',
+          subtitulo: base?.subtitulo ?? '',
+          campos: structuredClone(base?.campos ?? []),
+          criacao: agora,
+          atualizacao: agora,
+          status: 'Rascunho',
+        },
+      },
+    });
+  }
+  salvarFormulario(id: string, v: FormVersao, publicar: boolean) {
+    const s = this.servicos().find((x) => x.id === id);
+    if (!s) return;
+    const agora = new Date();
+    this.alterar(id, {
+      formulario: publicar
+        ? { atual: { ...v, status: 'Publicado', atualizacao: agora }, rascunho: null }
+        : { ...s.formulario, rascunho: { ...v, status: 'Rascunho', atualizacao: agora } },
+    });
   }
   publicar(id: string) {
     this.alterar(id, { status: 'Publicado', publicacao: new Date(), agendamento: null, rascunho: false, ativo: true });

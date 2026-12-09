@@ -4,7 +4,7 @@
   --pf-gold-700:#856404;--pf-gold-600:#C19515;--pf-gold-400:#F2B64E;--pf-gold-200:#FFEBB9;--pf-gold-100:#FFF8E3;
   --pf-blue-700:#0F4B8B;--pf-blue-600:#1F628D;--pf-blue-500:#3363CC;--pf-blue-400:#367ECC;--pf-blue-200:#A1C6ED;--pf-blue-100:#CFDBE8;
   --pf-grey-700:#41434E;--pf-grey-600:#555868;--pf-grey-500:#6A6D7C;--pf-grey-400:#8E919F;--pf-grey-300:#BDBEC3;--pf-grey-200:#DADADD;--pf-grey-100:#ECEDEE;
-  --pf-green-600:#287831;--pf-green-100:#DDECDC;--pf-red-600:#921F2A;--pf-red-500:#BF0C1D;--pf-red-100:#F8E8EA;
+  --pf-green-600:#287831;--pf-green-500:#33A841;--pf-red-400:#D85965;--pf-green-100:#DDECDC;--pf-red-600:#921F2A;--pf-red-500:#BF0C1D;--pf-red-100:#F8E8EA;
   /* Semânticos */
   --bg:#F0F2F6;--surface:#fff;--nav:#1E2A47;--content:var(--pf-black-100);--muted:var(--pf-grey-600);--border:var(--pf-grey-200);
   --action:var(--pf-blue-500);--c-novo:#4A7DC9;--c-anal:#E0CDA9;--c-graf-ok:#7DBB8B;--c-ok:var(--pf-green-600);--c-err:var(--pf-red-500);

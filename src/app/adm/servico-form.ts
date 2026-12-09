@@ -117,6 +117,7 @@ export class ServicoForm {
       cobranca: this.cobranca() as Cobranca, valor: this.cobranca() === 'gratuito' ? '' : this.valor(),
       ativo: false, secaoAtiva: true, responsavel: this.tema()?.gestorServico ?? '', criacao: agora, atualizacao: agora,
       publicacao: null, agendamento: null, status: 'Em construção', versao: 1, aprovado: false, rascunho: true, usado: false,
+      formulario: { atual: null, rascunho: null },
     });
     this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', id]);
   }

@@ -72,7 +72,30 @@
           </div>
         </div>
         @if (!fechados().includes(nome)) {
-          <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="emBreve('O construtor de ' + nome)">Iniciar Versão</button></div>
+          @if (nome === 'Formulário') {
+            @let f = s.formulario;
+            @for (v of [f.atual, f.rascunho]; track $index) {
+              @if (v) {
+                <div class="versao-form">
+                  <h3>{{ $index ? 'Rascunho' : 'Atual' }}</h3>
+                  <dl class="meta">
+                    <div><dt>Título</dt><dd>{{ v.titulo || '—' }}</dd></div>
+                    <div><dt>Quant. de campos</dt><dd>{{ v.campos.length }}</dd></div>
+                    <div><dt>Data da Criação</dt><dd>{{ data(v.criacao) }}</dd></div>
+                    <div><dt>Data da Última Atualização</dt><dd>{{ data(v.atualizacao) }}</dd></div>
+                    <div><dt>Status</dt><dd>{{ v.status }}</dd></div>
+                    <div><dt>Versão</dt><dd>{{ String(v.versao).padStart(2, '0') }}</dd></div>
+                  </dl>
+                  @if ($index) { <button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirFormulario()">Continuar edição</button> }
+                </div>
+              }
+            }
+            @if (!f.rascunho) {
+              <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="abrirFormulario()">{{ f.atual ? 'Cadastrar Nova Versão' : 'Iniciar Versão' }}</button></div>
+            }
+          } @else {
+            <div class="fim"><button type="button" class="btn sec" [disabled]="inativas().includes(nome)" (click)="emBreve('O construtor de ' + nome)">Iniciar Versão</button></div>
+          }
         }
       </section>
     }

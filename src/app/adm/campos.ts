@@ -1,12 +1,12 @@
 import { Campo, ModeloData, TipoCampo } from './store';
 
 export const PALETA: { tipo: TipoCampo; rotulo: string; titulo: string; icone: string }[] = [
-  { tipo: 'multipla', rotulo: 'Múltipla Escolha', titulo: 'Múltipla escolha', icone: 'adm/campo-multipla.svg' },
-  { tipo: 'unica', rotulo: 'Escolha Única', titulo: 'Escolha única', icone: 'adm/campo-unica.svg' },
+  { tipo: 'multipla', rotulo: 'Múltipla Escolha', titulo: 'Múltipla escolha', icone: 'adm/pal-multipla.svg' },
+  { tipo: 'unica', rotulo: 'Escolha Única', titulo: 'Escolha única', icone: 'adm/pal-unica.svg' },
+  { tipo: 'toggle', rotulo: 'Switch', titulo: 'Toggle', icone: 'adm/pal-switch.svg' },
   { tipo: 'texto', rotulo: 'Texto', titulo: 'Texto', icone: 'adm/campo-texto.svg' },
-  { tipo: 'data', rotulo: 'Data', titulo: 'Data', icone: 'adm/campo-data.svg' },
-  { tipo: 'alfa', rotulo: 'Alfanumérico', titulo: 'Alfanumérico', icone: 'adm/campo-alfa.svg' },
-  { tipo: 'toggle', rotulo: 'Toggle/Switch', titulo: 'Toggle', icone: 'adm/campo-toggle.svg' },
+  { tipo: 'data', rotulo: 'Data', titulo: 'Data', icone: 'adm/pal-data.svg' },
+  { tipo: 'alfa', rotulo: 'Alfanumérico', titulo: 'Alfanumérico', icone: 'adm/pal-alfa.svg' },
 ];
 
 export const MASCARAS: { id: string; rotulo: string; mascara: string }[] = [

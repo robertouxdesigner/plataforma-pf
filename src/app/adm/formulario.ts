@@ -13,55 +13,63 @@ type Painel = { campo: Campo; indice: number | null; editando: boolean };
   imports: [Trilha, Modal, Aviso, CampoPainel, CampoView],
   template: `
     @if (s(); as s) {
-      <main class="adm">
-        <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: tema()?.nome ?? '', link: '/administracao/temas/' + temaId() }, { rotulo: 'Detalhes do Serviço', link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Construtor de Formulário' }]" />
-        <div class="cabeca">
+      <div class="construtor-pagina">
+        <header class="barra-form">
           <h1>{{ s.nome }}</h1>
           <button type="button" class="btn verde" (click)="salvar(true)">Salvar e Publicar</button>
-        </div>
+        </header>
 
         <div class="construtor">
           <section class="paleta" aria-label="Campos">
-            <h2>Campos</h2>
-            <p>Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
-            @for (p of paleta; track p.tipo) {
-              <button type="button" class="item-paleta" draggable="true" (click)="novo(p.tipo)" (dragstart)="arrastar($event, 'novo:' + p.tipo)">
-                <img [src]="p.icone" alt="" width="20" height="20" />{{ p.rotulo }}
-              </button>
-            }
-            <button type="button" class="btn" (click)="novo('texto')">Adicionar Campo</button>
-          </section>
-
-          <section class="cartao-form" aria-label="Formulário">
-            <input class="titulo-form" type="text" [value]="titulo()" placeholder="Clique aqui para escrever o título do formulário" aria-label="Título do formulário" [attr.aria-invalid]="erroTitulo()" (input)="titulo.set($any($event.target).value); erroTitulo.set(false)" />
-            @if (erroTitulo()) { <em class="erro-form">Informe o título do formulário.</em> }
-            <input class="subtitulo-form" type="text" [value]="subtitulo()" placeholder="Clique para adicionar um subtítulo" aria-label="Subtítulo do formulário" (input)="subtitulo.set($any($event.target).value)" />
-            @if (!campos().length) { <p class="dica-form">Arraste os campos da aba esquerda para poder construir o formulário.</p> }
-
-            <div class="lista" (dragover)="sobre($event)" (drop)="soltar($event, campos().length)">
-              @for (c of campos(); track c.id; let i = $index) {
-                <div class="item-campo" [class.alvo]="alvo() === i" draggable="true" (dragstart)="arrastar($event, 'mover:' + i)" (dragover)="sobre($event, i)" (drop)="soltar($event, i)">
-                  <div class="acoes">
-                    <button type="button" [attr.aria-label]="'Excluir campo ' + (c.titulo || (i + 1))" (click)="excluir.set(i)"><img src="adm/lixeira.svg" alt="" width="16" height="16" /></button>
-                    <button type="button" [attr.aria-label]="'Editar campo ' + (c.titulo || (i + 1))" (click)="editar(i)"><img src="adm/lapis.svg" alt="" width="16" height="16" /></button>
-                  </div>
-                  <app-campo-view [campo]="c" />
-                </div>
+            <div class="paleta-topo">
+              <h2>Campos</h2>
+              <p>Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
+              @for (p of paleta; track p.tipo) {
+                <button type="button" class="item-paleta" draggable="true" (click)="novo(p.tipo)" (dragstart)="arrastar($event, 'novo:' + p.tipo)">
+                  <img class="arraste" src="adm/pal-arraste.svg" alt="" width="16" height="16" />
+                  @if (p.tipo === 'toggle') { <span class="ico-switch"><img [src]="p.icone" alt="" /></span> }
+                  @else { <img [src]="p.icone" alt="" width="24" height="24" /> }
+                  <span>{{ p.rotulo }}</span>
+                </button>
               }
-              <div class="solte" [class.alvo]="alvo() === campos().length">Arraste campos aqui</div>
             </div>
-
-            <footer class="rodape-form">
-              <button type="button" class="btn sec" (click)="voltar()">Cancelar</button>
-              <span>
-                <button type="button" class="btn sec" [disabled]="!campos().length" (click)="limpar.set(true)">Limpar</button>
-                <button type="button" class="btn verde" (click)="salvar(false)">Salvar</button>
-              </span>
-            </footer>
+            <button type="button" class="btn azul-botao" (click)="novo('texto')">Adicionar Campo</button>
           </section>
+
+          <div class="area-form">
+            <app-trilha [passos]="[{ rotulo: 'Administração', link: '/administracao' }, { rotulo: 'Temas', link: '/administracao/temas' }, { rotulo: 'Serviços', link: '/administracao/temas/' + temaId() }, { rotulo: s.nome, link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Detalhes do Serviço', link: '/administracao/temas/' + temaId() + '/servicos/' + servicoId() }, { rotulo: 'Construtor de Formulário' }]" />
+            <section class="cartao-form" aria-label="Formulário">
+              <div class="secao-form">
+                <input class="titulo-form" type="text" [value]="titulo()" placeholder="Clique aqui para escrever o título do formulário" aria-label="Título do formulário" [attr.aria-invalid]="erroTitulo()" (input)="titulo.set($any($event.target).value); erroTitulo.set(false)" />
+                @if (erroTitulo()) { <em class="erro-form">Informe o título do formulário.</em> }
+                <input class="subtitulo-form" type="text" [value]="subtitulo()" placeholder="Clique para adicionar um subtítulo" aria-label="Subtítulo do formulário" (input)="subtitulo.set($any($event.target).value)" />
+
+                <div class="lista" (dragover)="sobre($event)" (drop)="soltar($event, campos().length)">
+                  @for (c of campos(); track c.id; let i = $index) {
+                    <div class="item-campo" [class.alvo]="alvo() === i" draggable="true" (dragstart)="arrastar($event, 'mover:' + i)" (dragover)="sobre($event, i)" (drop)="soltar($event, i)">
+                      <div class="acoes">
+                        <button type="button" [attr.aria-label]="'Excluir campo ' + (c.titulo || (i + 1))" (click)="excluir.set(i)"><img src="adm/lixeira.svg" alt="" width="16" height="16" /></button>
+                        <button type="button" [attr.aria-label]="'Editar campo ' + (c.titulo || (i + 1))" (click)="editar(i)"><img src="adm/lapis.svg" alt="" width="16" height="16" /></button>
+                      </div>
+                      <app-campo-view [campo]="c" />
+                    </div>
+                  }
+                  <div class="solte" [class.alvo]="alvo() === campos().length">Arraste campos aqui</div>
+                </div>
+              </div>
+
+              <footer class="rodape-form">
+                <button type="button" class="btn sec" (click)="voltar()">Cancelar</button>
+                <span>
+                  <button type="button" class="btn sec" [disabled]="!campos().length" (click)="limpar.set(true)">Limpar</button>
+                  <button type="button" class="btn verde" (click)="salvar(false)">Salvar</button>
+                </span>
+              </footer>
+            </section>
+          </div>
         </div>
         <app-aviso />
-      </main>
+      </div>
 
       @if (painel(); as p) {
         <app-campo-painel [campo]="p.campo" [editando]="p.editando" [anteriores]="anteriores()" (salvar)="gravar($event)" (fechar)="painel.set(null)" />

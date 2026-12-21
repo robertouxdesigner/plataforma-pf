@@ -327,3 +327,6 @@ button.tm.sel{outline:3px solid var(--action);outline-offset:-3px}
 #c3 .dr-p i{background:#CFDBE8}#c3 .dr-p i.on{background:#E1AD62}#c3 .dr.apagada .dr-p i.on{background:var(--pf-grey-300)}
 #c3 .resumo-uf{margin:0;padding-top:var(--s2);font-size:13px;line-height:19px;color:#5B6B7A}
 #c3 .card-h h3{font-size:16px;line-height:16px;font-weight:500;color:var(--pf-black-100)}
+/* seleção única: só o card pressionado mantém o contorno; hover não confunde com seleção */
+.sc[aria-pressed=true]{border-color:var(--action)}
+.mc{cursor:pointer}

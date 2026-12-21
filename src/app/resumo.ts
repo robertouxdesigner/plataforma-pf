@@ -100,12 +100,12 @@ const ARCO = Array.from({ length: N_ESTRELAS }, (_, i) => {
       </button>
 
       <div class="v-4">
-        <div class="mc" aria-label="Tempo frente à média nacional">
+        <button type="button" class="mc" aria-label="Tempo frente à média nacional" title="Não filtra o painel; limpa o indicador selecionado" (click)="store.selecionar('')">
           <span class="mc-h"><span class="ib ib-w"><img src="figma/alerta.svg" alt="" width="18" height="18" /></span>Tempo frente à<br />média nacional</span>
           <strong>{{ pct(ac.qa, ac.base) }}</strong>
           <small>{{ nf(ac.qa) }} solicitações acima da média</small>
           <span class="dl" [class]="d().acima.classe">@if (d().acima.icone) {<img [src]="d().acima.icone" alt="" width="16" height="10" />}{{ d().acima.texto }}</span>
-        </div>
+        </button>
         <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent')">
           <span class="sc-h"><span class="ib ib-l"><img src="figma/entradas.svg" alt="" width="18" height="18" /></span>Entradas</span>
           <strong>{{ nf(a.ent) }}</strong>

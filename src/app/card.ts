@@ -7,6 +7,7 @@ import { Store } from './store';
     class: 'box card',
     '[id]': 'cardId()',
     '[class.full]': 'store.expandido() === cardId()',
+    '[class.largo]': 'largo()',
   },
   template: `<div class="card-h">
       <div>
@@ -25,6 +26,8 @@ export class Card {
   readonly heading = input.required<string>();
   readonly fonte = input('');
   readonly sub = input('');
+  /** ocupa a linha inteira da grade */
+  readonly largo = input(false);
   protected readonly store = inject(Store);
 
   protected alternar() {

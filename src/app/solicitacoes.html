@@ -1,23 +1,15 @@
   <main>
     @let painel = store.tab() === 'painel';
     <div class="head">
-      <div>
-        <h1>Painel de Solicitações</h1>
-      </div>
-      <div class="head-r">
-        <span>Atualizado às {{ hora }}</span>
-        <button class="fab" id="fab" type="button" aria-controls="filters" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9z" /></svg>
-        </button>
-      </div>
+      <h1>Painel de Solicitações</h1>
     </div>
-    <section appFilters [hidden]="!store.filtroAberto()"></section>
     <div class="tabbar">
       <div class="tabs" role="tablist">
         <button role="tab" type="button" [attr.aria-selected]="painel" (click)="abrir('painel')">Painel</button>
         <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('mapa')">Mapa</button>
       </div>
       <div class="tabbar-r">
+        <span class="atual">Atualizado às {{ hora }}</span>
         <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></svg>
           <span>Legenda gráficos</span>
@@ -32,6 +24,23 @@
         </div>
       </div>
     </div>
+    <div class="barra-f">
+      <div class="periodo" role="group" aria-label="Período">
+        @for (p of periodos; track p.v) {
+          <button type="button" [attr.aria-pressed]="store.periodo() === p.v" (click)="store.periodo.set(p.v)">{{ p.t }}</button>
+        }
+      </div>
+      <form class="busca" role="search" (submit)="$event.preventDefault(); buscar(q.value)">
+        <img src="figma/buscar.svg" alt="" width="17" height="17" />
+        <input #q type="search" aria-label="Buscar serviço, unidade ou responsável" placeholder="Buscar serviço, unidade ou responsável" (input)="semResultado.set(false)" />
+        <button type="submit">Buscar</button>
+      </form>
+      <button class="fab50" id="fab" type="button" aria-controls="filters" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
+        <img src="figma/filtro.svg" alt="" width="22" height="22" />
+      </button>
+    </div>
+    @if (semResultado()) {<p class="sem-res" role="status">Nenhum serviço ou unidade encontrado para a busca.</p>}
+    <section appFilters [hidden]="!store.filtroAberto()"></section>
     <section class="filters" id="legBox" aria-labelledby="legT" [hidden]="!painel || !store.legendaAberta()">
       <div class="filters-h">
         <h2 id="legT">Legenda de leitura dos gráficos</h2>

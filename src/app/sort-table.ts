@@ -4,7 +4,7 @@ import { Store } from './store';
 
 export interface Coluna {
   nome: string;
-  tipo?: 'num' | 'dias' | 'pct';
+  tipo?: 'num' | 'tempo' | 'pct';
 }
 export type Celula = string | number;
 
@@ -29,7 +29,7 @@ export type Celula = string | number;
               @switch (colunas()[i].tipo) {
                 @case ('pct') {<span class="pill" [class]="faixa(v)">{{ arredonda(v) }}%</span>}
                 @case ('num') { {{ numero(v) }} }
-                @case ('dias') { {{ v }}d }
+                @case ('tempo') {<span class="tempo" [class.mais]="+v > referencia()" [class.menos]="+v <= referencia()">{{ v }}</span>}
                 @default { {{ v }} }
               }
             </td>
@@ -40,7 +40,9 @@ export type Celula = string | number;
   </table>`,
 })
 export class SortTable {
-  readonly tabela = input.required<'rank' | 'ana'>();
+  readonly tabela = input.required<'rank'>();
+  /** média nacional (dias): referência de cor da coluna de tempo */
+  readonly referencia = input(0);
   readonly colunas = input.required<Coluna[]>();
   readonly linhas = input.required<Celula[][]>();
   protected readonly store = inject(Store);

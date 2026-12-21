@@ -10,8 +10,8 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
   selector: 'app-uf-map',
   template: `@let d = dados();
     <section class="mapa" aria-labelledby="mapa-t">
-      <h3 id="mapa-t">Solicitações por UF</h3>
-      <p class="mapa-sub">Em tramitação na competência {{ store.competencia() }} · destaque para os estados acima da média</p>
+      <h3 id="mapa-t">Processos por UF</h3>
+      <p class="mapa-sub">Distribuição no Brasil · destaque para os estados acima da média</p>
       <div class="uf">
         <div class="tiles" role="group" aria-label="Mapa de UFs">
           @for (u of celulas; track $index) {
@@ -26,7 +26,7 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
         </div>
         <div>
           <div class="ufstats" aria-live="polite">
-            <div><small>Total de solicitações</small><strong>{{ d.soma }}</strong></div>
+            <div><small>Total de processos</small><strong>{{ d.soma }}</strong></div>
             <div><small>Média por UF</small><strong>{{ d.media }}</strong></div>
             @if (store.filtro().uf; as uf) {
               <div class="parcial"><small>Parcial · {{ uf }}</small><strong>{{ d.total[uf] }}</strong><span>{{ d.parte[uf] }} do total</span></div>
@@ -55,10 +55,10 @@ export class UfMap {
   // respeita todos os filtros, menos a UF (que o próprio mapa seleciona)
   protected readonly dados = computed(() => {
     const f = this.store.filtro();
-    const linhas = LINHAS.filter((l) => l.m == +f.m && (f.ui === '' || l.ui == +f.ui) && (f.s === '' || l.s == +f.s));
+    const linhas = LINHAS.filter((l) => l.m == this.store.mes() && this.store.servicosDoTema().includes(l.s) && (f.ui === '' || l.ui == +f.ui) && (f.s === '' || l.s == +f.s));
     const valor: Record<string, number> = Object.fromEntries(UFS.map((u) => [u, 0]));
-    for (const g of grupo(linhas, (l) => UNIDADES[l.ui].uf)) valor[g.k] = g.tram;
-    const soma = agg(linhas).tram;
+    for (const g of grupo(linhas, (l) => UNIDADES[l.ui].uf)) valor[g.k] = g.and;
+    const soma = agg(linhas).and;
     const media = soma / UFS.length;
     return {
       soma: nf(soma),

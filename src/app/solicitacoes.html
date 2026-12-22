@@ -4,10 +4,6 @@
       <h1>Painel de Solicitações</h1>
     </div>
     <div class="tabbar">
-      <div class="tabs" role="tablist">
-        <button role="tab" type="button" [attr.aria-selected]="painel" (click)="abrir('painel')">Painel</button>
-        <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('mapa')">Mapa</button>
-      </div>
       <div class="tabbar-r">
         <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
           <span>Legenda gráficos</span>
@@ -26,14 +22,6 @@
         </button>
       </div>
     </div>
-    <div class="barra-f">
-      <form class="busca" role="search" (submit)="$event.preventDefault(); buscar(q.value)">
-        <img src="figma/buscar.svg" alt="" width="17" height="17" />
-        <input #q type="search" aria-label="Buscar serviço, unidade ou responsável" placeholder="Buscar serviço, unidade ou responsável" (input)="semResultado.set(false)" />
-        <button type="submit">Buscar</button>
-      </form>
-    </div>
-    @if (semResultado()) {<p class="sem-res" role="status">Nenhum serviço ou unidade encontrado para a busca.</p>}
     <section appFilters [hidden]="!store.filtroAberto()"></section>
     <section class="filters" id="legBox" aria-labelledby="legT" [hidden]="!painel || !store.legendaAberta()">
       <div class="filters-h">

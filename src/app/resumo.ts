@@ -55,8 +55,6 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
                 <span class="at1">Em Andamento</span>
                 <strong class="at2" [countUp]="'' + (nf(a.and))"></strong>
                 <span class="at3">estoque de processos</span>
-                <span class="at4" title="Solicitações em análise com tempo igual ou abaixo da média nacional" [countUp]="'' + (pct(ac.qb, ac.base)) + '/100%'"></span>
-                <span class="at5">dentro da média nacional</span>
               </div>
             </div>
           </div>
@@ -119,7 +117,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
           <span class="dl" [class]="d().canc.classe">@if (d().canc.icone) {<img [src]="d().canc.icone" alt="" width="16" height="10" />}<span [countUp]="d().canc.texto"></span></span>
         </button>
         <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'concl'" (click)="store.selecionar('concl'); irParaDados()">
-          <span class="sc-h"><span class="ib ib-l"><img src="figma/canceladas.svg" alt="" width="18" height="18" /></span>Concluídas</span>
+          <span class="sc-h"><span class="ib ib-l"><img src="figma/concluidas.svg" alt="" width="18" height="18" /></span>Concluídas</span>
           <strong [countUp]="'' + (nf(a.concl))"></strong>
           <small title="Indeferidas sem recurso pendente" [countUp]="'' + (nf(a.def)) + ' deferidas · ' + (nf(a.ind - a.irecp)) + ' indeferidas'"></small>
           <span class="dl" [class]="d().concl.classe">@if (d().concl.icone) {<img [src]="d().concl.icone" alt="" width="16" height="10" />}<span [countUp]="d().concl.texto"></span></span>

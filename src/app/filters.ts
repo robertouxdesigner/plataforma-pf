@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { MESES, MES_ATUAL, SERVICOS, TEMAS, UFS, UNIDADES, nf } from './data';
-import { Campo, Store } from './store';
+import { SERVICOS, TEMAS, UFS, UNIDADES, nf } from './data';
+import { Campo, DATA_MAX, DATA_MIN, Store } from './store';
 
 @Component({
   selector: 'section[appFilters]',
@@ -8,15 +8,23 @@ import { Campo, Store } from './store';
   template: `<div class="filters-h">
       <div>
         <h2>Refinar resultados de filtro</h2>
-        <small>Os filtros são aplicados automaticamente e atualizam todos os indicadores. O mês só vale no período Mês.</small>
+        <small>Os filtros são aplicados automaticamente e atualizam todos os indicadores. O período define a data de referência (data final).</small>
       </div>
       <button class="link" type="button" (click)="store.filtroAberto.set(false)">Recolher filtro</button>
     </div>
     <div class="fgrid">
+      <div class="field fperiodo" role="group" aria-labelledby="fPerLbl">
+        <span id="fPerLbl" class="lbl">Período</span>
+        <div class="fdatas">
+          <input id="fIni" type="date" aria-label="Data inicial" [class.on]="periodoAtivo()" [min]="min" [max]="store.filtro().fim" [value]="store.filtro().ini" (change)="data('ini', $event)" />
+          <span aria-hidden="true">até</span>
+          <input id="fFim" type="date" aria-label="Data final" [class.on]="periodoAtivo()" [min]="store.filtro().ini" [max]="max" [value]="store.filtro().fim" (change)="data('fim', $event)" />
+        </div>
+      </div>
       @for (c of campos(); track c.k) {
         <div class="field">
           <label [for]="c.id">{{ c.label }}</label>
-          <select [id]="c.id" [class.on]="ligado(c.k)" [disabled]="c.desligado" (change)="alterar(c.k, $event)">
+          <select [id]="c.id" [class.on]="ligado(c.k)" (change)="alterar(c.k, $event)">
             @for (o of c.opcoes; track o.v) {<option [value]="o.v" [selected]="o.v === store.filtro()[c.k]">{{ o.t }}</option>}
           </select>
         </div>
@@ -45,14 +53,21 @@ export class Filters {
     const uf = this.store.filtro().uf;
     const todos = (t: string) => ({ v: '', t });
     return [
-      { k: 'm' as Campo, id: 'fComp', label: 'Mês', desligado: this.store.periodo() != 'mes', opcoes: MESES.map((m, i) => ({ v: String(i), t: i == MES_ATUAL ? m + ' (parcial, até 17/12)' : m })) },
       { k: 't' as Campo, id: 'fTema', label: 'Tema', opcoes: [todos('Todos os temas'), ...TEMAS.map((t, i) => ({ v: String(i), t: t.n }))] },
       { k: 'uf' as Campo, id: 'fUf', label: 'UF', opcoes: [todos('Todas as UFs'), ...UFS.map((u) => ({ v: u, t: u }))] },
-      { k: 'ui' as Campo, id: 'fUni', label: 'Unidade de distribuição', opcoes: [todos('Todas as unidades'), ...UNIDADES.map((u, i) => ({ v: String(i), t: u.n, uf: u.uf })).filter((o) => !uf || o.uf == uf)] },
+      { k: 'ui' as Campo, id: 'fUni', label: 'Unidade de atendimento', opcoes: [todos('Todas as unidades'), ...UNIDADES.map((u, i) => ({ v: String(i), t: u.n, uf: u.uf })).filter((o) => !uf || o.uf == uf)] },
       { k: 's' as Campo, id: 'fSrv', label: 'Serviço', opcoes: [todos('Todos os serviços'), ...SERVICOS.map((t, i) => ({ v: String(i), t })).filter((o) => this.store.servicosDoTema().includes(+o.v))] },
     ];
   });
 
+  protected readonly min = DATA_MIN;
+  protected readonly max = DATA_MAX;
+  protected readonly periodoAtivo = computed(() => this.store.ativos().some((a) => a.k === 'ini'));
+  protected data(k: 'ini' | 'fim', e: Event) {
+    const el = e.target as HTMLInputElement;
+    this.store.alterar(k, el.value);
+    el.value = this.store.filtro()[k]; // reflete a correção de limites
+  }
   protected ligado(k: Campo) {
     return this.store.ativos().some((a) => a.k === k);
   }

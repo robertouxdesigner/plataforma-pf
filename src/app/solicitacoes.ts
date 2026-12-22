@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Filters } from './filters';
 import { Panel } from './panel';
 import { Store } from './store';
@@ -13,12 +13,6 @@ import { UfMap } from './uf-map';
 export class Solicitacoes {
   protected readonly store = inject(Store);
   protected readonly hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-  protected readonly semResultado = signal(false);
-
-  protected buscar(texto: string) {
-    this.semResultado.set(!this.store.buscar(texto));
-  }
 
   protected abrir(tab: 'painel' | 'mapa') {
     this.store.tab.set(tab);

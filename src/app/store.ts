@@ -2,10 +2,18 @@ import { Injectable, computed, signal } from '@angular/core';
 import { DIAS_MES, LINHAS, Linha, MESES, MES_ATUAL, SERVICOS, TEMAS, UNIDADES, acimaDe, agg } from './data';
 import { INDICADORES, Indicador } from './metrics';
 
-export type Campo = 'm' | 't' | 'uf' | 'ui' | 's';
+export type Campo = 'ini' | 'fim' | 't' | 'uf' | 'ui' | 's';
 export type Periodo = 'semana' | 'mes' | 'ano';
-const PADRAO: Record<Campo, string> = { m: String(MES_ATUAL), t: '', uf: '', ui: '', s: '' };
-const ROTULO: Record<Campo, string> = { m: 'Mês', t: 'Tema', uf: 'UF', ui: 'Unidade', s: 'Serviço' };
+/** limites do período (ISO): início de operação dos dados e a data de referência atual (17/12/2026) */
+export const DATA_MIN = '2026-06-01';
+export const DATA_MAX = '2026-12-17';
+const PADRAO: Record<Campo, string> = { ini: DATA_MIN, fim: DATA_MAX, t: '', uf: '', ui: '', s: '' };
+const dt = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+const DIA = 86400000;
+export const brData = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+/** dias de cada mês coberto pelos dados: [início, fim] em ms */
+const JANELA = MESES.map((_, m) => [Date.UTC(2026, 5 + m, 1), Date.UTC(2026, 5 + m, 1) + (DIAS_MES[m] - 1) * DIA]);
+const ROTULO: Record<Campo, string> = { ini: 'Período', fim: 'Período', t: 'Tema', uf: 'UF', ui: 'Unidade', s: 'Serviço' };
 
 const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -22,16 +30,32 @@ export class Store {
   readonly expandido = signal('');
   readonly ordem = signal<Record<string, [number, number]>>({ rank: [4, -1] });
 
-  /** mês de referência do estoque: o mês escolhido (Mês) ou o mais recente (Semana, Ano) */
-  readonly mes = computed(() => (this.periodo() == 'mes' ? +this.filtro().m : MES_ATUAL));
-  /** meses cujos fluxos entram no período */
-  private readonly mesesFluxo = computed(() => (this.periodo() == 'ano' ? MESES.map((_, i) => i) : [this.mes()]));
+  /** mês da data de referência (data final do período): posição do estoque */
+  readonly mes = computed(() => {
+    const f = dt(this.filtro().fim);
+    const i = JANELA.findIndex(([a, z]) => f >= a && f <= z);
+    return i < 0 ? MES_ATUAL : i;
+  });
+  /** dias do período dentro de cada mês */
+  private readonly diasPorMes = computed(() => {
+    const i = dt(this.filtro().ini), f = dt(this.filtro().fim);
+    return JANELA.map(([a, z]) => Math.max(0, (Math.min(f, z) - Math.max(i, a)) / DIA + 1));
+  });
   /** dias corridos do período (para médias diárias) */
-  readonly dias = computed(() => (this.periodo() == 'semana' ? 7 : this.mesesFluxo().reduce((t, m) => t + DIAS_MES[m], 0)));
-  /** semana = fração do fluxo do mês de referência */
-  private readonly escala = computed(() => (this.periodo() == 'semana' ? 7 / DIAS_MES[this.mes()] : 1));
-  readonly rotuloPeriodo = computed(() => ({ semana: 'últimos 7 dias', mes: MESES[this.mes()], ano: '2026' })[this.periodo()]);
+  readonly dias = computed(() => Math.max(1, this.diasPorMes().reduce((t, d) => t + d, 0)));
+  readonly rotuloPeriodo = computed(() => brData(this.filtro().ini) + ' a ' + brData(this.filtro().fim));
   readonly competencia = this.rotuloPeriodo;
+  /** linhas de fluxo do período: meses parciais entram proporcionalmente aos dias cobertos */
+  private fluxoDe(geo: boolean) {
+    const d = this.diasPorMes();
+    const out: Linha[] = [];
+    for (const l of LINHAS) {
+      if (!d[l.m] || !this.passa(l, geo)) continue;
+      const w = d[l.m] / DIAS_MES[l.m];
+      out.push(w >= 1 ? l : { ...l, fl: { ent: l.fl.ent * w, def: l.fl.def * w, ind: l.fl.ind * w, canc: l.fl.canc * w, irec: l.fl.irec * w, irecp: l.fl.irecp * w } });
+    }
+    return out;
+  }
 
   /** serviços do tema escolhido (todos, se nenhum) */
   readonly servicosDoTema = computed(() => {
@@ -40,15 +64,15 @@ export class Store {
   });
 
   readonly atual = computed(() => LINHAS.filter((l) => l.m == this.mes() && this.passa(l)));
-  readonly fluxo = computed(() => LINHAS.filter((l) => this.mesesFluxo().includes(l.m) && this.passa(l)));
-  readonly k = this.escala;
+  readonly fluxo = computed(() => this.fluxoDe(true));
+  readonly k = signal(1);
   /** todos os meses (evolução do estoque) */
   readonly todos = computed(() => LINHAS.filter((l) => this.passa(l)));
-  readonly total = computed(() => agg(this.atual(), this.fluxo(), this.escala()));
+  readonly total = computed(() => agg(this.atual(), this.fluxo()));
 
   /** Por UF: respeita tema, serviço e período; ignora UF e unidade (CA 8.4) */
   readonly semGeo = computed(() => LINHAS.filter((l) => l.m == this.mes() && this.passa(l, false)));
-  readonly semGeoFluxo = computed(() => LINHAS.filter((l) => this.mesesFluxo().includes(l.m) && this.passa(l, false)));
+  readonly semGeoFluxo = computed(() => this.fluxoDe(false));
 
   /** Média nacional: ignora UF e unidade (CA 3.5) */
   readonly nacional = computed(() => agg(this.semGeo()));
@@ -60,22 +84,37 @@ export class Store {
   });
   readonly temGeo = computed(() => this.filtro().uf !== '' || this.filtro().ui !== '');
 
-  readonly ativos = computed(() =>
-    (Object.keys(PADRAO) as Campo[])
-      .filter((k) => this.filtro()[k] !== PADRAO[k] && !(k == 'm' && this.periodo() != 'mes'))
-      .map((k) => {
-        const v = this.filtro()[k];
-        const texto = k == 'm' ? MESES[+v] : k == 'uf' ? v : k == 'ui' ? UNIDADES[+v].n : k == 't' ? TEMAS[+v].n : SERVICOS[+v];
-        return { k, nome: ROTULO[k], texto };
-      }),
-  );
+  readonly ativos = computed(() => {
+    const f = this.filtro();
+    const r: { k: Campo; nome: string; texto: string }[] = [];
+    if (f.ini !== PADRAO.ini || f.fim !== PADRAO.fim) r.push({ k: 'ini', nome: 'Período', texto: this.rotuloPeriodo() });
+    for (const k of ['t', 'uf', 'ui', 's'] as Campo[]) {
+      const v = f[k];
+      if (v === PADRAO[k]) continue;
+      r.push({ k, nome: ROTULO[k], texto: k == 'uf' ? v : k == 'ui' ? UNIDADES[+v].n : k == 't' ? TEMAS[+v].n : SERVICOS[+v] });
+    }
+    return r;
+  });
 
   alterar(k: Campo, v: string) {
+    if (k == 'ini' || k == 'fim') {
+      // datas válidas, dentro dos limites; a data final nunca antes da inicial
+      if (!v) v = PADRAO[k];
+      v = v < DATA_MIN ? DATA_MIN : v > DATA_MAX ? DATA_MAX : v;
+      this.filtro.update((f) => {
+        const n = { ...f, [k]: v };
+        if (n.fim < n.ini) n[k == 'ini' ? 'fim' : 'ini'] = v;
+        return n;
+      });
+      this.expandido.set('');
+      return;
+    }
     this.filtro.update((f) => ({ ...f, [k]: v, ...(k == 'uf' ? { ui: '' } : {}), ...(k == 't' ? { s: '' } : {}) }));
     this.expandido.set('');
   }
   limpar(k?: Campo) {
-    if (k) this.alterar(k, PADRAO[k]);
+    if (k == 'ini' || k == 'fim') this.filtro.update((f) => ({ ...f, ini: PADRAO.ini, fim: PADRAO.fim }));
+    else if (k) this.alterar(k, PADRAO[k]);
     else {
       this.filtro.set({ ...PADRAO });
       this.periodo.set('mes');

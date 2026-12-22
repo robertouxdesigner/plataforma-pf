@@ -441,3 +441,12 @@ app-panel .row{scroll-margin-top:72px}
 @media(max-width:1180px){.faixa{flex-direction:column}.fx-l{flex-wrap:wrap}.fx-c{flex:1}.dec{flex-wrap:wrap}.dec-c{width:100%}.ind{flex:1;width:auto}}
 @media(max-width:576px){.faixa{padding:var(--s2)}.fx-l{flex-direction:column}.dec-c{flex-direction:column}.ind{flex-direction:column}.ind-t{width:auto;gap:var(--s1)}}
 .gauge .at5{display:block;font-size:12px;line-height:16px;margin-top:-4px}
+
+/* Filtro Período (data inicial até data final) */
+.fperiodo{grid-column:span 2}
+.field .lbl{display:block;font-weight:500;margin-bottom:var(--s1)}
+.fdatas{display:flex;align-items:center;gap:var(--s1)}
+.fdatas input{flex:1;min-width:120px;height:40px;padding:0 12px;border:1px solid var(--pf-grey-300);border-radius:4px;background:#fff;font:inherit;color:inherit}
+.fdatas input:hover{border-color:var(--pf-grey-500)}.fdatas input.on{border-color:var(--action);background:var(--pf-blue-100)}
+.fdatas span{color:var(--muted)}
+@media(max-width:576px){.fperiodo{grid-column:auto}.fdatas{flex-wrap:wrap}}

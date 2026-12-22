@@ -45,7 +45,7 @@ export class Filters {
     const uf = this.store.filtro().uf;
     const todos = (t: string) => ({ v: '', t });
     return [
-      { k: 'm' as Campo, id: 'fComp', label: 'Mês', desligado: this.store.periodo() != 'mes', opcoes: MESES.map((m, i) => ({ v: String(i), t: i == MES_ATUAL ? m + ' (parcial, até 02/12)' : m })) },
+      { k: 'm' as Campo, id: 'fComp', label: 'Mês', desligado: this.store.periodo() != 'mes', opcoes: MESES.map((m, i) => ({ v: String(i), t: i == MES_ATUAL ? m + ' (parcial, até 17/12)' : m })) },
       { k: 't' as Campo, id: 'fTema', label: 'Tema', opcoes: [todos('Todos os temas'), ...TEMAS.map((t, i) => ({ v: String(i), t: t.n }))] },
       { k: 'uf' as Campo, id: 'fUf', label: 'UF', opcoes: [todos('Todas as UFs'), ...UFS.map((u) => ({ v: u, t: u }))] },
       { k: 'ui' as Campo, id: 'fUni', label: 'Unidade de distribuição', opcoes: [todos('Todas as unidades'), ...UNIDADES.map((u, i) => ({ v: String(i), t: u.n, uf: u.uf })).filter((o) => !uf || o.uf == uf)] },

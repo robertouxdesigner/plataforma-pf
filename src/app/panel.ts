@@ -89,16 +89,16 @@ export class Panel {
   // ── séries mensais e diárias (estoque na data de referência)
   private readonly porMes = computed(() => MESES.map((_, m) => agg(this.store.todos().filter((l) => l.m == m))));
 
-  // série diária: 60 dias corridos até 02/12/2026
+  // série diária: 60 dias corridos até 17/12/2026
   private readonly porDia = computed(() => {
     const dias: Date[] = [];
-    for (let i = 59; i >= 0; i--) dias.push(new Date(2026, 11, 2 - i));
+    for (let i = 59; i >= 0; i--) dias.push(new Date(2026, 11, 17 - i));
     const meses = this.porMes();
     const dd = (n: number) => String(n).padStart(2, '0');
     return dias.map((d, i) => {
       const m = Math.min(MESES.length - 1, Math.max(0, d.getMonth() - 5));
       const r = meses[m], ruido = 1 + Math.sin(i * 1.7) * 0.04, k = DIAS_MES[m];
-      return { l: `${dd(d.getDate())}/${dd(d.getMonth() + 1)}`, novo: r.novo * ruido, anal: r.anal * (2 - ruido), devo: r.devo * ruido, ent: (r.ent / k) * ruido, dec: (r.dec / k) * (2 - ruido), canc: (r.canc / k) * ruido, concl: (r.concl / k) * ruido };
+      return { l: `${dd(d.getDate())}/${dd(d.getMonth() + 1)}`, novo: r.novo * ruido, anal: r.anal * ruido, devo: r.devo * ruido, ent: (r.ent / k) * ruido, dec: (r.dec / k) * (2 - ruido), canc: (r.canc / k) * ruido, concl: (r.concl / k) * ruido };
     });
   });
 

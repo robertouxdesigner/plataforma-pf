@@ -7,11 +7,11 @@ let seed = 20261204;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 export const MESES = ['jun/26', 'jul/26', 'ago/26', 'set/26', 'out/26', 'nov/26', 'dez/26'];
-export const MES_ATUAL = MESES.length - 1; // dez/26, parcial até 02/12/2026
-/** dias corridos de cada mês (dez/26 é parcial, até 02/12) */
-export const DIAS_MES = [30, 31, 31, 30, 31, 30, 2];
+export const MES_ATUAL = MESES.length - 1; // dez/26, parcial até 17/12/2026
+/** dias corridos de cada mês (dez/26 é parcial, até 17/12) */
+export const DIAS_MES = [30, 31, 31, 30, 31, 30, 17];
 const CRESC = [0.62, 0.7, 0.78, 0.86, 0.94, 1, 1.01];
-const PARCIAL = 2 / 30;
+const PARCIAL = 17 / 31;
 
 const SERVICOS_PESO: [string, number][] = [
   ['Aquisição de Arma de Fogo', 0.255],
@@ -62,21 +62,38 @@ export interface Linha {
 }
 
 export const LINHAS: Linha[] = [];
+// Fator fixo por (unidade, serviço): mantém a série mensal coerente em vez de sortear a cada mês.
+const FATOR = UNIDADES.map(() => SERVICOS_PESO.map(() => 0.85 + rnd() * 0.3));
+// Estoque de Em andamento do mês anterior, por (unidade, serviço)
+const anterior = new Map<string, number>();
+/**
+ * Fluxos coerentes com o estoque (balanço do período):
+ *   estoque final = estoque inicial + entradas − decididas − canceladas
+ * Entradas ≈ 1,05 × estoque/mês (residência ≈ 24 dias → tempo médio de quem espera ≈ 12 dias).
+ */
+const ENT_POR_ESTOQUE = 1.05, PCT_CANC = 0.065, PCT_IND = 0.18, PCT_REC = 0.2, PCT_REC_PEND = 0.4;
 MESES.forEach((_, m) =>
   UNIDADES.forEach((u, ui) =>
     SERVICOS_PESO.forEach(([, ps], s) => {
-      const base = 20000 * CRESC[m] * (u.p / TOT_P) * ps * (0.85 + rnd() * 0.3);
-      const v = (f: number) => Math.round(base * f * (0.85 + rnd() * 0.3));
-      const st = { NOVO: v(0.208), EMAN: v(0.33), PEND: v(0.05), AGDE: v(0.083), DEVO: v(0.314), REC1: v(0.005), REC2: v(0.006), REC3: v(0.004) };
+      const base = 20000 * CRESC[m] * (u.p / TOT_P) * ps * FATOR[ui][s] * (0.97 + rnd() * 0.06);
+      const v = (f: number) => Math.round(base * f * (0.95 + rnd() * 0.1));
+      const st = { NOVO: v(0.208), EMAN: v(0.33), PEND: v(0.05), AGDE: v(0.083), DEVO: v(0.14), REC1: v(0.005), REC2: v(0.006), REC3: v(0.004) };
       const and = st.NOVO + st.EMAN + st.PEND + st.AGDE;
       const l = u.lento * 0.14;
-      const fx = [0.3 - l / 2, 0.22 - l / 4, 0.2 - l / 6, 0.16 + l / 2, 0.08 + l / 4, 0.04 + l / 3].map((f) => Math.round(and * f));
+      const fx = [0.5 - l / 2, 0.25 - l / 4, 0.12 - l / 6, 0.09 + l / 2, 0.03 + l / 4, 0.01 + l / 3].map((f) => Math.round(and * f));
       fx[0] += and - sum(fx);
+      // fluxos do período
+      const chave = ui + ':' + s;
+      const estoque = and + st.DEVO;
+      const ini = anterior.get(chave) ?? Math.round(estoque * 0.93);
+      anterior.set(chave, estoque);
       const k = m == MES_ATUAL ? PARCIAL : 1;
-      const fl = (f: number) => Math.round(base * f * k * (0.85 + rnd() * 0.3));
-      const ind = fl(0.13);
-      const irec = Math.round(ind * 0.3);
-      LINHAS.push({ m, ui, s, st, fx, fl: { ent: fl(0.9), def: fl(0.52), ind, canc: fl(0.17), irec, irecp: Math.round(irec * 0.4) } });
+      const ent = Math.round(estoque * ENT_POR_ESTOQUE * k * (0.97 + rnd() * 0.06));
+      const canc = Math.round(ent * PCT_CANC * (0.85 + rnd() * 0.3));
+      const dec = Math.max(0, ent - canc - (estoque - ini));
+      const ind = Math.round(dec * PCT_IND * (0.85 + rnd() * 0.3));
+      const irec = Math.round(ind * PCT_REC);
+      LINHAS.push({ m, ui, s, st, fx, fl: { ent, def: dec - ind, ind, canc, irec, irecp: Math.round(irec * PCT_REC_PEND) } });
     }),
   ),
 );

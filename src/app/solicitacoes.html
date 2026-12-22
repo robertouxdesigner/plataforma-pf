@@ -25,11 +25,6 @@
       </div>
     </div>
     <div class="barra-f">
-      <div class="periodo" role="group" aria-label="Período">
-        @for (p of periodos; track p.v) {
-          <button type="button" [attr.aria-pressed]="store.periodo() === p.v" (click)="store.periodo.set(p.v)">{{ p.t }}</button>
-        }
-      </div>
       <form class="busca" role="search" (submit)="$event.preventDefault(); buscar(q.value)">
         <img src="figma/buscar.svg" alt="" width="17" height="17" />
         <input #q type="search" aria-label="Buscar serviço, unidade ou responsável" placeholder="Buscar serviço, unidade ou responsável" (input)="semResultado.set(false)" />

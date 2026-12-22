@@ -162,9 +162,6 @@ app-uf-map{display:block}
 /* ── Painel de Solicitações · Figma "Portal PF - Painel de Solicitações" (38450:1085) ── */
 .atual{font-size:12px;color:var(--muted);margin-right:var(--s1)}
 .barra-f{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s2)}
-.periodo{display:flex;align-items:center;gap:6px;height:48px;padding:5px 8px 5px 5px;border-radius:999px;background:rgba(255,255,255,.65)}
-.periodo button{min-height:38px;padding:9px 15px;border:0;border-radius:999px;background:none;font-size:12px;line-height:16px;font-weight:500;color:var(--pf-black-100)}
-.periodo button[aria-pressed=true]{background:#E1AD62}
 .busca{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s1);padding:5px 6px 5px 16px;border-radius:999px;background:#fff;box-shadow:0 10px 17px rgba(28,39,51,.06)}
 .busca input{flex:1;min-width:0;height:34px;border:0;outline:0;background:none;padding:0 2px;font:14px/24px Roboto,system-ui,sans-serif;color:var(--content)}
 .busca input::placeholder{color:var(--pf-grey-400)}
@@ -227,7 +224,6 @@ button.vs{cursor:pointer}button.vs:hover{border-color:var(--pf-blue-200)}button.
   .v-top{grid-template-columns:1fr 1fr;gap:var(--s2)}.arco{grid-column:1/-1;grid-row:1;max-width:535px;width:100%;margin:0 auto}
   .v-sec{flex-direction:column;gap:var(--s1)}.vs{max-width:none}
   .v-4{grid-template-columns:1fr 1fr;gap:var(--s2)}.baixo{padding:64px var(--s2) var(--s2)}
-  .barra-f{flex-wrap:wrap;gap:var(--s2)}.busca{order:3;flex-basis:100%}
 }
 @media(max-width:576px){.v-top{grid-template-columns:1fr}.v-4{grid-template-columns:1fr}.vs{flex-wrap:wrap}.vs-d{display:none}.dec-c{width:100%}.chip2{flex:1}}
 /* cards */
@@ -262,7 +258,6 @@ app-resumo{display:block}
   .vs-t,.vs .dl{white-space:normal}.vs-v small{max-width:none}
   .dec-c{flex-direction:column;gap:var(--s1);width:100%}.chip2{width:100%}
   .tabbar-r{flex-wrap:wrap;margin-left:0}
-  .periodo{height:auto}
 }
 @media(max-width:768px){.layout>*{min-width:0}.side{max-width:100vw}main,app-solicitacoes,app-panel,app-resumo{max-width:100vw;overflow-x:clip}}
 @media(max-width:576px){.v-4{min-height:0}.mc,.sc{min-height:0}}
@@ -330,3 +325,24 @@ button.tm.sel{outline:3px solid var(--action);outline-offset:-3px}
 /* seleção única: só o card pressionado mantém o contorno; hover não confunde com seleção */
 .sc[aria-pressed=true]{border-color:var(--action)}
 .mc{cursor:pointer}
+/* ── Por UF aberto (Figma 38466:7763): card 24px, parágrafo, seção "Processos por UF" ── */
+#c3{border-radius:24px;box-shadow:0 10px 17px #1c27330f;padding:22px var(--s3)}
+#c3 .resumo-topo{margin:0;padding-top:var(--s2)}
+#c3 .mapa{padding:var(--s3)}
+#c3 .mapa h3{font-size:24px;line-height:32px;font-weight:700;color:var(--pf-black-100)}
+#c3 .mapa-sub{margin:0;padding-top:4px;color:var(--pf-grey-600);font-size:12px;line-height:16px}
+#c3 .uf{margin-top:var(--s2);gap:var(--s3);grid-template-columns:minmax(0,309fr) minmax(0,433fr)}
+#c3 .tiles{max-width:420px}
+#c3 .tile{background:#DADADD;color:var(--pf-black-100);font-size:11px;line-height:16px}#c3 .tile small{font-size:10px;line-height:16px}
+#c3 .tile.m1{background:#F2B64E;color:var(--pf-black)}#c3 .tile.m2{background:#856404;color:#fff}
+#c3 .ufstats{gap:var(--s4);justify-content:flex-end;min-height:48px}
+#c3 .ufstats small{color:var(--pf-grey-600);line-height:16px}
+#c3 .ufstats strong{font-size:24px;line-height:32px;font-weight:400;color:var(--pf-black-100)}
+#c3 .mapa-sub.tot{padding-top:var(--s2)}
+#c3 .uflist{grid-template-rows:repeat(9,28px);gap:0 var(--s2);margin-top:var(--s1)}
+#c3 .ufrow{grid-template-columns:14px 1fr auto;padding:6px 4px;color:var(--pf-black-100)}
+#c3 .dot{background:#BDBEC3}#c3 .dot.m1{background:#F2B64E}#c3 .dot.m2{background:#856404}
+#c3 .ufleg{gap:var(--s3);margin-top:var(--s2);padding-top:var(--s1);border-top-color:#DADADD;color:var(--pf-grey-600)}
+@media(max-width:992px){#c3 .uf{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:576px){#c3 .mapa{padding:var(--s2) 0}#c3 .uflist{grid-template-rows:repeat(14,28px)}}
+#c3 .btn-s[aria-pressed=true]{background:#fff;border-color:#DADADD}

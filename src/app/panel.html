@@ -9,7 +9,7 @@
 </p>
 
 <div class="row eq">
-  <section appCard cardId="c2" heading="Serviço × status" [sub]="servGrafico() ? 'Mapa de árvore: tamanho proporcional ao Em andamento de cada serviço' : 'Estoque por status, mais decididas e canceladas no período'">
+  <section appCard cardId="c2" [largo]="mapaUf()" heading="Serviço × status" [sub]="servGrafico() ? 'Mapa de árvore: tamanho proporcional ao Em andamento de cada serviço' : 'Estoque por status, mais decididas e canceladas no período'">
     <div acoes class="acoes-uf">
       <button class="btn-s" type="button" [attr.aria-pressed]="servGrafico()" (click)="servGrafico.set(!servGrafico())">{{ servGrafico() ? 'Visualizar em Tabela' : 'Visualizar em Gráfico' }}</button>
     </div>

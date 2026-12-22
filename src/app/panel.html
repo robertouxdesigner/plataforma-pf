@@ -69,13 +69,14 @@
   </section>
   <section appCard cardId="c4" [largo]="true" heading="Ranking por unidade de atendimento" [sub]="rankGrafico() ? 'As 15 unidades com mais solicitações em andamento, por status' : 'Clique no cabeçalho para ordenar'">
     <div acoes class="acoes-uf">
+      @if (!rankGrafico()) {<button class="btn-s" type="button" [attr.aria-expanded]="rankMais()" (click)="rankMais.set(!rankMais())">{{ rankMais() ? 'Ver menos Unidades' : 'Ver mais Unidades' }}</button>}
       <button class="btn-s" type="button" [attr.aria-pressed]="rankGrafico()" (click)="rankGrafico.set(!rankGrafico())">{{ rankGrafico() ? 'Visualizar em Tabela' : 'Visualizar em Gráfico' }}</button>
     </div>
     @if (rankGrafico()) {
       <div appHbars [itens]="itensRank()" [series]="serie"></div>
       <app-legend [series]="serie" />
     } @else {
-      <div appSortTable tabela="rank" [colunas]="colunasRank" [linhas]="ranking()" [referencia]="media()"></div>
+      <div appSortTable tabela="rank" [class.rank-mais]="rankMais()" [limite]="rankMais() ? 0 : 10" [colunas]="colunasRank" [linhas]="ranking()" [referencia]="media()"></div>
     }
   </section>
 </div>

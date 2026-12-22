@@ -30,6 +30,7 @@ export class Panel {
   protected readonly servGrafico = signal(false);
   /** Ranking: tabela ou barras empilhadas */
   protected readonly rankGrafico = signal(false);
+  protected readonly rankMais = signal(false);
   protected readonly cabecalhoServico = ['Serviço', 'Aguardando análise', 'Em análise', 'Devolvido', 'Em andamento', 'Em recurso', 'Decididas', 'Canceladas'];
   protected readonly serie: Serie[] = [
     { nome: 'Aguardando análise', cor: NOVO },

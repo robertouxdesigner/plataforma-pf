@@ -45,13 +45,16 @@ export class SortTable {
   readonly referencia = input(0);
   readonly colunas = input.required<Coluna[]>();
   readonly linhas = input.required<Celula[][]>();
+  /** máximo de linhas exibidas (0 = todas) */
+  readonly limite = input(0);
   protected readonly store = inject(Store);
 
   protected readonly col = computed(() => this.store.ordem()[this.tabela()][0]);
   protected readonly dir = computed(() => this.store.ordem()[this.tabela()][1]);
   protected readonly ordenadas = computed(() => {
     const c = this.col(), d = this.dir();
-    return [...this.linhas()].sort((a, b) => (typeof a[c] == 'string' ? (a[c] as string).localeCompare(b[c] as string) : (a[c] as number) - (b[c] as number)) * d);
+    const o = [...this.linhas()].sort((a, b) => (typeof a[c] == 'string' ? (a[c] as string).localeCompare(b[c] as string) : (a[c] as number) - (b[c] as number)) * d);
+    return this.limite() ? o.slice(0, this.limite()) : o;
   });
 
   protected numero = (v: Celula) => nf(+v);

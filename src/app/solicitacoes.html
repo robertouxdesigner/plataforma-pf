@@ -9,19 +9,21 @@
         <button role="tab" type="button" [attr.aria-selected]="!painel" (click)="abrir('mapa')">Mapa</button>
       </div>
       <div class="tabbar-r">
-        <span class="atual">Atualizado às {{ hora }}</span>
         <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v1" /></svg>
           <span>Legenda gráficos</span>
+          <img src="figma/legenda.svg" alt="" width="24" height="24" />
         </button>
         <div class="seg vis" role="group" aria-label="Formato de visualização" [hidden]="!painel">
           <button type="button" aria-label="Visão de gráfico" title="Visão de gráfico" [attr.aria-pressed]="store.visao() === 'grafico'" (click)="store.visao.set('grafico')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7" /></svg>
+            <img src="figma/vis-grafico.svg" alt="" width="18" height="18" />
           </button>
           <button type="button" aria-label="Visão de tabela" title="Visão de tabela" [attr.aria-pressed]="store.visao() === 'tabela'" (click)="store.visao.set('tabela')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M10 4v16" /></svg>
+            <img src="figma/vis-tabela.svg" alt="" width="18" height="18" />
           </button>
         </div>
+        <button class="fab50" id="fab" type="button" aria-controls="filters" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
+          <img src="figma/filtro.svg" alt="" width="20.54" height="17.98" />
+        </button>
       </div>
     </div>
     <div class="barra-f">
@@ -30,9 +32,6 @@
         <input #q type="search" aria-label="Buscar serviço, unidade ou responsável" placeholder="Buscar serviço, unidade ou responsável" (input)="semResultado.set(false)" />
         <button type="submit">Buscar</button>
       </form>
-      <button class="fab50" id="fab" type="button" aria-controls="filters" [attr.aria-expanded]="store.filtroAberto()" [attr.aria-label]="(store.filtroAberto() ? 'Recolher' : 'Abrir') + ' filtros'" (click)="store.filtroAberto.set(!store.filtroAberto())">
-        <img src="figma/filtro.svg" alt="" width="22" height="22" />
-      </button>
     </div>
     @if (semResultado()) {<p class="sem-res" role="status">Nenhum serviço ou unidade encontrado para a busca.</p>}
     <section appFilters [hidden]="!store.filtroAberto()"></section>
@@ -50,6 +49,7 @@
         <li>O Analista não decide: por isso a tabela mostra “Encaminhadas p/ decisão”.</li>
       </ul>
     </section>
+    <p class="atual">Atualizado às {{ hora }}</p>
     @if (painel) {
       <app-panel />
     } @else {

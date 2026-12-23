@@ -7,11 +7,12 @@
 </header>
 <div class="layout" [class.recolhido]="recolhido()">
   <nav class="side" aria-label="Principal">
+    <button type="button" class="pf" aria-label="Expandir menu" data-nome="Expandir menu" (click)="recolhido.set(false)"><b>PF</b><img src="adm/pf-seta.svg" alt="" width="28" height="9" /></button>
     <ul>
-      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" title="Fila de Trabalho"><img src="adm/fila.svg" alt="" width="16" height="16" /><span>Fila de Trabalho</span></a></li>
-      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" title="Solicitações"><img src="adm/solicitacoes.svg" alt="" width="16" height="16" /><span>Solicitações</span></a></li>
-      <li class="alto"><a routerLink="/relatorios" routerLinkActive="ativo" ariaCurrentWhenActive="page" title="Relatórios"><img src="adm/relatorios.svg" alt="" width="14.25" height="16" /><span>Relatórios</span></a></li>
-      <li class="alto"><a routerLink="/administracao" routerLinkActive="ativo" ariaCurrentWhenActive="page" title="Administração"><span class="ico"><img src="adm/administracao.svg" alt="" width="10.33" height="11.67" /></span><span>Administração</span></a></li>
+      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" aria-label="Fila de Trabalho" data-nome="Fila de Trabalho"><img src="adm/fila.svg" alt="" width="16" height="16" /><span>Fila de Trabalho</span></a></li>
+      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" aria-label="Solicitações" data-nome="Solicitações"><img src="adm/solicitacoes.svg" alt="" width="16" height="16" /><span>Solicitações</span></a></li>
+      <li class="alto"><a routerLink="/relatorios" routerLinkActive="ativo" ariaCurrentWhenActive="page" aria-label="Relatórios" data-nome="Relatórios"><img src="adm/relatorios.svg" alt="" width="14.25" height="16" /><span>Relatórios</span></a></li>
+      <li class="alto"><a routerLink="/administracao" routerLinkActive="ativo" ariaCurrentWhenActive="page" aria-label="Administração" data-nome="Administração"><span class="ico"><img src="adm/administracao.svg" alt="" width="10.33" height="11.67" /></span><span>Administração</span></a></li>
     </ul>
     <button type="button" class="recolher" [attr.aria-expanded]="!recolhido()" (click)="recolhido.set(!recolhido())">
       <i class="fa-solid" [class.fa-circle-chevron-left]="!recolhido()" [class.fa-circle-chevron-right]="recolhido()" aria-hidden="true"></i>

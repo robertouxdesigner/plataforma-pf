@@ -35,7 +35,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
     <section class="visao" aria-label="Visão geral do estoque">
       <img class="visao-escudo" [src]="escuro() ? 'figma/escudo-hero-escuro.svg' : 'figma/escudo-hero.svg'" alt="" width="269" height="319" />
       <div class="v-top">
-        <button type="button" class="vc vc-ec" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent')">
+        <button type="button" class="vc vc-ec" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent'); irParaDados()">
           <span class="vc-h"><span class="ib" style="background:#E3C79E"><img [src]="escuro() ? 'figma/entradas-escuro.svg' : 'figma/entradas.svg'" alt="" width="18" height="18" /></span><span>Entradas e<br />Concluídas</span></span>
           <span class="ec-b">
             <span class="ec-n"><strong [countUp]="'' + (nf(a.ent))"></strong><span>Entradas</span></span>
@@ -66,12 +66,12 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
         </div>
 
         <div class="v-dir">
-          <button type="button" class="vc" [attr.aria-pressed]="store.indicador() === 'novo'" (click)="store.selecionar('novo')">
+          <button type="button" class="vc" [attr.aria-pressed]="store.indicador() === 'novo'" (click)="store.selecionar('novo'); irParaDados()">
             <span class="vc-h"><span class="ib" style="background:#B4CDE7"><img [src]="escuro() ? 'figma/escuro-aguardando.svg' : 'figma/aguardando-2.svg'" alt="" width="18" height="18" /></span>Aguardando Análise</span>
             <span class="vc-b"><strong [countUp]="'' + (nf(a.novo))"></strong><span class="vc-n" [countUp]="'' + (pct(a.novo, a.and)) + ' do em andamento'"></span></span>
             <span class="dl" [class]="d().novo.classe">@if (d().novo.icone) {<img [src]="ic(d().novo.icone)" alt="" width="16" height="10" />}<span [countUp]="d().novo.texto"></span></span>
           </button>
-          <button type="button" class="vc" [attr.aria-pressed]="store.indicador() === 'anal'" (click)="store.selecionar('anal')">
+          <button type="button" class="vc" [attr.aria-pressed]="store.indicador() === 'anal'" (click)="store.selecionar('anal'); irParaDados()">
             <span class="vc-h"><span class="ib" style="background:#B4CDE7"><img [src]="escuro() ? 'figma/escuro-busca.svg' : 'figma/em-analise-2.svg'" alt="" width="18" height="18" /></span>Em Análise</span>
             <span class="vc-b"><strong [countUp]="'' + (nf(a.anal))"></strong><span class="vc-n" [countUp]="'' + (pct(a.anal, a.and)) + ' do em andamento'"></span></span>
             <span class="dl" [class]="d().anal.classe">@if (d().anal.icone) {<img [src]="ic(d().anal.icone)" alt="" width="16" height="10" />}<span [countUp]="d().anal.texto"></span></span>
@@ -83,7 +83,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
     <div class="baixo">
       <div class="faixa">
         <div class="fx-row">
-          <button type="button" class="fx-dev" [attr.aria-pressed]="store.indicador() === 'devo'" (click)="store.selecionar('devo')">
+          <button type="button" class="fx-dev" [attr.aria-pressed]="store.indicador() === 'devo'" (click)="store.selecionar('devo'); irParaDados()">
             <span class="fx-h"><span class="ib ib-f"><img src="figma/faixa-devolvido.svg" alt="" width="18" height="18" /></span>Devolvido ao Solicitante</span>
             <span class="fx-v"><strong [countUp]="'' + (nf(a.devo))"></strong><small title="Fora da contagem de prazo" [countUp]="'' + (pct(a.devo, a.and)) + ' em andamento'"></small></span>
             <span class="dl" [class]="d().devo.classe">@if (d().devo.icone) {<img [src]="d().devo.icone" alt="" width="16" height="10" />}<span [countUp]="d().devo.texto"></span></span>
@@ -91,23 +91,23 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
 
           <div class="fx-dec">
             <div class="fx-dec-l">
-              <button type="button" class="fx-dec-t" [attr.aria-pressed]="store.indicador() === 'dec'" (click)="store.selecionar('dec')">
+              <button type="button" class="fx-dec-t" [attr.aria-pressed]="store.indicador() === 'dec'" (click)="store.selecionar('dec'); irParaDados()">
                 <span class="fx-h"><span class="ib ib-f"><img src="figma/faixa-decididas.svg" alt="" width="18" height="18" /></span>Decididas</span>
                 <span class="dec-n"><strong [countUp]="'' + (nf(a.dec))"></strong><i class="vs-d"></i><strong title="Decididas ÷ Entradas no período" [countUp]="'' + (pct(a.dec, a.ent))"></strong></span>
               </button>
               <span class="info" tabindex="0" aria-label="Decididas = deferidas + indeferidas no período. O percentual é decididas ÷ entradas."><img src="figma/info-circulo.svg" alt="" width="16" height="16" /><span class="info-t" role="tooltip">Deferidas + indeferidas no período; % = decididas ÷ entradas</span></span>
             </div>
-            <button type="button" class="def" [attr.aria-pressed]="store.indicador() === 'def'" (click)="store.selecionar('def')">
+            <button type="button" class="def" [attr.aria-pressed]="store.indicador() === 'def'" (click)="store.selecionar('def'); irParaDados()">
               <img class="def-e" src="figma/def-escudo.svg" alt="" width="154" height="182" />
               <span class="def-t"><b [countUp]="'' + (nf(a.def))"></b><span>Deferidas</span></span>
               <span class="def-p" [countUp]="'' + (pct(a.def, a.dec))"></span>
             </button>
             <div class="ind">
-              <button type="button" class="ind-b" [attr.aria-pressed]="store.indicador() === 'ind'" (click)="store.selecionar('ind')">
+              <button type="button" class="ind-b" [attr.aria-pressed]="store.indicador() === 'ind'" (click)="store.selecionar('ind'); irParaDados()">
                 <span class="ind-t"><b [countUp]="'' + (nf(a.ind))"></b><span>Indeferidas</span></span>
                 <span class="ind-p" [countUp]="'' + (pct(a.ind, a.dec))"></span>
               </button>
-              <button type="button" class="rec" [attr.aria-pressed]="store.indicador() === 'irec'" (click)="store.selecionar('irec')" title="Indeferidas com recurso interposto">
+              <button type="button" class="rec" [attr.aria-pressed]="store.indicador() === 'irec'" (click)="store.selecionar('irec'); irParaDados()" title="Indeferidas com recurso interposto">
                 <span class="rec-t"><b [countUp]="'' + (nf(a.irec))"></b><span>com Recurso</span></span>
                 <span [countUp]="'' + (pct(a.irec, a.ind))"></span>
               </button>
@@ -159,7 +159,7 @@ export class Resumo {
   /** leva a rolagem até os gráficos/dados logo abaixo dos indicadores */
   protected irParaDados() {
     const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelector('app-panel .row')?.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth', block: 'start' });
+    document.querySelector('app-panel .sel-ind')?.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth', block: 'start' });
   }
   /** verde = parcela da base com tempo igual ou abaixo da média nacional; cinza = o restante */
   protected readonly medidor = computed(() => {

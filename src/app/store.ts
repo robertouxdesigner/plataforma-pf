@@ -24,6 +24,8 @@ export class Store {
   readonly tab = signal<'painel' | 'mapa'>('painel');
   readonly filtroAberto = signal(false);
   readonly legendaAberta = signal(false);
+  /** modo escuro (section.visao e div.faixa); lembra a escolha do usuário */
+  readonly escuro = signal(typeof localStorage !== 'undefined' && localStorage.getItem('pf-escuro') === '1');
   readonly diaria = signal(false);
   readonly indicador = signal<Indicador | ''>('');
   readonly visao = signal<'grafico' | 'tabela'>('grafico');
@@ -99,6 +101,10 @@ export class Store {
     return r;
   });
 
+  alternarEscuro() {
+    this.escuro.update((v) => !v);
+    try { localStorage.setItem('pf-escuro', this.escuro() ? '1' : '0'); } catch {}
+  }
   alterar(k: Campo, v: string) {
     if (k == 'ini' || k == 'fim') {
       // datas válidas, dentro dos limites; a data final nunca antes da inicial

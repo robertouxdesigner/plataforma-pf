@@ -29,29 +29,29 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
 @Component({
   selector: 'app-resumo',
   imports: [CountUp],
-  host: { style: 'display:block' },
+  host: { style: 'display:block', '[class.escuro]': 'store.escuro()' },
   template: `@let a = store.total();
     @let ac = store.acima();
     <section class="visao" aria-label="Visão geral do estoque">
-      <img class="visao-escudo" src="figma/escudo-hero.svg" alt="" width="269" height="319" />
+      <img class="visao-escudo" [src]="escuro() ? 'figma/escudo-hero-escuro.svg' : 'figma/escudo-hero.svg'" alt="" width="269" height="319" />
       <div class="v-top">
         <button type="button" class="vc vc-ec" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent')">
-          <span class="vc-h"><span class="ib" style="background:#E3C79E"><img src="figma/entradas.svg" alt="" width="18" height="18" /></span><span>Entradas e<br />Concluídas</span></span>
+          <span class="vc-h"><span class="ib" style="background:#E3C79E"><img [src]="escuro() ? 'figma/entradas-escuro.svg' : 'figma/entradas.svg'" alt="" width="18" height="18" /></span><span>Entradas e<br />Concluídas</span></span>
           <span class="ec-b">
             <span class="ec-n"><strong [countUp]="'' + (nf(a.ent))"></strong><span>Entradas</span></span>
             <span class="ec-p"><strong [class.peq]="pct(a.concl, a.ent).length > 5" [countUp]="'' + (pct(a.concl, a.ent))"></strong><span [countUp]="'' + (nf(a.concl)) + ' Concluídas'"></span></span>
           </span>
-          <span class="dl" [class]="d().ent.classe">@if (d().ent.icone) {<img [src]="d().ent.icone" alt="" width="16" height="10" />}<span [countUp]="d().ent.texto"></span></span>
+          <span class="dl" [class]="d().ent.classe">@if (d().ent.icone) {<img [src]="ic(d().ent.icone)" alt="" width="16" height="10" />}<span [countUp]="d().ent.texto"></span></span>
         </button>
 
         <div class="arco" role="img" [attr.aria-label]="'Em andamento: ' + nf(a.and) + ' processos. ' + pct(ac.qb, ac.base) + ' igual ou abaixo da média nacional'">
           <div class="gauge-box">
             <div class="gauge" aria-hidden="true">
-              <img class="g-escala" src="figma/gauge-escala.svg" alt="" width="502" height="239" />
+              <img class="g-escala" [src]="escuro() ? 'figma/gauge-escala-escuro.svg' : 'figma/gauge-escala.svg'" alt="" width="502" height="239" />
               <img class="g-trilha" src="figma/gauge-trilha.svg" alt="" width="435" height="218" />
               <svg class="g-prog" viewBox="0 0 434.946 217.64" width="435" height="218">
-                @if (medidor().cinza) {<path pathLength="1" [attr.d]="medidor().cinza" stroke="#929292" />}
-                @if (medidor().verde) {<path pathLength="1" [attr.d]="medidor().verde" stroke="#1A932E" />}
+                @if (medidor().cinza) {<path pathLength="1" [attr.d]="medidor().cinza" [attr.stroke]="escuro() ? '#D2D1D1' : '#929292'" />}
+                @if (medidor().verde) {<path pathLength="1" [attr.d]="medidor().verde" [attr.stroke]="escuro() ? '#38CA4F' : '#1A932E'" />}
               </svg>
               <span class="gl gl0">0</span><span class="gl gl25">25</span><span class="gl gl50">50</span><span class="gl gl100">100</span>
               <div class="arco-t">
@@ -67,14 +67,14 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
 
         <div class="v-dir">
           <button type="button" class="vc" [attr.aria-pressed]="store.indicador() === 'novo'" (click)="store.selecionar('novo')">
-            <span class="vc-h"><span class="ib" style="background:#B4CDE7"><img src="figma/aguardando-2.svg" alt="" width="18" height="18" /></span>Aguardando Análise</span>
+            <span class="vc-h"><span class="ib" style="background:#B4CDE7"><img [src]="escuro() ? 'figma/escuro-aguardando.svg' : 'figma/aguardando-2.svg'" alt="" width="18" height="18" /></span>Aguardando Análise</span>
             <span class="vc-b"><strong [countUp]="'' + (nf(a.novo))"></strong><span class="vc-n" [countUp]="'' + (pct(a.novo, a.and)) + ' do em andamento'"></span></span>
-            <span class="dl" [class]="d().novo.classe">@if (d().novo.icone) {<img [src]="d().novo.icone" alt="" width="16" height="10" />}<span [countUp]="d().novo.texto"></span></span>
+            <span class="dl" [class]="d().novo.classe">@if (d().novo.icone) {<img [src]="ic(d().novo.icone)" alt="" width="16" height="10" />}<span [countUp]="d().novo.texto"></span></span>
           </button>
           <button type="button" class="vc" [attr.aria-pressed]="store.indicador() === 'anal'" (click)="store.selecionar('anal')">
-            <span class="vc-h"><span class="ib" style="background:#B4CDE7"><img src="figma/em-analise-2.svg" alt="" width="18" height="18" /></span>Em Análise</span>
+            <span class="vc-h"><span class="ib" style="background:#B4CDE7"><img [src]="escuro() ? 'figma/escuro-busca.svg' : 'figma/em-analise-2.svg'" alt="" width="18" height="18" /></span>Em Análise</span>
             <span class="vc-b"><strong [countUp]="'' + (nf(a.anal))"></strong><span class="vc-n" [countUp]="'' + (pct(a.anal, a.and)) + ' do em andamento'"></span></span>
-            <span class="dl" [class]="d().anal.classe">@if (d().anal.icone) {<img [src]="d().anal.icone" alt="" width="16" height="10" />}<span [countUp]="d().anal.texto"></span></span>
+            <span class="dl" [class]="d().anal.classe">@if (d().anal.icone) {<img [src]="ic(d().anal.icone)" alt="" width="16" height="10" />}<span [countUp]="d().anal.texto"></span></span>
           </button>
         </div>
       </div>
@@ -150,6 +150,11 @@ export class Resumo {
   protected readonly nf = nf;
   protected readonly pct = pct;
   protected readonly Math = Math;
+  protected readonly escuro = this.store.escuro;
+  /** ícone de tendência do hero: versão para fundo escuro */
+  protected ic(i: string) {
+    return this.store.escuro() && i ? i.replace('.svg', '-escuro.svg') : i;
+  }
 
   /** leva a rolagem até os gráficos/dados logo abaixo dos indicadores */
   protected irParaDados() {

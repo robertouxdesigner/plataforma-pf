@@ -7,6 +7,10 @@
     <div class="tabbar">
       <p class="atual">Atualizado às {{ hora }}</p>
       <div class="tabbar-r">
+        <div class="modo" [hidden]="!painel">
+          <span id="modoL">Modo escuro</span>
+          <button type="button" class="sw" role="switch" aria-labelledby="modoL" [attr.aria-checked]="store.escuro()" (click)="store.alternarEscuro()"><i></i></button>
+        </div>
         <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
           <span>Legenda gráficos</span>
           <img src="figma/legenda.svg" alt="" width="24" height="24" />

@@ -571,3 +571,22 @@ app-panel .row{scroll-margin-top:210px}
 .ms-l label{display:flex;align-items:center;gap:var(--s1);padding:6px 8px;border-radius:4px;font-size:14px;line-height:20px;cursor:pointer}
 .ms-l label:hover{background:var(--pf-grey-100)}
 .ms-l input{width:16px;height:16px;margin:0;accent-color:var(--action)}
+
+/* Interruptor "Modo escuro" (Figma 38490:9475) */
+.modo{display:flex;align-items:center;gap:16px;font-size:14px;line-height:14px;font-weight:500;color:var(--pf-black-100)}
+.sw{position:relative;flex:none;width:39.6px;height:22px;padding:0;border:0;border-radius:11px;background:var(--pf-grey-300);transition:background-color .15s}
+.sw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(17,18,19,.3);transition:transform .15s}
+.sw[aria-checked=true]{background:#3363CC}.sw[aria-checked=true] i{transform:translateX(17.6px)}
+.sw:focus-visible{outline:3px solid var(--pf-gold-400);outline-offset:2px}
+
+/* ══ Modo escuro: section.visao e div.faixa (Figma 38489:5868) ══ */
+.escuro .visao{background:#373C42}
+.escuro .v-top .vc{background:#555868;box-shadow:none;filter:drop-shadow(0 1px 1.5px #1112131A);color:#fff}
+.escuro .vc-h,.escuro .vc-b strong,.escuro .vc-n,.escuro .ec-n strong,.escuro .ec-n span,.escuro .ec-p strong,.escuro .ec-p>span{color:#fff}
+.escuro .v-top .vc .ib{background:#373C42 !important;border-color:transparent}
+.escuro .v-top .vc:hover{background:#666A7C;box-shadow:none}
+.escuro .v-top .vc[aria-pressed=true]{background:#666A7C;border-color:#fff}
+.escuro .v-top .vc:focus-visible{outline-color:#fff}
+.escuro .v-top .dl.up{color:#2DC73F}.escuro .v-top .dl.down{color:#F08A93}
+.escuro .gauge .arco-t,.escuro .gauge .at1,.escuro .gauge .at2,.escuro .gauge .at3,.escuro .gauge .at4,.escuro .gauge .at5,.escuro .gl{color:#fff}
+.escuro .faixa{background:#E0CDA9}

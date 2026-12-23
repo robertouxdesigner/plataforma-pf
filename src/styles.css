@@ -19,7 +19,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer}
 .user{display:flex;align-items:center;gap:var(--s2)}
 .user-info{text-align:right;font-size:12px}.user-info small{display:block;color:var(--pf-grey-300);font-size:11px}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--pf-gold-600);color:var(--pf-black);display:grid;place-items:center;font-weight:700;font-size:12px}
-.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - var(--topo-h,56px))}
 .side{background:var(--pf-black-100);display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:56px;height:calc(100vh - 56px)}
 .side ul{list-style:none;margin:0;padding:12px 8px 0 8px;display:flex;flex-direction:column;gap:4px}
 .side a{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:8px;color:rgba(255,255,255,.7);text-decoration:none;font-weight:500;line-height:20px;white-space:nowrap;overflow:hidden}
@@ -555,7 +555,7 @@ button.tm.sel{outline:3px solid var(--action);outline-offset:-3px}
 .fx-dec-l{min-width:190px}
 
 /* Cabeçalho fixo (título + tabbar) com fundo transparente e desfoque */
-.topo{position:sticky;top:56px;z-index:15;margin:calc(-1 * var(--s3)) calc(-1 * var(--s3)) var(--s2);padding:var(--s3) var(--s3) 0;background:transparent;-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
+.topo{position:sticky;top:var(--topo-h,56px);z-index:15;margin:calc(-1 * var(--s3)) calc(-1 * var(--s3)) var(--s2);padding:var(--s3) var(--s3) 0;background:transparent;-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
 .topo .tabbar{margin:0 0 var(--s2)}
 app-panel .row{scroll-margin-top:210px}
 /* Filtros de seleção múltipla (UF e Serviço) */
@@ -590,13 +590,14 @@ app-panel .row{scroll-margin-top:210px}
 .escuro .v-top .dl.up{color:#2DC73F}.escuro .v-top .dl.down{color:#F08A93}
 .escuro .gauge .arco-t,.escuro .gauge .at1,.escuro .gauge .at2,.escuro .gauge .at3,.escuro .gauge .at4,.escuro .gauge .at5,.escuro .gl{color:#fff}
 .escuro .faixa{background:#E0CDA9}
-.sel-ind{scroll-margin-top:208px}
+.sel-ind{scroll-margin-top:calc(152px + var(--topo-h,56px))}
 /* Menu retraído flutuante (< 1366px) — Figma 38492:13706 */
 .side .pf{display:none}
 @media(max-width:1365px) and (min-width:769px){
-  .layout.recolhido{grid-template-columns:minmax(0,1fr)}
+  .topbar.flutua{display:none}
+  .layout.recolhido{--topo-h:0px;grid-template-columns:minmax(0,1fr)}
   .layout.recolhido .conteudo{padding-left:90px}
-  .layout.recolhido .side{position:fixed;z-index:30;left:20px;top:72px;bottom:16px;width:72px;height:auto;background:#373C42;border-radius:12px;box-shadow:0 2px 8px #1112133D}
+  .layout.recolhido .side{position:fixed;z-index:30;left:20px;top:13px;bottom:19px;width:72px;height:auto;background:#373C42;border-radius:12px;box-shadow:0 2px 8px #1112133D}
   .layout.recolhido .side .pf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:absolute;top:0;left:0;width:72px;height:50px;padding:0;border:0;background:var(--pf-black);border-radius:12px 12px 0 0;color:#E1AD62}
   .layout.recolhido .side .pf b{font:700 15px/24px Roboto,system-ui,sans-serif}
   .layout.recolhido .side .pf:hover{background:#2A2A2A}

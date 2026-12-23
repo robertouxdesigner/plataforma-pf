@@ -4,6 +4,7 @@
       <h1>Painel de Solicitações</h1>
     </div>
     <div class="tabbar">
+      <p class="atual">Atualizado às {{ hora }}</p>
       <div class="tabbar-r">
         <button class="fab" id="fabLeg" type="button" aria-controls="legBox" title="Legenda gráficos" [hidden]="!painel" [attr.aria-expanded]="store.legendaAberta()" [attr.aria-label]="(store.legendaAberta() ? 'Recolher' : 'Abrir') + ' legenda de leitura dos gráficos'" (click)="store.legendaAberta.set(!store.legendaAberta())">
           <span>Legenda gráficos</span>
@@ -37,7 +38,6 @@
         <li>O Analista não decide: por isso a tabela mostra “Encaminhadas p/ decisão”.</li>
       </ul>
     </section>
-    <p class="atual">Atualizado às {{ hora }}</p>
     @if (painel) {
       <app-panel />
     } @else {

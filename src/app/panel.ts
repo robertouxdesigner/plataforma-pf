@@ -51,11 +51,16 @@ export class Panel {
     { nome: 'Devolvido ao solicitante', cor: DEVO },
   ];
   protected readonly faixas = FAIXAS;
-  protected readonly colunasRank: Coluna[] = [
+  private readonly colunasBase: Coluna[] = [
     { nome: 'Unidade' }, { nome: 'Aguardando análise', tipo: 'num' }, { nome: 'Em análise', tipo: 'num' }, { nome: 'Devolvido', tipo: 'num' },
     { nome: 'Em andamento', tipo: 'num' }, { nome: 'Decididas', tipo: 'num' }, { nome: 'Tempo médio (dias)', tipo: 'tempo' }, { nome: '% acima da média nacional', tipo: 'pct' },
   ];
 
+  /** ranking: o indicador sem coluna própria ganha uma coluna extra, que passa a ordenar a tabela */
+  protected readonly colunasRank = computed<Coluna[]>(() => {
+    const m = this.sel();
+    return m && m.colRank === 8 ? [...this.colunasBase, { nome: m.rotulo, tipo: 'num' }] : this.colunasBase;
+  });
   /** métrica do indicador clicado (null = visão geral) */
   protected readonly sel = computed(() => {
     const k = this.store.indicador();
@@ -71,12 +76,19 @@ export class Panel {
 
   // ── Serviço × status
   protected readonly servicos = computed(() => {
-    const srv = grupo(this.store.atual(), (l) => l.s, this.store.fluxo(), this.store.k()).sort((x, y) => y.and - x.and);
+    const m = this.sel();
+    const srv = grupo(this.store.atual(), (l) => l.s, this.store.fluxo(), this.store.k()).sort((x, y) => (m ? m.valor(y) - m.valor(x) : y.and - x.and));
     const mx = Math.max(1, ...srv.map((r) => Math.max(r.novo, r.anal)));
     const calor = (v: number) => `rgba(193,149,21,${(0.08 + (v / mx) * 0.42).toFixed(2)})`;
-    return srv.map((r) => ({ ...r, nome: SERVICOS[r.k], calorNovo: calor(r.novo), calorAnal: calor(r.anal) }));
+    return srv.map((r) => ({ ...r, nome: SERVICOS[r.k], calorNovo: calor(r.novo), calorAnal: calor(r.anal), ind_: m ? m.valor(r) : 0 }));
   });
   protected readonly totalServicos = computed(() => this.store.total());
+  /** indicador sem coluna própria na tabela: ganha uma coluna extra com o seu valor */
+  protected readonly colunaExtra = computed(() => {
+    const m = this.sel();
+    return m && m.colServico === undefined ? m : null;
+  });
+  protected readonly totalExtra = computed(() => this.colunaExtra()?.valor(this.store.total()) ?? 0);
   protected readonly itensTreemap = computed(() => {
     const m = this.sel();
     return this.servicos().map((r) => ({ nome: r.nome, valor: m ? m.valor(r) : r.and }));
@@ -128,7 +140,20 @@ export class Panel {
   });
 
   // ── Tempo na PF por faixa de dias, com a média nacional
-  protected readonly faixasValores = computed(() => [{ nome: 'Solicitações', cor: '', valores: this.store.total().fx }]);
+  /** Aguardando análise / Em análise: a distribuição por faixa é repartida pela parcela do indicador; os demais não alteram a base */
+  protected readonly fxSel = computed(() => {
+    const t = this.store.total(), k = this.store.indicador();
+    const f = k === 'novo' ? t.novo : k === 'anal' ? t.anal : t.ba;
+    return t.fx.map((v) => (t.ba ? (v * f) / t.ba : 0));
+  });
+  protected readonly baseFaixas = computed(() => sum(this.fxSel()));
+  protected readonly subFaixas = computed(() => {
+    const k = this.store.indicador();
+    if (k === 'novo') return 'Somente Aguardando análise, agrupadas pelo tempo na PF';
+    if (k === 'anal') return 'Somente Em análise, agrupadas pelo tempo na PF';
+    return 'Aguardando análise e Em análise, agrupados pelo tempo na PF (sem os dias em devolução)' + (k ? ' — o indicador selecionado não altera esta base' : '');
+  });
+  protected readonly faixasValores = computed(() => [{ nome: 'Solicitações', cor: '', valores: this.fxSel() }]);
   protected readonly coresFaixa = computed(() => FAIXAS_INI.map((ini) => (ini > this.media() ? ERRO : OK)));
   protected readonly refMedia = computed(() => {
     const m = this.media();
@@ -145,14 +170,15 @@ export class Panel {
     return this.periodos().map((p, i) => [p, ...this.evolucao().map((s) => f(s.valores[i]))]);
   });
   protected readonly tabelaFaixas = computed(() => {
-    const t = this.store.total();
-    return t.fx.map((v, i) => [FAIXAS[i], nf(v), pct(v, t.ba), FAIXAS_INI[i] > this.media() ? 'Acima da média nacional' : 'Igual ou abaixo da média nacional']);
+    const fx = this.fxSel(), base = this.baseFaixas();
+    return fx.map((v, i) => [FAIXAS[i], nf(v), pct(v, base), FAIXAS_INI[i] > this.media() ? 'Acima da média nacional' : 'Igual ou abaixo da média nacional']);
   });
   protected readonly tabelaUf = computed(() => this.porUf().map((u) => [u.nome, this.formato()(u.valor)]));
 
   protected readonly ranking = computed<Celula[][]>(() =>
     grupo(this.store.atual(), (l) => l.ui, this.store.fluxo(), this.store.k()).map((r) => [
       UNIDADES[r.k].n, r.novo, r.anal, r.devo, r.and, r.dec, Math.round(r.idade), r.ba ? (acimaDe(r.fx, this.media()) / r.ba) * 100 : 0,
+      ...(this.sel()?.colRank === 8 ? [this.sel()!.valor(r)] : []),
     ]),
   );
 
@@ -164,10 +190,11 @@ export class Panel {
 
   protected readonly itensRank = computed(() =>
     grupo(this.store.atual(), (l) => l.ui, this.store.fluxo(), this.store.k())
-      .sort((x, y) => y.and - x.and)
+      .sort((x, y) => (this.sel() ? this.sel()!.valor(y) - this.sel()!.valor(x) : y.and - x.and))
       .slice(this.pagRank() * this.porPagina, (this.pagRank() + 1) * this.porPagina)
-      .map((r) => ({ nome: UNIDADES[r.k].n, valores: [r.novo, r.anal, r.devo] })),
+      .map((r) => ({ nome: UNIDADES[r.k].n, valores: this.sel() ? [this.sel()!.valor(r)] : [r.novo, r.anal, r.devo] })),
   );
+  protected readonly serieRank = computed<Serie[]>(() => (this.sel() ? [{ nome: this.sel()!.rotulo, cor: NOVO }] : this.serie));
 
   protected escolherUf(uf: string) {
     this.store.alternarUf(uf);

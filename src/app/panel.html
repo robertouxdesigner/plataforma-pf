@@ -19,7 +19,7 @@
     <div class="scroll">
       <table>
         <thead>
-          <tr>@for (h of cabecalhoServico; track h; let i = $index) {<th [class.sel]="sel()?.colServico === i">{{ h }}</th>}</tr>
+          <tr>@for (h of cabecalhoServico; track h; let i = $index) {<th [class.sel]="sel()?.colServico === i">{{ h }}</th>}@if (colunaExtra(); as ce) {<th class="sel">{{ ce.rotulo }}</th>}</tr>
         </thead>
         <tbody>
           @for (r of servicos(); track r.k) {
@@ -32,6 +32,7 @@
               <td [class.sel]="sel()?.colServico === 5">{{ nf(r.rec) }}</td>
               <td [class.sel]="sel()?.colServico === 6">{{ nf(r.dec) }}</td>
               <td [class.sel]="sel()?.colServico === 7">{{ nf(r.canc) }}</td>
+              @if (colunaExtra()) {<td class="sel"><b>{{ nf(r.ind_) }}</b></td>}
             </tr>
           }
         </tbody>
@@ -46,6 +47,7 @@
             <td>{{ nf(t.rec) }}</td>
             <td>{{ nf(t.dec) }}</td>
             <td>{{ nf(t.canc) }}</td>
+            @if (colunaExtra()) {<td>{{ nf(totalExtra()) }}</td>}
           </tr>
         </tfoot>
       </table>
@@ -82,10 +84,10 @@
       <button class="btn-s" type="button" [attr.aria-pressed]="rankGrafico()" (click)="rankGrafico.set(!rankGrafico())">{{ rankGrafico() ? 'Visualizar em Tabela' : 'Visualizar em Gráfico' }}</button>
     </div>
     @if (rankGrafico()) {
-      <div appHbars [itens]="itensRank()" [series]="serie"></div>
-      <app-legend [series]="serie" />
+      <div appHbars [itens]="itensRank()" [series]="serieRank()"></div>
+      <app-legend [series]="serieRank()" />
     } @else {
-      <div appSortTable tabela="rank" [limite]="porPagina" [pagina]="pagRank()" [colunas]="colunasRank" [linhas]="ranking()" [referencia]="media()"></div>
+      <div appSortTable tabela="rank" [limite]="porPagina" [pagina]="pagRank()" [colunas]="colunasRank()" [linhas]="ranking()" [referencia]="media()"></div>
     }
   </section>
 </div>
@@ -105,7 +107,7 @@
       <app-legend [series]="sel() ? evolucao() : serie" />
     }
   </section>
-  <section appCard cardId="c6" heading="Tempo na PF por faixa de dias" sub="Aguardando análise e Em análise, agrupados pelo tempo na PF (sem os dias em devolução)">
+  <section appCard cardId="c6" heading="Tempo na PF por faixa de dias" [sub]="subFaixas()">
     @if (tabela) {
       <div appDataTable [cabecalho]="['Faixa', 'Solicitações', '% da base', 'Situação']" [linhas]="tabelaFaixas()"></div>
     } @else {

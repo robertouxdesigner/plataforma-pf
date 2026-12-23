@@ -84,17 +84,18 @@ export class Store {
   });
   /** UFs selecionadas (seleção múltipla; guardadas como lista separada por vírgula) */
   readonly ufsSel = computed(() => this.filtro().uf.split(',').filter(Boolean));
+  /** serviços selecionados (seleção múltipla; lista separada por vírgula) */
+  readonly servicosSel = computed(() => this.filtro().s.split(',').filter(Boolean).map(Number));
   readonly temGeo = computed(() => this.filtro().uf !== '' || this.filtro().ui !== '');
 
   readonly ativos = computed(() => {
     const f = this.filtro();
-    const r: { k: Campo; nome: string; texto: string }[] = [];
+    const r: { k: Campo; nome: string; texto: string; v?: string }[] = [];
     if (f.ini !== PADRAO.ini || f.fim !== PADRAO.fim) r.push({ k: 'ini', nome: 'Período', texto: this.rotuloPeriodo() });
-    for (const k of ['t', 'uf', 'ui', 's'] as Campo[]) {
-      const v = f[k];
-      if (v === PADRAO[k]) continue;
-      r.push({ k, nome: ROTULO[k], texto: k == 'uf' ? v.split(',').join(', ') : k == 'ui' ? UNIDADES[+v].n : k == 't' ? TEMAS[+v].n : SERVICOS[+v] });
-    }
+    if (f.t !== '') r.push({ k: 't', nome: ROTULO.t, texto: TEMAS[+f.t].n });
+    for (const u of this.ufsSel()) r.push({ k: 'uf', nome: ROTULO.uf, texto: u, v: u });
+    if (f.ui !== '') r.push({ k: 'ui', nome: ROTULO.ui, texto: UNIDADES[+f.ui].n });
+    for (const i of this.servicosSel()) r.push({ k: 's', nome: ROTULO.s, texto: SERVICOS[i], v: String(i) });
     return r;
   });
 
@@ -114,12 +115,19 @@ export class Store {
     this.filtro.update((f) => ({ ...f, [k]: v, ...(k == 'uf' ? { ui: '' } : {}), ...(k == 't' ? { s: '' } : {}) }));
     this.expandido.set('');
   }
+  /** liga/desliga um serviço na seleção múltipla */
+  alternarServico(i: number) {
+    const l = this.servicosSel();
+    this.alterar('s', (l.includes(i) ? l.filter((x) => x !== i) : [...l, i]).sort((x, y) => x - y).join(','));
+  }
   /** liga/desliga uma UF na seleção múltipla */
   alternarUf(u: string) {
     const l = this.ufsSel();
     this.alterar('uf', (l.includes(u) ? l.filter((x) => x !== u) : [...l, u]).sort().join(','));
   }
-  limpar(k?: Campo) {
+  limpar(k?: Campo, v?: string) {
+    if (v !== undefined && k == 'uf') return this.alternarUf(v);
+    if (v !== undefined && k == 's') return this.alternarServico(+v);
     if (k == 'ini' || k == 'fim') this.filtro.update((f) => ({ ...f, ini: PADRAO.ini, fim: PADRAO.fim }));
     else if (k) this.alterar(k, PADRAO[k]);
     else {
@@ -160,7 +168,7 @@ export class Store {
     const f = this.filtro();
     return (
       this.servicosDoTema().includes(l.s) &&
-      (f.s === '' || l.s == +f.s) &&
+      (f.s === '' || f.s.split(',').includes(String(l.s))) &&
       (!geo || ((f.uf == '' || f.uf.split(',').includes(UNIDADES[l.ui].uf)) && (f.ui === '' || l.ui == +f.ui)))
     );
   }

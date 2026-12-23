@@ -214,7 +214,7 @@ export class DotBars {
   selector: 'div[appTreemap]',
   host: { class: 'tmap', role: 'group', '[attr.aria-label]': '"Mapa de árvore: Em andamento por serviço"', '(mouseleave)': 'dica.set(null)' },
   template: `@for (r of retangulos(); track r.nome) {
-    <button type="button" class="tm" [class.apagada]="dica() && dica()!.nome !== r.nome" [class.sel]="r.nome === selecionado()" [attr.aria-pressed]="r.nome === selecionado()"
+    <button type="button" class="tm" [class.apagada]="dica() && dica()!.nome !== r.nome" [class.sel]="selecionado().includes(r.nome)" [attr.aria-pressed]="selecionado().includes(r.nome)"
       [attr.aria-label]="r.dica" [style.left.%]="r.x" [style.top.%]="r.y" [style.width.%]="r.w" [style.height.%]="r.h" [style.background]="r.cor"
       (mousemove)="mover($event, r)" (mouseenter)="mover($event, r)" (focus)="focar($event, r)" (blur)="dica.set(null)" (click)="escolher.emit(r.nome)">
       <span>{{ r.nome }}</span><b>{{ r.total }}</b>
@@ -230,7 +230,7 @@ export class DotBars {
 })
 export class Treemap {
   readonly itens = input.required<{ nome: string; valor: number }[]>();
-  readonly selecionado = input('');
+  readonly selecionado = input<string[]>([]);
   readonly escolher = output<string>();
   protected readonly dica = signal<{ nome: string; total: string; pct: string; x: number; y: number; dir: boolean } | null>(null);
 

@@ -1,5 +1,6 @@
   <main>
     @let painel = store.tab() === 'painel';
+    <div class="topo">
     <div class="head">
       <h1>Painel de Solicitações</h1>
     </div>
@@ -22,6 +23,7 @@
           <img src="figma/filtro.svg" alt="" width="20.54" height="17.98" />
         </button>
       </div>
+    </div>
     </div>
     <section appFilters [hidden]="!store.filtroAberto()"></section>
     <section class="filters" id="legBox" aria-labelledby="legT" [hidden]="!painel || !store.legendaAberta()">

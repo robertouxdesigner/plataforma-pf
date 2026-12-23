@@ -11,7 +11,6 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
   template: `@let d = dados();
     <section class="mapa" aria-labelledby="mapa-t">
       <h3 id="mapa-t">Processos por UF</h3>
-      <p class="mapa-sub">Distribuição no Brasil · destaque para os estados acima da média</p>
       <div class="uf">
         <div class="tiles" role="group" aria-label="Mapa de UFs">
           @for (u of celulas; track $index) {
@@ -30,7 +29,7 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
             <div><small>Média por UF</small><strong>{{ d.media }}</strong></div>
             @if (store.ufsSel().length === 1; as uni) {
               @let uf = store.ufsSel()[0];
-              <div class="parcial"><small>Parcial · {{ uf }}</small><strong>{{ d.total[uf] }}</strong><span>{{ d.parte[uf] }} do total</span></div>
+              <div class="parcial"><small>Total · {{ uf }}</small><strong>{{ d.total[uf] }}</strong><span>{{ d.parte[uf] }} do total</span></div>
             }
           </div>
           <p class="mapa-sub tot"><b>Totais por UF</b> · {{ d.acima }} UFs acima da média</p>
@@ -41,7 +40,6 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
               </button>
             }
           </div>
-          <p class="mapa-sub">Média = total de solicitações ÷ 27 UFs.</p>
         </div>
       </div>
       <div class="ufleg">
@@ -56,7 +54,7 @@ export class UfMap {
   // respeita todos os filtros, menos a UF (que o próprio mapa seleciona)
   protected readonly dados = computed(() => {
     const f = this.store.filtro();
-    const linhas = LINHAS.filter((l) => l.m == this.store.mes() && this.store.servicosDoTema().includes(l.s) && (f.ui === '' || l.ui == +f.ui) && (f.s === '' || l.s == +f.s));
+    const linhas = LINHAS.filter((l) => l.m == this.store.mes() && this.store.servicosDoTema().includes(l.s) && (f.ui === '' || l.ui == +f.ui) && (f.s === '' || f.s.split(',').includes(String(l.s))));
     const valor: Record<string, number> = Object.fromEntries(UFS.map((u) => [u, 0]));
     for (const g of grupo(linhas, (l) => UNIDADES[l.ui].uf)) valor[g.k] = g.and;
     const soma = agg(linhas).and;

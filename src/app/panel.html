@@ -54,19 +54,17 @@
     </div>
     }
   </section>
-  <section appCard cardId="c3" [largo]="mapaUf()" [heading]="mapaUf() ? 'Matriz de pontos por UF' : 'Por UF'" [sub]="mapaUf() || !sel() ? '' : sel()!.rotulo">
+  <section appCard cardId="c3" [largo]="mapaUf()" heading="Processos por UF" [sub]="mapaUf() || !sel() ? '' : sel()!.rotulo">
     <div acoes class="acoes-uf">
       @if (!mapaUf()) {<button class="btn-s" type="button" (click)="verTodas.set(!verTodas())">{{ verTodas() ? 'Ver 15 maiores' : 'Ver todas' }}</button>}
       <button class="btn-s" type="button" [attr.aria-pressed]="mapaUf()" (click)="mapaUf.set(!mapaUf())">{{ mapaUf() ? 'Retornar para Gráfico' : 'Visualizar em mapa' }} <span aria-hidden="true">⤢</span></button>
     </div>
     @if (mapaUf()) {
-      <p class="resumo-uf resumo-topo">{{ resumoUf() }}</p>
       <app-uf-map />
     } @else if (tabela) {
       <div appDataTable [cabecalho]="['UF', sel()?.rotulo ?? 'Em andamento']" [linhas]="tabelaUf()"></div>
     } @else {
       <div appDotbars [itens]="porUf()" [selecionada]="store.ufsSel()" [formato]="formato()" (escolher)="escolherUf($event)"></div>
-      <p class="resumo-uf">{{ resumoUf() }}</p>
     }
   </section>
   <section appCard cardId="c4" [largo]="true" heading="Ranking por unidade de atendimento" [sub]="rankGrafico() ? 'Unidades por solicitações em andamento, por status (10 por página)' : 'Clique no cabeçalho para ordenar'">

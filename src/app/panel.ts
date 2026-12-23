@@ -182,10 +182,9 @@ export class Panel {
     ]),
   );
 
-  protected readonly servicoSel = computed(() => SERVICOS[Number(this.store.filtro().s)] ?? '');
+  protected readonly servicoSel = computed(() => this.store.servicosSel().map((i) => SERVICOS[i]));
   protected escolherServico(nome: string) {
-    const i = SERVICOS.indexOf(nome);
-    this.store.alterar('s', this.store.filtro().s === String(i) ? '' : String(i));
+    this.store.alternarServico(SERVICOS.indexOf(nome));
   }
 
   protected readonly itensRank = computed(() =>

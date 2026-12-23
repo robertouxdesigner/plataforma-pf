@@ -47,6 +47,8 @@ export class SortTable {
   readonly linhas = input.required<Celula[][]>();
   /** máximo de linhas exibidas (0 = todas) */
   readonly limite = input(0);
+  /** página atual (a partir de 0), com `limite` linhas por página */
+  readonly pagina = input(0);
   protected readonly store = inject(Store);
 
   protected readonly col = computed(() => this.store.ordem()[this.tabela()][0]);
@@ -54,7 +56,7 @@ export class SortTable {
   protected readonly ordenadas = computed(() => {
     const c = this.col(), d = this.dir();
     const o = [...this.linhas()].sort((a, b) => (typeof a[c] == 'string' ? (a[c] as string).localeCompare(b[c] as string) : (a[c] as number) - (b[c] as number)) * d);
-    return this.limite() ? o.slice(0, this.limite()) : o;
+    return this.limite() ? o.slice(this.pagina() * this.limite(), (this.pagina() + 1) * this.limite()) : o;
   });
 
   protected numero = (v: Celula) => nf(+v);

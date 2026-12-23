@@ -189,7 +189,7 @@ export class DataTable {
   selector: 'div[appDotbars]',
   host: { class: 'dotbars' },
   template: `@for (l of linhas(); track l.nome) {
-    <button type="button" class="dr" [class.sel]="l.sel" [class.apagada]="selecionada() && !l.sel" [attr.aria-pressed]="l.sel" [attr.aria-label]="l.nome + ': ' + l.total" (click)="escolher.emit(l.nome)">
+    <button type="button" class="dr" [class.sel]="l.sel" [class.apagada]="selecionada().length && !l.sel" [attr.aria-pressed]="l.sel" [attr.aria-label]="l.nome + ': ' + l.total" (click)="escolher.emit(l.nome)">
       <span class="dr-uf">{{ l.nome }}</span>
       <span class="dr-p" aria-hidden="true">@for (p of pontos; track p) {<i [class.on]="p < l.n"></i>}</span>
       <b>{{ l.total }}</b>
@@ -198,14 +198,14 @@ export class DataTable {
 })
 export class DotBars {
   readonly itens = input.required<{ nome: string; valor: number }[]>();
-  readonly selecionada = input('');
+  readonly selecionada = input<string[]>([]);
   readonly formato = input<(v: number) => string>(nf);
   readonly escolher = output<string>();
   protected readonly pontos = Array.from({ length: 24 }, (_, i) => i);
 
   protected readonly linhas = computed(() => {
     const max = Math.max(1, ...this.itens().map((i) => i.valor));
-    return this.itens().map((i) => ({ nome: i.nome, total: this.formato()(i.valor), n: Math.round((i.valor / max) * 24), sel: i.nome === this.selecionada() }));
+    return this.itens().map((i) => ({ nome: i.nome, total: this.formato()(i.valor), n: Math.round((i.valor / max) * 24), sel: this.selecionada().includes(i.nome) }));
   });
 }
 

@@ -30,7 +30,20 @@ export class Panel {
   protected readonly servGrafico = signal(false);
   /** Ranking: tabela ou barras empilhadas */
   protected readonly rankGrafico = signal(false);
-  protected readonly rankMais = signal(false);
+  protected readonly porPagina = 10;
+  private readonly pagina = signal(0);
+  protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.ranking().length / this.porPagina)));
+  /** página efetiva (volta para a última se os filtros reduzirem o ranking) */
+  protected readonly pagRank = computed(() => Math.min(this.pagina(), this.paginas() - 1));
+  /** até 3 números de página, centrados na atual */
+  protected readonly numerosPagina = computed(() => {
+    const n = Math.min(3, this.paginas());
+    const ini = Math.min(Math.max(this.pagRank() - 1, 0), this.paginas() - n);
+    return Array.from({ length: n }, (_, i) => ini + i);
+  });
+  protected irPagina(p: number) {
+    this.pagina.set(Math.min(Math.max(p, 0), this.paginas() - 1));
+  }
   protected readonly cabecalhoServico = ['Serviço', 'Aguardando análise', 'Em análise', 'Devolvido', 'Em andamento', 'Em recurso', 'Decididas', 'Canceladas'];
   protected readonly serie: Serie[] = [
     { nome: 'Aguardando análise', cor: NOVO },
@@ -152,11 +165,11 @@ export class Panel {
   protected readonly itensRank = computed(() =>
     grupo(this.store.atual(), (l) => l.ui, this.store.fluxo(), this.store.k())
       .sort((x, y) => y.and - x.and)
-      .slice(0, 15)
+      .slice(this.pagRank() * this.porPagina, (this.pagRank() + 1) * this.porPagina)
       .map((r) => ({ nome: UNIDADES[r.k].n, valores: [r.novo, r.anal, r.devo] })),
   );
 
   protected escolherUf(uf: string) {
-    this.store.alterar('uf', this.store.filtro().uf === uf ? '' : uf);
+    this.store.alternarUf(uf);
   }
 }

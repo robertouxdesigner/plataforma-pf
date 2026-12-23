@@ -361,10 +361,10 @@ button.tm.sel{outline:3px solid var(--action);outline-offset:-3px}
 .atual{display:block;margin:0 0 var(--s2);font-size:12px;line-height:16px;color:var(--muted)}
 .visao{padding:22px 36px 44px;border-radius:32px;
   background:
-    url("data:image/svg+xml;utf8,<svg viewBox='0 0 1339 421' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(26.877 -56.405 -107.2 -41.034 1119.2 37.571)'><stop stop-color='rgba(246,207,151,0.77)' offset='0'/><stop stop-color='rgba(225,173,98,0)' offset='0.65'/></radialGradient></defs></svg>"),
-    url("data:image/svg+xml;utf8,<svg viewBox='0 0 1339 421' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(0 -46.088 -86.829 0 160.68 0)'><stop stop-color='rgba(196,218,243,1)' offset='0'/><stop stop-color='rgba(207,219,232,0)' offset='0.7'/></radialGradient></defs></svg>"),
-    url("data:image/svg+xml;utf8,<svg viewBox='0 0 1339 421' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(2.5259e-13 -33.034 -52.72 -0.0000015192 316.06 421)'><stop stop-color='rgba(201,226,253,0.64)' offset='0'/><stop stop-color='rgba(207,219,232,0)' offset='0.7'/></radialGradient></defs></svg>"),
-    linear-gradient(183.42deg,#C6DCF3 20.504%,#FBFCFE 42.182%)}
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 1339 421' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-26.877 -56.405 107.2 -41.034 219.8 37.571)'><stop stop-color='rgba(246,207,151,0.77)' offset='0'/><stop stop-color='rgba(225,173,98,0)' offset='0.65'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 1339 421' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(0 -46.088 86.829 0 1178.32 0)'><stop stop-color='rgba(196,218,243,1)' offset='0'/><stop stop-color='rgba(207,219,232,0)' offset='0.7'/></radialGradient></defs></svg>"),
+    url("data:image/svg+xml;utf8,<svg viewBox='0 0 1339 421' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-2.5259e-13 -33.034 52.72 -0.0000015192 1022.94 421)'><stop stop-color='rgba(201,226,253,0.64)' offset='0'/><stop stop-color='rgba(207,219,232,0)' offset='0.7'/></radialGradient></defs></svg>"),
+    linear-gradient(176.58deg,#C6DCF3 20.504%,#FBFCFE 42.182%)}
 .visao-escudo{bottom:-131px;margin-left:5px;width:159px;height:189px}
 .v-top{grid-template-columns:239px minmax(0,1fr) 230px;justify-content:normal;padding-top:8px}
 .vc{padding:16px 32px}
@@ -450,3 +450,13 @@ app-panel .row{scroll-margin-top:72px}
 .fdatas input:hover{border-color:var(--pf-grey-500)}.fdatas input.on{border-color:var(--action);background:var(--pf-blue-100)}
 .fdatas span{color:var(--muted)}
 @media(max-width:576px){.fperiodo{grid-column:auto}.fdatas{flex-wrap:wrap}}
+
+.gauge .at6{display:block;margin-top:var(--s1)}
+
+/* Paginação do Ranking */
+.pager{display:flex;align-items:center;gap:var(--s1);margin-right:var(--s1)}
+.pager button{min-width:32px;height:32px;padding:0 8px;border:1px solid var(--pf-grey-300);border-radius:4px;background:#fff;color:var(--content);font-size:14px}
+.pager button:hover:not(:disabled){border-color:var(--action);color:var(--action)}
+.pager button[aria-current=page]{background:var(--action);border-color:var(--action);color:#fff}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager span{color:var(--muted)}

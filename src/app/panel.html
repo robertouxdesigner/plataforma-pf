@@ -9,7 +9,7 @@
 </p>
 
 <div class="row eq">
-  <section appCard cardId="c2" [largo]="mapaUf()" heading="Serviço × status" [sub]="servGrafico() ? 'Mapa de árvore: tamanho proporcional ao Em andamento de cada serviço' : 'Estoque por status, mais decididas e canceladas no período'">
+  <section appCard cardId="c2" [largo]="mapaUf()" heading="Serviço × status" [sub]="servGrafico() ? 'Mapa de árvore: tamanho proporcional ao Em andamento de cada serviço' : 'Estoque por status por período.'">
     <div acoes class="acoes-uf">
       <button class="btn-s" type="button" [attr.aria-pressed]="servGrafico()" (click)="servGrafico.set(!servGrafico())">{{ servGrafico() ? 'Visualizar em Tabela' : 'Visualizar em Gráfico' }}</button>
     </div>
@@ -63,20 +63,29 @@
     } @else if (tabela) {
       <div appDataTable [cabecalho]="['UF', sel()?.rotulo ?? 'Em andamento']" [linhas]="tabelaUf()"></div>
     } @else {
-      <div appDotbars [itens]="porUf()" [selecionada]="store.filtro().uf" [formato]="formato()" (escolher)="escolherUf($event)"></div>
+      <div appDotbars [itens]="porUf()" [selecionada]="store.ufsSel()" [formato]="formato()" (escolher)="escolherUf($event)"></div>
       <p class="resumo-uf">{{ resumoUf() }}</p>
     }
   </section>
-  <section appCard cardId="c4" [largo]="true" heading="Ranking por unidade de atendimento" [sub]="rankGrafico() ? 'As 15 unidades com mais solicitações em andamento, por status' : 'Clique no cabeçalho para ordenar'">
+  <section appCard cardId="c4" [largo]="true" heading="Ranking por unidade de atendimento" [sub]="rankGrafico() ? 'Unidades por solicitações em andamento, por status (10 por página)' : 'Clique no cabeçalho para ordenar'">
     <div acoes class="acoes-uf">
-      @if (!rankGrafico()) {<button class="btn-s" type="button" [attr.aria-expanded]="rankMais()" (click)="rankMais.set(!rankMais())">{{ rankMais() ? 'Ver menos Unidades' : 'Ver mais Unidades' }}</button>}
+      @if (paginas() > 1) {
+        <nav class="pager" aria-label="Paginação do ranking">
+          <button type="button" aria-label="Página anterior" [disabled]="pagRank() === 0" (click)="irPagina(pagRank() - 1)">&lsaquo;</button>
+          @for (p of numerosPagina(); track p) {
+            <button type="button" [attr.aria-current]="p === pagRank() ? 'page' : null" [attr.aria-label]="'Página ' + (p + 1)" (click)="irPagina(p)">{{ p + 1 }}</button>
+          }
+          @if (numerosPagina()[numerosPagina().length - 1] < paginas() - 1) {<span aria-hidden="true">…</span>}
+          <button type="button" aria-label="Próxima página" [disabled]="pagRank() === paginas() - 1" (click)="irPagina(pagRank() + 1)">&rsaquo;</button>
+        </nav>
+      }
       <button class="btn-s" type="button" [attr.aria-pressed]="rankGrafico()" (click)="rankGrafico.set(!rankGrafico())">{{ rankGrafico() ? 'Visualizar em Tabela' : 'Visualizar em Gráfico' }}</button>
     </div>
     @if (rankGrafico()) {
       <div appHbars [itens]="itensRank()" [series]="serie"></div>
       <app-legend [series]="serie" />
     } @else {
-      <div appSortTable tabela="rank" [class.rank-mais]="rankMais()" [limite]="rankMais() ? 0 : 10" [colunas]="colunasRank" [linhas]="ranking()" [referencia]="media()"></div>
+      <div appSortTable tabela="rank" [limite]="porPagina" [pagina]="pagRank()" [colunas]="colunasRank" [linhas]="ranking()" [referencia]="media()"></div>
     }
   </section>
 </div>

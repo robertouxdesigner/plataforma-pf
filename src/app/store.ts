@@ -82,6 +82,8 @@ export class Store {
     const qa = Math.round(acimaDe(t.fx, this.mediaNacional()));
     return { qa, qb: t.ba - qa, base: t.ba };
   });
+  /** UFs selecionadas (seleção múltipla; guardadas como lista separada por vírgula) */
+  readonly ufsSel = computed(() => this.filtro().uf.split(',').filter(Boolean));
   readonly temGeo = computed(() => this.filtro().uf !== '' || this.filtro().ui !== '');
 
   readonly ativos = computed(() => {
@@ -91,7 +93,7 @@ export class Store {
     for (const k of ['t', 'uf', 'ui', 's'] as Campo[]) {
       const v = f[k];
       if (v === PADRAO[k]) continue;
-      r.push({ k, nome: ROTULO[k], texto: k == 'uf' ? v : k == 'ui' ? UNIDADES[+v].n : k == 't' ? TEMAS[+v].n : SERVICOS[+v] });
+      r.push({ k, nome: ROTULO[k], texto: k == 'uf' ? v.split(',').join(', ') : k == 'ui' ? UNIDADES[+v].n : k == 't' ? TEMAS[+v].n : SERVICOS[+v] });
     }
     return r;
   });
@@ -111,6 +113,11 @@ export class Store {
     }
     this.filtro.update((f) => ({ ...f, [k]: v, ...(k == 'uf' ? { ui: '' } : {}), ...(k == 't' ? { s: '' } : {}) }));
     this.expandido.set('');
+  }
+  /** liga/desliga uma UF na seleção múltipla */
+  alternarUf(u: string) {
+    const l = this.ufsSel();
+    this.alterar('uf', (l.includes(u) ? l.filter((x) => x !== u) : [...l, u]).sort().join(','));
   }
   limpar(k?: Campo) {
     if (k == 'ini' || k == 'fim') this.filtro.update((f) => ({ ...f, ini: PADRAO.ini, fim: PADRAO.fim }));
@@ -154,7 +161,7 @@ export class Store {
     return (
       this.servicosDoTema().includes(l.s) &&
       (f.s === '' || l.s == +f.s) &&
-      (!geo || ((f.uf == '' || UNIDADES[l.ui].uf == f.uf) && (f.ui === '' || l.ui == +f.ui)))
+      (!geo || ((f.uf == '' || f.uf.split(',').includes(UNIDADES[l.ui].uf)) && (f.ui === '' || l.ui == +f.ui)))
     );
   }
 }

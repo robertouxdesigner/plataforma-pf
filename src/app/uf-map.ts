@@ -16,7 +16,7 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
         <div class="tiles" role="group" aria-label="Mapa de UFs">
           @for (u of celulas; track $index) {
             @if (u) {
-              <button type="button" class="tile" [class]="d.classe[u]" [attr.aria-pressed]="store.filtro().uf === u" [attr.aria-label]="u + ': ' + d.total[u] + ' solicitações'" [title]="u + ': ' + d.total[u]" (click)="filtrar(u)">
+              <button type="button" class="tile" [class]="d.classe[u]" [attr.aria-pressed]="store.ufsSel().includes(u)" [attr.aria-label]="u + ': ' + d.total[u] + ' solicitações'" [title]="u + ': ' + d.total[u]" (click)="filtrar(u)">
                 {{ u }}<small>{{ d.total[u] }}</small>
               </button>
             } @else {
@@ -28,14 +28,15 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
           <div class="ufstats" aria-live="polite">
             <div><small>Total de processos</small><strong>{{ d.soma }}</strong></div>
             <div><small>Média por UF</small><strong>{{ d.media }}</strong></div>
-            @if (store.filtro().uf; as uf) {
+            @if (store.ufsSel().length === 1; as uni) {
+              @let uf = store.ufsSel()[0];
               <div class="parcial"><small>Parcial · {{ uf }}</small><strong>{{ d.total[uf] }}</strong><span>{{ d.parte[uf] }} do total</span></div>
             }
           </div>
           <p class="mapa-sub tot"><b>Totais por UF</b> · {{ d.acima }} UFs acima da média</p>
           <div class="uflist">
             @for (u of d.ordem; track u) {
-              <button type="button" class="ufrow" [attr.aria-pressed]="store.filtro().uf === u" (click)="filtrar(u)">
+              <button type="button" class="ufrow" [attr.aria-pressed]="store.ufsSel().includes(u)" (click)="filtrar(u)">
                 <i class="dot" [class]="d.classe[u]"></i>{{ u }}<b>{{ d.total[u] }}</b>
               </button>
             }
@@ -72,6 +73,6 @@ export class UfMap {
   });
 
   protected filtrar(u: string) {
-    this.store.alterar('uf', this.store.filtro().uf === u ? '' : u);
+    this.store.alternarUf(u);
   }
 }

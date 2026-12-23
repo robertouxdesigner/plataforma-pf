@@ -50,12 +50,12 @@ export class Filters {
   protected readonly tramitacao = computed(() => nf(this.store.total().and));
 
   protected readonly campos = computed(() => {
-    const uf = this.store.filtro().uf;
+    const uf = this.store.ufsSel();
     const todos = (t: string) => ({ v: '', t });
     return [
       { k: 't' as Campo, id: 'fTema', label: 'Tema', opcoes: [todos('Todos os temas'), ...TEMAS.map((t, i) => ({ v: String(i), t: t.n }))] },
-      { k: 'uf' as Campo, id: 'fUf', label: 'UF', opcoes: [todos('Todas as UFs'), ...UFS.map((u) => ({ v: u, t: u }))] },
-      { k: 'ui' as Campo, id: 'fUni', label: 'Unidade de atendimento', opcoes: [todos('Todas as unidades'), ...UNIDADES.map((u, i) => ({ v: String(i), t: u.n, uf: u.uf })).filter((o) => !uf || o.uf == uf)] },
+      { k: 'uf' as Campo, id: 'fUf', label: 'UF', opcoes: [todos('Todas as UFs'), ...(uf.length > 1 ? [{ v: uf.join(','), t: uf.join(', ') }] : []), ...UFS.map((u) => ({ v: u, t: u }))] },
+      { k: 'ui' as Campo, id: 'fUni', label: 'Unidade de atendimento', opcoes: [todos('Todas as unidades'), ...UNIDADES.map((u, i) => ({ v: String(i), t: u.n, uf: u.uf })).filter((o) => !uf.length || uf.includes(o.uf))] },
       { k: 's' as Campo, id: 'fSrv', label: 'Serviço', opcoes: [todos('Todos os serviços'), ...SERVICOS.map((t, i) => ({ v: String(i), t })).filter((o) => this.store.servicosDoTema().includes(+o.v))] },
     ];
   });

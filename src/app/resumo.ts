@@ -55,6 +55,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
                 <span class="at1">Em Andamento</span>
                 <strong class="at2" [countUp]="'' + (nf(a.and))"></strong>
                 <span class="at3">estoque de processos</span>
+                <span class="at1 at6" title="Em andamento ÷ Entradas no período" [countUp]="'' + (pct(a.and, a.ent)) + ' Total de Entradas'"></span>
               </div>
             </div>
           </div>
@@ -104,17 +105,17 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
           <small [countUp]="'' + (nf(ac.qa)) + ' solicitações acima da média'"></small>
           <span class="dl" [class]="d().acima.classe">@if (d().acima.icone) {<img [src]="d().acima.icone" alt="" width="16" height="10" />}<span [countUp]="d().acima.texto"></span></span>
         </button>
-        <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent'); irParaDados()">
-          <span class="sc-h"><span class="ib ib-l"><img src="figma/entradas.svg" alt="" width="18" height="18" /></span>Entradas</span>
-          <strong [countUp]="'' + (nf(a.ent))"></strong>
-          <small [countUp]="'média de ' + (nf(a.ent / store.dias())) + ' por dia'"></small>
-          <span class="dl" [class]="d().ent.classe">@if (d().ent.icone) {<img [src]="d().ent.icone" alt="" width="16" height="10" />}<span [countUp]="d().ent.texto"></span></span>
-        </button>
         <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'canc'" (click)="store.selecionar('canc'); irParaDados()">
           <span class="sc-h"><span class="ib ib-l"><img src="figma/canceladas.svg" alt="" width="18" height="18" /></span>Canceladas</span>
           <strong [countUp]="'' + (nf(a.canc))"></strong>
           <small>desistências do solicitante</small>
           <span class="dl" [class]="d().canc.classe">@if (d().canc.icone) {<img [src]="d().canc.icone" alt="" width="16" height="10" />}<span [countUp]="d().canc.texto"></span></span>
+        </button>
+        <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent'); irParaDados()">
+          <span class="sc-h"><span class="ib ib-l"><img src="figma/entradas.svg" alt="" width="18" height="18" /></span>Entradas</span>
+          <strong [countUp]="'' + (nf(a.ent))"></strong>
+          <small [countUp]="'média de ' + (nf(a.ent / store.dias())) + ' por dia'"></small>
+          <span class="dl" [class]="d().ent.classe">@if (d().ent.icone) {<img [src]="d().ent.icone" alt="" width="16" height="10" />}<span [countUp]="d().ent.texto"></span></span>
         </button>
         <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'concl'" (click)="store.selecionar('concl'); irParaDados()">
           <span class="sc-h"><span class="ib ib-l"><img src="figma/concluidas.svg" alt="" width="18" height="18" /></span>Concluídas</span>

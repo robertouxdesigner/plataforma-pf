@@ -98,7 +98,9 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
                             <div class="item-campo" [class.alvo]="alvo()?.secao === sec.id && alvo()?.i === i" draggable="true" (dragstart)="arrastar($event, 'mover:' + sec.id + ':' + i)" (dragover)="sobre($event, sec.id, i)" (drop)="soltar($event, sec.id, i)">
                               <div class="acoes">
                                 <button type="button" [attr.aria-label]="'Excluir campo ' + (c.titulo || (i + 1))" (click)="excluir.set({ secao: sec.id, indice: i })"><img src="adm/lixeira.svg" alt="" width="16" height="16" /></button>
-                                <button type="button" [attr.aria-label]="'Editar campo ' + (c.titulo || (i + 1))" (click)="editar(sec.id, i)"><img src="adm/lapis.svg" alt="" width="16" height="16" /></button>
+                                @if (!c.govbr) {
+                                  <button type="button" [attr.aria-label]="'Editar campo ' + (c.titulo || (i + 1))" (click)="editar(sec.id, i)"><img src="adm/lapis.svg" alt="" width="16" height="16" /></button>
+                                }
                               </div>
                               <app-campo-view [campo]="c" />
                             </div>
@@ -243,7 +245,7 @@ export class Formulario {
   protected incluirDaBiblioteca(idItem: string, secaoId = this.secaoAtiva(), indice?: number) {
     const item = this.store.biblioteca().find((b) => b.campo.id === idItem);
     if (!item || !this.secoes().some((x) => x.id === secaoId)) return;
-    this.inserir(secaoId, { ...structuredClone(item.campo), id: novoId() }, indice);
+    this.inserir(secaoId, { ...structuredClone(item.campo), id: novoId(), ...(item.govbr ? { govbr: true } : {}) }, indice);
   }
 
   /** "Criar Novo Campo": o campo é salvo na biblioteca, e não no formulário. */

@@ -592,17 +592,42 @@ app-panel .row{scroll-margin-top:210px}
 .escuro .faixa{background:#E0CDA9}
 .sel-ind{scroll-margin-top:calc(152px + var(--topo-h,56px))}
 /* Menu retraído flutuante (< 1366px) — Figma 38492:13706 */
-.side .pf{display:none}
+.side .pf,.rail-top,.side .ri,.perfil-tt{display:none}
 @media(max-width:1365px) and (min-width:769px){
   .topbar.flutua{display:none}
   .layout.recolhido{--topo-h:0px;grid-template-columns:minmax(0,1fr)}
   .layout.recolhido .conteudo{padding-left:90px}
-  .layout.recolhido .side{position:fixed;z-index:30;left:20px;top:13px;bottom:19px;width:72px;height:auto;background:#373C42;border-radius:12px;box-shadow:0 2px 8px #1112133D}
+  .layout.recolhido .side{position:fixed;z-index:30;left:20px;top:13px;bottom:19px;width:72px;height:auto;background:#373C42;border-radius:12px}
   .layout.recolhido .side .pf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:absolute;top:0;left:0;width:72px;height:50px;padding:0;border:0;background:var(--pf-black);border-radius:12px 12px 0 0;color:#E1AD62}
   .layout.recolhido .side .pf b{font:700 15px/24px Roboto,system-ui,sans-serif}
   .layout.recolhido .side .pf:hover{background:#2A2A2A}
-  .layout.recolhido .side ul{padding:62px 10px 0;gap:4px}
-  .layout.recolhido .side a,.layout.recolhido .side li.alto a{position:relative;overflow:visible;justify-content:center;width:52px;height:44px;padding:0;border-radius:8px}
+  .layout.recolhido .side{padding-top:71px;box-sizing:border-box;justify-content:flex-start}
+  .layout.recolhido .rail-top{display:flex;flex-direction:column;align-items:center;gap:24px;margin-bottom:24px}
+  .rail-top .sino{position:relative;width:32px;height:32px}
+  .rail-top .sino img{position:absolute;left:6px;top:4px}
+  .rail-top .sino b{position:absolute;left:12px;top:0;width:20px;height:20px;border-radius:100px;background:#F2B64E;color:var(--pf-black);font:700 10px/20px Roboto,system-ui,sans-serif;text-align:center}
+  .rail-top .perfil{display:block;width:32px;height:32px;border-radius:50%;object-fit:cover}
+  .layout.recolhido .side li.o1{order:1}.layout.recolhido .side li.o2{order:2}.layout.recolhido .side li.o3{order:3}.layout.recolhido .side li.o4{order:4}
+  .perfil-w{position:relative}
+  .perfil-b{display:block;padding:0;border:0;background:none;border-radius:50%;line-height:0}
+  .layout.recolhido .perfil-tt{display:block;position:absolute;left:100%;top:-20px;padding-left:12px;z-index:40;opacity:0;visibility:hidden;transition:opacity .15s}
+  .perfil-w:hover .perfil-tt,.perfil-w:focus-within .perfil-tt{opacity:1;visibility:visible}
+  .perfil-m{position:relative;box-sizing:border-box;width:345px;height:89px;padding:36px 16px 0 40px;border-radius:8px;background:var(--pf-black);color:#fff}
+  .perfil-m p{margin:0;white-space:nowrap}
+  .perfil-m .pn{font:400 15px/22.5px Roboto,system-ui,sans-serif}
+  .perfil-m .pp{padding-top:4px;font:400 12px/16px Roboto,system-ui,sans-serif;color:#E1AD62}
+  .perfil-seta{position:absolute;left:-4px;top:32px;width:8px;height:4px;transform-origin:center;transform:translate(2px,2px) rotate(-90deg)}
+  .perfil-m .deslogar{position:absolute;left:270px;top:60px;padding:0;border:0;background:none;color:#fff;font:400 14px/16px Roboto,system-ui,sans-serif;white-space:nowrap}
+  .perfil-m .deslogar:hover{text-decoration:underline}
+  .layout.recolhido .side ul{padding:0 10px;gap:24px}
+  .layout.recolhido .side li,.layout.recolhido .side li.alto{display:block}
+  .layout.recolhido .side .ex{display:none}
+  .layout.recolhido .side .ri{display:block;position:relative;width:24px;height:24px;flex:none}
+  .layout.recolhido .side .ri img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:none;opacity:1}
+  .layout.recolhido .side a.ativo .ri img{filter:brightness(0) saturate(100%) invert(21%) sepia(8%) saturate(600%) hue-rotate(170deg)}
+  .layout.recolhido .side a img{opacity:1}
+  .layout.recolhido .side a,.layout.recolhido .side li.alto a{position:relative;overflow:visible;justify-content:center;width:52px;height:44px;margin:-10px 0;padding:0;border-radius:8px}
+  .layout.recolhido .side a.ativo,.layout.recolhido .side li.alto a.ativo{margin:0}
   .layout.recolhido .side a.ativo{border-radius:8px}
   .layout.recolhido .recolher{display:none}
   .layout.recolhido .side :is(a,.pf)::after{content:attr(data-nome);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);padding:4px 8px;border-radius:4px;background:var(--pf-black);color:#fff;font:400 12px/16px Roboto,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s}

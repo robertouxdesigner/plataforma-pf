@@ -8,6 +8,8 @@ export type TipoCampo = 'multipla' | 'unica' | 'select' | 'toggle' | 'texto' | '
 export type ModeloData = 'dma' | 'ma' | 'a' | 'periodo';
 
 export interface Campo {
+  /** Campo herdado do Gov.br: não pode ser editado no formulário. */
+  govbr?: boolean;
   id: string;
   tipo: TipoCampo;
   titulo: string;

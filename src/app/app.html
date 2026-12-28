@@ -8,11 +8,25 @@
 <div class="layout" [class.recolhido]="recolhido()">
   <nav class="side" aria-label="Principal">
     <button type="button" class="pf" aria-label="Expandir menu" data-nome="Expandir menu" (click)="recolhido.set(false)"><b>PF</b><img src="adm/pf-seta.svg" alt="" width="28" height="9" /></button>
+    <div class="rail-top">
+      <span class="sino" role="img" aria-label="Notificações: 9+"><img src="adm/rail-sino.svg" alt="" width="21" height="24" /><b>9+</b></span>
+      <div class="perfil-w">
+        <button type="button" class="perfil-b" aria-label="Perfil do usuário" aria-describedby="perfil-tt"><img class="perfil" src="adm/rail-perfil.png" alt="" width="32" height="32" /></button>
+        <div class="perfil-tt" id="perfil-tt" role="tooltip">
+          <div class="perfil-m">
+            <img class="perfil-seta" src="adm/perfil-seta.svg" alt="" width="8" height="4" />
+            <p class="pn">Usuário de demonstração</p>
+            <p class="pp">Perfil: Administrador Nacional</p>
+            <button type="button" class="deslogar">Deslogar</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <ul>
-      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" aria-label="Fila de Trabalho" data-nome="Fila de Trabalho"><img src="adm/fila.svg" alt="" width="16" height="16" /><span>Fila de Trabalho</span></a></li>
-      <li><a href="" (click)="$event.preventDefault()" aria-disabled="true" aria-label="Solicitações" data-nome="Solicitações"><img src="adm/solicitacoes.svg" alt="" width="16" height="16" /><span>Solicitações</span></a></li>
-      <li class="alto"><a routerLink="/relatorios" routerLinkActive="ativo" ariaCurrentWhenActive="page" aria-label="Relatórios" data-nome="Relatórios"><img src="adm/relatorios.svg" alt="" width="14.25" height="16" /><span>Relatórios</span></a></li>
-      <li class="alto"><a routerLink="/administracao" routerLinkActive="ativo" ariaCurrentWhenActive="page" aria-label="Administração" data-nome="Administração"><span class="ico"><img src="adm/administracao.svg" alt="" width="10.33" height="11.67" /></span><span>Administração</span></a></li>
+      <li class="o1"><a href="" (click)="$event.preventDefault()" aria-disabled="true" aria-label="Fila de Trabalho" data-nome="Fila de Trabalho"><img src="adm/fila.svg" alt="" width="16" height="16" /><span>Fila de Trabalho</span></a></li>
+      <li class="o3"><a href="" (click)="$event.preventDefault()" aria-disabled="true" aria-label="Solicitações" data-nome="Solicitações"><img class="ex" src="adm/solicitacoes.svg" alt="" width="16" height="16" /><span class="ri"><img src="adm/rail-lista.svg" alt="" width="17.5" height="17.5" /></span><span>Solicitações</span></a></li>
+      <li class="alto o4"><a routerLink="/relatorios" routerLinkActive="ativo" ariaCurrentWhenActive="page" aria-label="Relatórios" data-nome="Relatórios"><img class="ex" src="adm/relatorios.svg" alt="" width="14.25" height="16" /><span class="ri"><img src="adm/rail-grafico.svg" alt="" width="16.5" height="16.5" /></span><span>Relatórios</span></a></li>
+      <li class="alto o2"><a routerLink="/administracao" routerLinkActive="ativo" ariaCurrentWhenActive="page" aria-label="Administração" data-nome="Administração"><span class="ico ex"><img src="adm/administracao.svg" alt="" width="10.33" height="11.67" /></span><span class="ri"><img src="adm/rail-cog.svg" alt="" width="17.5" height="17.5" /></span><span>Administração</span></a></li>
     </ul>
     <button type="button" class="recolher" [attr.aria-expanded]="!recolhido()" (click)="recolhido.set(!recolhido())">
       <i class="fa-solid" [class.fa-circle-chevron-left]="!recolhido()" [class.fa-circle-chevron-right]="recolhido()" aria-hidden="true"></i>

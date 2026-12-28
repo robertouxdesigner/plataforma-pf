@@ -21,7 +21,7 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
           <h2>Biblioteca de Campos</h2>
           <div class="bib-corpo">
             <button type="button" class="bib-grupo" [attr.aria-expanded]="govAberto()" (click)="govAberto.set(!govAberto())">
-              <span>1. Campos Predefinidos</span>
+              <span>1. Campos herdados do Gov.br</span>
               <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!govAberto()" />
             </button>
             <p class="bib-descricao">Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
@@ -133,9 +133,6 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
               </label>
               <label>Subtítulo
                 <input type="text" [value]="sp.subtitulo" placeholder="Digite o subtítulo" (input)="alterarSecao(sp.id, { subtitulo: $any($event.target).value })" />
-              </label>
-              <label>Visibilidade
-                <select><option>Sempre visível</option></select>
               </label>
               <label class="marca-prop"><input type="checkbox" [checked]="sp.obrigatoria" (change)="alterarSecao(sp.id, { obrigatoria: $any($event.target).checked })" />Seção obrigatória</label>
             </div>

@@ -20,11 +20,18 @@
     <div class="titulo-linha">
       <h1>{{ s.nome }}</h1>
       <div class="titulo-acoes">
+        <button type="button" class="btn texto" (click)="editarServico()"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar Serviço</button>
         <button type="button" class="btn texto" (click)="editarTema()"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar Tema</button>
-        <button type="button" class="btn texto" (click)="previsualizar()"><i class="fa-solid fa-eye" aria-hidden="true"></i>Previsualizar serviço</button>
+        <button type="button" class="btn texto" (click)="previsualizar()"><i class="fa-solid fa-eye" aria-hidden="true"></i>Previsualizar Serviço</button>
       </div>
     </div>
     <p class="serv-descricao">{{ s.descricao }}</p>
+    @if (tema(); as t) {
+      <div>
+        <h3>Responsáveis</h3>
+        <p><b>Gestor do Tema:</b> {{ t.gestorTema }}; <b>Substituto do Tema:</b> {{ t.gestorServico }}.</p>
+      </div>
+    }
     <div class="topo barra">
       <label class="chave">Serviço: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.ativo" (change)="store.alterar(s.id, { ativo: $any($event.target).checked })" /></label>
       <div>
@@ -33,6 +40,7 @@
           <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
         }
         <button type="button" class="btn sec" (click)="editarServico()">Editar Serviço</button>
+        <button type="button" class="btn sec" [disabled]="!s.rascunho || s.aprovado" (click)="aprovar()">Aprovar</button>
         <button type="button" class="btn sec" [disabled]="!s.rascunho || !!s.agendamento" [attr.title]="s.agendamento ? 'Publicação já agendada.' : null" (click)="janela.set('noticia')">Publicar</button>
       </div>
     </div>

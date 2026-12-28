@@ -77,6 +77,10 @@ export class ServicoDetalhe {
   protected editarServico() {
     this.router.navigate(['/administracao/temas', this.temaId(), 'servicos', this.servicoId(), 'editar']);
   }
+  protected aprovar() {
+    this.store.alterar(this.servicoId(), { aprovado: true, atualizacao: new Date() });
+    this.store.avisar('Serviço aprovado.');
+  }
   protected emBreve(oQue: string) {
     this.store.avisar(`${oQue} ainda não foi implementado neste protótipo.`);
   }

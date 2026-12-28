@@ -32,16 +32,14 @@
         <p><b>Gestor do Tema:</b> {{ t.gestorTema }}; <b>Substituto do Tema:</b> {{ t.gestorServico }}.</p>
       </div>
     }
-    <div class="topo barra">
+    <div class="acoes-servico">
       <label class="chave">Serviço: Ativo ou Inativo?<input type="checkbox" role="switch" [checked]="s.ativo" (change)="store.alterar(s.id, { ativo: $any($event.target).checked })" /></label>
       <div>
         <button type="button" class="btn sec" aria-label="Download do Serviço" title="Download do Serviço" (click)="baixar(s)"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
-        @if (!s.usado) {
-          <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
-        }
+        <button type="button" class="btn erro" (click)="janela.set('excluir')">Excluir Serviço</button>
         <button type="button" class="btn sec" (click)="editarServico()">Editar Serviço</button>
-        <button type="button" class="btn sec" [disabled]="!s.rascunho || s.aprovado" (click)="aprovar()">Aprovar</button>
-        <button type="button" class="btn sec" [disabled]="!s.rascunho || !!s.agendamento" [attr.title]="s.agendamento ? 'Publicação já agendada.' : null" (click)="janela.set('noticia')">Publicar</button>
+        <button type="button" class="btn sec" [disabled]="!!s.aprovado" (click)="aprovar()">Aprovar</button>
+        <button type="button" class="btn" (click)="previsualizar(true)">Publicar</button>
       </div>
     </div>
 

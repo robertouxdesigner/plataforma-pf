@@ -474,3 +474,4 @@ dialog.pn-modal::backdrop{background:rgba(17,18,19,.55)}
 .df-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px;border:1px solid var(--pf-blue-500);border-radius:16px;background:#fff;color:var(--pf-blue-500);font:400 14px Roboto,sans-serif;cursor:pointer}
 .df-chip:hover{background:var(--pf-blue-100)}
 .modal footer .btn.verde{background:var(--pf-green-600);border-color:var(--pf-green-600)}
+.acoes-servico{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}.acoes-servico>div{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}

@@ -51,7 +51,7 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
             }
           </div>
           <footer class="bib-rodape">
-            <button type="button" class="btn azul-botao grande" (click)="criar()"><img src="adm/bib-mais.svg" alt="" width="20" height="20" />Criar Novo Campo</button>
+            <button type="button" class="btn azul-botao" (click)="criar()"><img src="adm/bib-mais.svg" alt="" width="20" height="20" />Criar Novo Campo</button>
           </footer>
         </aside>
 
@@ -115,8 +115,8 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
             </section>
           </div>
           <footer class="rodape-centro">
-            <button type="button" class="btn sec grande" (click)="voltar()">Voltar</button>
-            <button type="button" class="btn verde grande" (click)="salvar()">Salvar</button>
+            <button type="button" class="btn sec" (click)="voltar()">Voltar</button>
+            <button type="button" class="btn" (click)="salvar()">Salvar</button>
           </footer>
           <app-aviso />
         </div>
@@ -148,7 +148,7 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
           <p>Você deseja excluir este item? Os seus dados serão excluídos permanentemente.</p>
           <footer>
             <button type="button" class="btn sec" (click)="excluir.set(null)">Cancelar</button>
-            <button type="button" class="btn perigo" (click)="remover()">Sim</button>
+            <button type="button" class="btn erro" (click)="remover()">Sim</button>
           </footer>
         </app-modal>
       }

@@ -37,7 +37,7 @@ export class Legend {
         <text x="42" [attr.y]="l.y + 4" text-anchor="end">{{ l.texto }}</text>
       }
       @for (b of c.barras; track $index) {
-        <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.cor" [class.apagada]="ativa() !== null && ativa() !== b.i" />
+        <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.cor" [class.apagada]="(ativa() !== null && ativa() !== b.i) || (selecionada() >= 0 && selecionada() !== b.i)" [attr.stroke]="selecionada() === b.i ? '#111213' : null" stroke-width="2" />
       }
       @for (e of c.eixo; track $index) {
         <text [attr.x]="e.x" y="232" text-anchor="middle">{{ e.texto }}</text>
@@ -47,7 +47,7 @@ export class Legend {
         <text [attr.x]="r.x + (r.x > 480 ? -6 : 6)" y="18" [attr.text-anchor]="r.x > 480 ? 'end' : 'start'" font-weight="500" fill="var(--pf-black)">{{ r.texto }}</text>
       }
       @for (z of c.zonas; track $index) {
-        <rect class="zona" [attr.x]="z.x" y="0" [attr.width]="z.w" height="216" tabindex="0" [attr.aria-label]="z.rotulo" (mouseenter)="ativa.set($index)" (mouseleave)="ativa.set(null)" (focus)="ativa.set($index)" (blur)="ativa.set(null)" />
+        <rect class="zona" [attr.x]="z.x" y="0" [attr.width]="z.w" height="216" tabindex="0" role="button" [attr.aria-pressed]="selecionada() === $index" [style.cursor]="clicavel() ? 'pointer' : null" [attr.aria-label]="z.rotulo" (click)="clicavel() && escolher.emit($index)" (keydown.enter)="clicavel() && escolher.emit($index)" (mouseenter)="ativa.set($index)" (mouseleave)="ativa.set(null)" (focus)="ativa.set($index)" (blur)="ativa.set(null)" />
       }
     </svg>
     @if (dica(); as d) {
@@ -77,6 +77,10 @@ export class Columns {
   readonly cats = input.required<string[]>();
   readonly series = input.required<SerieValores[]>();
   readonly empilhado = input(false);
+  /** clique nas colunas (filtro por faixa) */
+  readonly clicavel = input(false);
+  readonly selecionada = input(-1);
+  readonly escolher = output<number>();
   /** cor por categoria (substitui a cor da série) */
   readonly cores = input<string[]>();
   /** linha vertical de referência: posição ao longo do eixo (0 a 1) e rótulo */
@@ -191,13 +195,13 @@ export class DataTable {
   template: `@for (l of linhas(); track l.nome) {
     <button type="button" class="dr" [class.sel]="l.sel" [class.apagada]="selecionada().length && !l.sel" [attr.aria-pressed]="l.sel" [attr.aria-label]="l.nome + ': ' + l.total" (click)="escolher.emit(l.nome)">
       <span class="dr-uf">{{ l.nome }}</span>
-      <span class="dr-p" aria-hidden="true">@for (p of pontos; track p) {<i [class.on]="p < l.n"></i>}</span>
+      <span class="dr-p" aria-hidden="true">@for (p of pontos; track p) {<i [class.on]="p < l.n" [style.background]="l.cor && p < l.n && (!selecionada().length || l.sel) ? l.cor : null"></i>}</span>
       <b>{{ l.total }}</b>
     </button>
   }`,
 })
 export class DotBars {
-  readonly itens = input.required<{ nome: string; valor: number }[]>();
+  readonly itens = input.required<{ nome: string; valor: number; cor?: string }[]>();
   readonly selecionada = input<string[]>([]);
   readonly formato = input<(v: number) => string>(nf);
   readonly escolher = output<string>();
@@ -205,7 +209,7 @@ export class DotBars {
 
   protected readonly linhas = computed(() => {
     const max = Math.max(1, ...this.itens().map((i) => i.valor));
-    return this.itens().map((i) => ({ nome: i.nome, total: this.formato()(i.valor), n: Math.round((i.valor / max) * 24), sel: this.selecionada().includes(i.nome) }));
+    return this.itens().map((i) => ({ nome: i.nome, total: this.formato()(i.valor), cor: i.cor, n: Math.round((i.valor / max) * 24), sel: this.selecionada().includes(i.nome) }));
   });
 }
 

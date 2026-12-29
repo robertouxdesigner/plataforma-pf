@@ -5,6 +5,7 @@ import { DIAS_MES, FAIXAS_INI, MESES, SERVICOS, UNIDADES, acimaDe, agg, grupo, n
 import { INDICADORES } from './metrics';
 import { Resumo } from './resumo';
 import { UfMap } from './uf-map';
+import { BANDAS, NormalCurve, estatistica, faixaDe } from './normal';
 import { Celula, Coluna, SortTable } from './sort-table';
 import { Store } from './store';
 
@@ -17,7 +18,7 @@ const FAIXAS = ['0–7 dias', '8–14 dias', '15–21 dias', '22–42 dias', '43
 
 @Component({
   selector: 'app-panel',
-  imports: [Card, Resumo, UfMap, Columns, DotBars, HBars, Treemap, Legend, DataTable, SortTable],
+  imports: [Card, Resumo, UfMap, NormalCurve, Columns, DotBars, HBars, Treemap, Legend, DataTable, SortTable],
   templateUrl: './panel.html',
 })
 export class Panel {
@@ -26,6 +27,9 @@ export class Panel {
   protected readonly verTodas = signal(false);
   /** Por UF: alterna entre o gráfico de pontos e a matriz (mapa em blocos) dentro do próprio card */
   protected readonly mapaUf = signal(false);
+  /** Processos por UF e Tempo médio por faixa: visão de curva normal */
+  protected readonly curvaUf = signal(false);
+  protected readonly curvaFaixas = signal(false);
   /** Serviço × status: tabela ou mapa de árvore */
   protected readonly servGrafico = signal(false);
   /** Ranking: tabela ou barras empilhadas */
@@ -59,13 +63,15 @@ export class Panel {
   /** ranking: o indicador sem coluna própria ganha uma coluna extra, que passa a ordenar a tabela */
   protected readonly colunasRank = computed<Coluna[]>(() => {
     const m = this.sel();
-    return m && m.colRank === 8 ? [...this.colunasBase, { nome: m.rotulo, tipo: 'num' }] : this.colunasBase;
+    const base = m && m.colRank === 8 ? [...this.colunasBase, { nome: m.rotulo, tipo: 'num' as const }] : this.colunasBase;
+    return this.store.faixa() >= 0 ? [...base, { nome: 'Na faixa ' + FAIXAS[this.store.faixa()], tipo: 'num' as const }] : base;
   });
   /** métrica do indicador clicado (null = visão geral) */
   protected readonly sel = computed(() => {
     const k = this.store.indicador();
     return k ? INDICADORES[k] : null;
   });
+  protected readonly dias = (v: number) => Math.round(v) + ' d';
   protected readonly formato = computed(() => this.sel()?.formato ?? nf);
   protected readonly media = this.store.mediaNacional;
 
@@ -101,7 +107,20 @@ export class Panel {
       .map((r) => ({ nome: r.k, valor: m ? m.valor(r) : r.and }))
       .sort((x, y) => y.valor - x.valor);
   });
-  protected readonly porUf = computed(() => (this.verTodas() ? this.todasUf() : this.todasUf().slice(0, 15)));
+  /** média e desvio-padrão das 27 UFs: definem as 4 faixas de cor */
+  protected readonly estUf = computed(() => estatistica(this.todasUf().map((u) => ({ nome: u.nome, valor: u.valor }))));
+  protected readonly porUf = computed(() => {
+    const { mu, sd } = this.estUf();
+    return (this.verTodas() ? this.todasUf() : this.todasUf().slice(0, 15)).map((u) => ({ ...u, cor: BANDAS[faixaDe(u.valor, mu, sd)] }));
+  });
+  protected readonly legendaUf = computed(() => {
+    const { mu, sd } = this.estUf();
+    const f = this.formato();
+    const n = (v: number) => f(Math.max(0, v));
+    return [`Abaixo de ${n(mu - sd)}`, `${n(mu - sd)} a ${n(mu)}`, `${n(mu)} a ${n(mu + sd)}`, `Acima de ${n(mu + sd)}`].map((t, i) => ({ t, cor: BANDAS[i] }));
+  });
+  /** distribuição do tempo de atendimento por faixa de dias, para a curva normal */
+  protected readonly pontosFaixas = computed(() => this.fxSel().map((v, i) => ({ nome: FAIXAS[i], valor: [4, 11, 18, 32, 51, 70][i], peso: v })));
   protected readonly resumoUf = computed(() => {
     const u = this.porUf();
     const f = this.formato();
@@ -111,7 +130,7 @@ export class Panel {
     return `${u[0].nome} lidera com ${f(u[0].valor)} ${rot} — ${f(dif)} acima de ${u[1].nome} (${f(u[1].valor)}). As ${u.length} UFs somam ${f(sum(u.map((x) => x.valor)))} solicitações.`;
   });
 
-  // ── séries mensais e diárias (estoque na data de referência)
+  // ── séries mensais e diárias (carga na data de referência)
   private readonly porMes = computed(() => MESES.map((_, m) => agg(this.store.todos().filter((l) => l.m == m))));
 
   // série diária: 60 dias corridos até 17/12/2026
@@ -139,7 +158,7 @@ export class Panel {
     ];
   });
 
-  // ── Tempo na PF por faixa de dias, com a média nacional
+  // ── Tempo médio de atendimento por faixa de dias, com a média nacional
   /** Aguardando análise / Em análise: a distribuição por faixa é repartida pela parcela do indicador; os demais não alteram a base */
   protected readonly fxSel = computed(() => {
     const t = this.store.total(), k = this.store.indicador();
@@ -147,12 +166,7 @@ export class Panel {
     return t.fx.map((v) => (t.ba ? (v * f) / t.ba : 0));
   });
   protected readonly baseFaixas = computed(() => sum(this.fxSel()));
-  protected readonly subFaixas = computed(() => {
-    const k = this.store.indicador();
-    if (k === 'novo') return 'Somente Aguardando análise, agrupadas pelo tempo na PF';
-    if (k === 'anal') return 'Somente Em análise, agrupadas pelo tempo na PF';
-    return 'Aguardando análise e Em análise, agrupados pelo tempo na PF (sem os dias em devolução)' + (k ? ' — o indicador selecionado não altera esta base' : '');
-  });
+  protected readonly subFaixas = computed(() => 'Quantidade de dias da solicitação até data atual ou conclusão do processo, excluído o período em que foi devolvido para o solicitante.');
   protected readonly faixasValores = computed(() => [{ nome: 'Solicitações', cor: '', valores: this.fxSel() }]);
   protected readonly coresFaixa = computed(() => FAIXAS_INI.map((ini) => (ini > this.media() ? ERRO : OK)));
   protected readonly refMedia = computed(() => {
@@ -175,13 +189,32 @@ export class Panel {
   });
   protected readonly tabelaUf = computed(() => this.porUf().map((u) => [u.nome, this.formato()(u.valor)]));
 
-  protected readonly ranking = computed<Celula[][]>(() =>
-    grupo(this.store.atual(), (l) => l.ui, this.store.fluxo(), this.store.k()).map((r) => [
-      UNIDADES[r.k].n, r.novo, r.anal, r.devo, r.and, r.dec, Math.round(r.idade), r.ba ? (acimaDe(r.fx, this.media()) / r.ba) * 100 : 0,
-      ...(this.sel()?.colRank === 8 ? [this.sel()!.valor(r)] : []),
-    ]),
-  );
+  protected readonly ranking = computed<Celula[][]>(() => {
+    const f = this.store.faixa();
+    return grupo(this.store.atual(), (l) => l.ui, this.store.fluxo(), this.store.k())
+      .filter((r) => f < 0 || r.fx[f] > 0)
+      .map((r) => [
+        UNIDADES[r.k].n, r.novo, r.anal, r.devo, r.and, r.dec, Math.round(r.idade), r.ba ? (acimaDe(r.fx, this.media()) / r.ba) * 100 : 0,
+        ...(this.sel()?.colRank === 8 ? [this.sel()!.valor(r)] : []),
+        ...(f >= 0 ? [r.fx[f]] : []),
+      ]);
+  });
+  /** clique numa faixa: filtra as unidades que têm solicitações nela, da maior para a menor quantidade (CA 11.8) */
+  protected escolherFaixa(i: number) {
+    const novo = this.store.faixa() === i ? -1 : i;
+    this.store.faixa.set(novo);
+    this.store.ordem.update((o) => ({ ...o, rank: [novo >= 0 ? this.colunasRank().length - 1 : this.sel()?.colRank ?? 4, -1] }));
+  }
 
+  /** SR e delegacias (só as das UFs selecionadas) para o seletor do bloco Serviço × status */
+  protected readonly unidadesLista = computed(() => {
+    const ufs = this.store.ufsSel();
+    return UNIDADES.map((u, i) => ({ i, n: u.n, uf: u.uf })).filter((u) => !ufs.length || ufs.includes(u.uf));
+  });
+  protected readonly resumoUnidades = computed(() => {
+    const n = this.store.unidadesSel().map((i) => UNIDADES[i].n);
+    return n.length === 0 ? 'Selecione' : n.length <= 2 ? n.join(', ') : n.length + ' selecionadas';
+  });
   protected readonly servicoSel = computed(() => this.store.servicosSel().map((i) => SERVICOS[i]));
   protected escolherServico(nome: string) {
     this.store.alternarServico(SERVICOS.indexOf(nome));

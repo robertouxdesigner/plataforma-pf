@@ -34,7 +34,7 @@ export const TEMAS: { n: string; s: number[] }[] = [
 
 const UF_PESO: Record<string, number> = { SP: 14, MG: 10, RS: 10, RJ: 8, PR: 8, BA: 6, CE: 6, PE: 5, GO: 4, PA: 4, PB: 3, SC: 3, MA: 2.6, ES: 2.4, PI: 2, AL: 2, DF: 1.8, MT: 1.6, MS: 1.5, AM: 1.3, RN: 1.3, SE: 1, RO: 0.9, TO: 0.8, AC: 0.6, AP: 0.5, RR: 0.5 };
 export const UFS = Object.keys(UF_PESO).sort();
-const EXTRA: Record<string, string[]> = { SP: ['DPF/CAS/SP', 'DPF/SOD/SP'], MG: ['DPF/UDI/MG'], RS: ['DPF/CXS/RS'], PR: ['DPF/LDA/PR'], RJ: ['DPF/NIG/RJ'], PE: ['DPF/CRU/PE'], BA: ['DPF/VDC/BA'] };
+const EXTRA: Record<string, string[]> = { AC: ['DPF/CZS/AC', 'DPF/EPA/AC'], SP: ['DPF/CAS/SP', 'DPF/SOD/SP'], MG: ['DPF/UDI/MG'], RS: ['DPF/CXS/RS'], PR: ['DPF/LDA/PR'], RJ: ['DPF/NIG/RJ'], PE: ['DPF/CRU/PE'], BA: ['DPF/VDC/BA'] };
 
 export const UNIDADES = Object.entries(UF_PESO)
   .flatMap(([uf, p]) => {
@@ -108,7 +108,7 @@ export function acimaDe(fx: number[], media: number) {
  * Em andamento = Aguardando análise + Em análise + Devolvido (HU 203, CA 3.1).
  */
 export function agg(ls: Linha[], fluxo: Linha[] = ls, k = 1) {
-  const r = { novo: 0, anal: 0, devo: 0, rec: 0, def: 0, ind: 0, canc: 0, ent: 0, irec: 0, irecp: 0, fx: [0, 0, 0, 0, 0, 0], ba: 0, and: 0, dec: 0, concl: 0, idade: 0 };
+  const r = { novo: 0, anal: 0, devo: 0, rec: 0, def: 0, ind: 0, canc: 0, ent: 0, irec: 0, irecp: 0, rdec: 0, mant: 0, rev: 0, fx: [0, 0, 0, 0, 0, 0], ba: 0, and: 0, dec: 0, concl: 0, idade: 0 };
   for (const { st, fx } of ls) {
     r.novo += st.NOVO;
     r.anal += st.EMAN + st.PEND + st.AGDE;
@@ -129,6 +129,10 @@ export function agg(ls: Linha[], fluxo: Linha[] = ls, k = 1) {
   r.dec = r.def + r.ind;
   // Concluídas (proposta, HU CA 4.5): decididas, exceto indeferidas com recurso pendente
   r.concl = r.dec - r.irecp;
+  // recursos já decididos (os demais seguem em tramitação): 75% mantêm o indeferimento, 25% revisam (dado simulado)
+  r.rdec = r.irec - r.irecp;
+  r.mant = r.rdec * 0.75;
+  r.rev = r.rdec - r.mant;
   r.idade = r.ba ? sum(r.fx.map((v, i) => v * MID[i])) / r.ba : 0;
   return r;
 }

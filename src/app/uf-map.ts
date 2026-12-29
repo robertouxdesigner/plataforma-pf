@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { LINHAS, UFS, UNIDADES, agg, grupo, nf, pct } from './data';
+import { BANDAS_CLASSE, estatistica, faixaDe } from './normal';
 import { Store } from './store';
 
 // posição [linha, coluna] de cada UF no mapa em blocos
@@ -43,7 +44,7 @@ const CELULAS = Array.from({ length: 64 }, (_, i) => UFS.find((u) => GRID[u][0] 
         </div>
       </div>
       <div class="ufleg">
-        <span><i class="dot"></i>Até a média</span><span><i class="dot m1"></i>Acima da média</span><span><i class="dot m2"></i>Mais de 2× a média</span>
+        <span><i class="dot b0"></i>Abaixo de μ − σ</span><span><i class="dot b1"></i>μ − σ a μ</span><span><i class="dot b2"></i>μ a μ + σ</span><span><i class="dot b3"></i>Acima de μ + σ</span>
       </div>
     </section>`,
 })
@@ -54,11 +55,12 @@ export class UfMap {
   // respeita todos os filtros, menos a UF (que o próprio mapa seleciona)
   protected readonly dados = computed(() => {
     const f = this.store.filtro();
-    const linhas = LINHAS.filter((l) => l.m == this.store.mes() && this.store.servicosDoTema().includes(l.s) && (f.ui === '' || l.ui == +f.ui) && (f.s === '' || f.s.split(',').includes(String(l.s))));
+    const linhas = LINHAS.filter((l) => l.m == this.store.mes() && this.store.servicosDoTema().includes(l.s) && (f.ui === '' || f.ui.split(',').includes(String(l.ui))) && (f.s === '' || f.s.split(',').includes(String(l.s))));
     const valor: Record<string, number> = Object.fromEntries(UFS.map((u) => [u, 0]));
     for (const g of grupo(linhas, (l) => UNIDADES[l.ui].uf)) valor[g.k] = g.and;
     const soma = agg(linhas).and;
     const media = soma / UFS.length;
+    const est = estatistica(UFS.map((u) => ({ nome: u, valor: valor[u] })));
     return {
       soma: nf(soma),
       media: media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
@@ -66,7 +68,7 @@ export class UfMap {
       ordem: [...UFS].sort((a, b) => valor[b] - valor[a]),
       total: Object.fromEntries(UFS.map((u) => [u, nf(valor[u])])),
       parte: Object.fromEntries(UFS.map((u) => [u, pct(valor[u], soma)])),
-      classe: Object.fromEntries(UFS.map((u) => [u, valor[u] >= 2 * media ? 'm2' : valor[u] > media ? 'm1' : ''])),
+      classe: Object.fromEntries(UFS.map((u) => [u, BANDAS_CLASSE[faixaDe(valor[u], est.mu, est.sd)]])),
     };
   });
 

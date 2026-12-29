@@ -6,6 +6,9 @@
     </div>
     <div class="tabbar">
       <p class="atual">Atualizado às {{ hora }}</p>
+      @if (store.ativos().length && !store.filtroAberto()) {
+        <p class="fcount" aria-live="polite"><b>{{ store.ativos().length }}</b> {{ store.ativos().length === 1 ? 'filtro aplicado' : 'filtros aplicados' }} <button class="link" type="button" (click)="store.limpar()">Limpar filtros</button></p>
+      }
       <div class="tabbar-r">
         <div class="modo" [hidden]="!painel">
           <span id="modoL">Modo escuro</span>

@@ -27,6 +27,10 @@ export class Store {
   /** modo escuro (section.visao e div.faixa); lembra a escolha do usuário */
   readonly escuro = signal(typeof localStorage !== 'undefined' && localStorage.getItem('pf-escuro') === '1');
   readonly diaria = signal(false);
+  /** faixa de dias selecionada no gráfico de tempo médio (−1 = nenhuma); filtra o ranking de unidades */
+  readonly faixa = signal(-1);
+  /** conta as limpezas de período/filtros (zera Ano e Mês na faixa de filtros) */
+  readonly limpezas = signal(0);
   readonly indicador = signal<Indicador | ''>('');
   readonly visao = signal<'grafico' | 'tabela'>('grafico');
   readonly expandido = signal('');
@@ -61,8 +65,8 @@ export class Store {
 
   /** serviços do tema escolhido (todos, se nenhum) */
   readonly servicosDoTema = computed(() => {
-    const t = this.filtro().t;
-    return t === '' ? SERVICOS.map((_, i) => i) : TEMAS[+t].s;
+    const t = this.temasSel();
+    return t.length === 0 ? SERVICOS.map((_, i) => i) : [...new Set(t.flatMap((i) => TEMAS[i].s))];
   });
 
   readonly atual = computed(() => LINHAS.filter((l) => l.m == this.mes() && this.passa(l)));
@@ -74,6 +78,8 @@ export class Store {
 
   /** Por UF: respeita tema, serviço e período; ignora UF e unidade (CA 8.4) */
   readonly semGeo = computed(() => LINHAS.filter((l) => l.m == this.mes() && this.passa(l, false)));
+  /** mês anterior sem UF e unidade (variação da média nacional) */
+  readonly semGeoAnterior = computed(() => (this.mes() > 0 ? LINHAS.filter((l) => l.m == this.mes() - 1 && this.passa(l, false)) : []));
   readonly semGeoFluxo = computed(() => this.fluxoDe(false));
 
   /** Média nacional: ignora UF e unidade (CA 3.5) */
@@ -85,6 +91,9 @@ export class Store {
     return { qa, qb: t.ba - qa, base: t.ba };
   });
   /** UFs selecionadas (seleção múltipla; guardadas como lista separada por vírgula) */
+  readonly temasSel = computed(() => this.filtro().t.split(',').filter(Boolean).map(Number));
+  /** unidades selecionadas (seleção múltipla; lista separada por vírgula) */
+  readonly unidadesSel = computed(() => this.filtro().ui.split(',').filter(Boolean).map(Number));
   readonly ufsSel = computed(() => this.filtro().uf.split(',').filter(Boolean));
   /** serviços selecionados (seleção múltipla; lista separada por vírgula) */
   readonly servicosSel = computed(() => this.filtro().s.split(',').filter(Boolean).map(Number));
@@ -94,9 +103,9 @@ export class Store {
     const f = this.filtro();
     const r: { k: Campo; nome: string; texto: string; v?: string }[] = [];
     if (f.ini !== PADRAO.ini || f.fim !== PADRAO.fim) r.push({ k: 'ini', nome: 'Período', texto: this.rotuloPeriodo() });
-    if (f.t !== '') r.push({ k: 't', nome: ROTULO.t, texto: TEMAS[+f.t].n });
+    for (const i of this.temasSel()) r.push({ k: 't', nome: ROTULO.t, texto: TEMAS[i].n, v: String(i) });
     for (const u of this.ufsSel()) r.push({ k: 'uf', nome: ROTULO.uf, texto: u, v: u });
-    if (f.ui !== '') r.push({ k: 'ui', nome: ROTULO.ui, texto: UNIDADES[+f.ui].n });
+    for (const i of this.unidadesSel()) r.push({ k: 'ui', nome: ROTULO.ui, texto: UNIDADES[i].n, v: String(i) });
     for (const i of this.servicosSel()) r.push({ k: 's', nome: ROTULO.s, texto: SERVICOS[i], v: String(i) });
     return r;
   });
@@ -118,8 +127,31 @@ export class Store {
       this.expandido.set('');
       return;
     }
-    this.filtro.update((f) => ({ ...f, [k]: v, ...(k == 'uf' ? { ui: '' } : {}), ...(k == 't' ? { s: '' } : {}) }));
+    this.filtro.update((f) => {
+      const n = { ...f, [k]: v };
+      // unidades e serviços só podem ficar se pertencerem às UFs e aos temas ainda selecionados
+      if (k == 'uf') {
+        const ufs = v.split(',').filter(Boolean);
+        n.ui = f.ui.split(',').filter((i) => i && (!ufs.length || ufs.includes(UNIDADES[+i].uf))).join(',');
+      }
+      if (k == 't') {
+        const ts = v.split(',').filter(Boolean).map(Number);
+        const ok = ts.length ? ts.flatMap((i) => TEMAS[i].s) : SERVICOS.map((_, i) => i);
+        n.s = f.s.split(',').filter((i) => i && ok.includes(+i)).join(',');
+      }
+      return n;
+    });
     this.expandido.set('');
+  }
+  /** liga/desliga um tema na seleção múltipla */
+  alternarTema(i: number) {
+    const l = this.temasSel();
+    this.alterar('t', (l.includes(i) ? l.filter((x) => x !== i) : [...l, i]).sort((x, y) => x - y).join(','));
+  }
+  /** liga/desliga uma unidade na seleção múltipla */
+  alternarUnidade(i: number) {
+    const l = this.unidadesSel();
+    this.alterar('ui', (l.includes(i) ? l.filter((x) => x !== i) : [...l, i]).sort((x, y) => x - y).join(','));
   }
   /** liga/desliga um serviço na seleção múltipla */
   alternarServico(i: number) {
@@ -134,10 +166,16 @@ export class Store {
   limpar(k?: Campo, v?: string) {
     if (v !== undefined && k == 'uf') return this.alternarUf(v);
     if (v !== undefined && k == 's') return this.alternarServico(+v);
-    if (k == 'ini' || k == 'fim') this.filtro.update((f) => ({ ...f, ini: PADRAO.ini, fim: PADRAO.fim }));
+    if (v !== undefined && k == 't') return this.alternarTema(+v);
+    if (v !== undefined && k == 'ui') return this.alternarUnidade(+v);
+    if (k == 'ini' || k == 'fim') {
+      this.filtro.update((f) => ({ ...f, ini: PADRAO.ini, fim: PADRAO.fim }));
+      this.limpezas.update((n) => n + 1);
+    }
     else if (k) this.alterar(k, PADRAO[k]);
     else {
       this.filtro.set({ ...PADRAO });
+      this.limpezas.update((n) => n + 1);
       this.periodo.set('mes');
     }
   }
@@ -175,7 +213,7 @@ export class Store {
     return (
       this.servicosDoTema().includes(l.s) &&
       (f.s === '' || f.s.split(',').includes(String(l.s))) &&
-      (!geo || ((f.uf == '' || f.uf.split(',').includes(UNIDADES[l.ui].uf)) && (f.ui === '' || l.ui == +f.ui)))
+      (!geo || ((f.uf == '' || f.uf.split(',').includes(UNIDADES[l.ui].uf)) && (f.ui === '' || f.ui.split(',').includes(String(l.ui)))))
     );
   }
 }

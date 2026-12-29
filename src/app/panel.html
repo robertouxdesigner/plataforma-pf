@@ -9,9 +9,18 @@
 </p>
 
 <div class="row eq">
-  <section appCard cardId="c2" [largo]="mapaUf()" heading="Serviço × status" [sub]="servGrafico() ? 'Mapa de árvore: tamanho proporcional ao Em andamento de cada serviço' : 'Estoque por status por período.'">
+  <section appCard cardId="c2" [largo]="mapaUf()" heading="Serviço × status" [sub]="servGrafico() ? 'Mapa de árvore: tamanho proporcional ao Em andamento de cada serviço' : 'Carga por status no período'">
     <div acoes class="acoes-uf">
       <button class="btn-s" type="button" [attr.aria-pressed]="servGrafico()" (click)="servGrafico.set(!servGrafico())">{{ servGrafico() ? 'Visualizar em Tabela' : 'Visualizar em Gráfico' }}</button>
+    </div>
+    <div class="field sr-del">
+      <span class="lbl" id="srdL">SR e Delegacias</span>
+      <details class="ms" [class.on]="store.unidadesSel().length > 0">
+        <summary aria-labelledby="srdL">{{ resumoUnidades() }}</summary>
+        <div class="ms-l" role="group" aria-labelledby="srdL">
+          @for (u of unidadesLista(); track u.i) {<label><input type="checkbox" [checked]="store.unidadesSel().includes(u.i)" (change)="store.alternarUnidade(u.i)" />{{ u.n }}</label>}
+        </div>
+      </details>
     </div>
     @if (servGrafico()) {
       <div appTreemap [itens]="itensTreemap()" [selecionado]="servicoSel()" (escolher)="escolherServico($event)"></div>
@@ -23,7 +32,7 @@
         </thead>
         <tbody>
           @for (r of servicos(); track r.k) {
-            <tr>
+            <tr class="clic" [class.sel-row]="servicoSel().includes(r.nome)" tabindex="0" [attr.aria-pressed]="servicoSel().includes(r.nome)" (click)="escolherServico(r.nome)" (keydown.enter)="escolherServico(r.nome)">
               <td>{{ r.nome }}</td>
               <td [class.sel]="sel()?.colServico === 1" [style.background]="r.calorNovo">{{ nf(r.novo) }}</td>
               <td [class.sel]="sel()?.colServico === 2" [style.background]="r.calorAnal">{{ nf(r.anal) }}</td>
@@ -56,15 +65,19 @@
   </section>
   <section appCard cardId="c3" [largo]="mapaUf()" heading="Processos por UF" [sub]="mapaUf() || !sel() ? '' : sel()!.rotulo">
     <div acoes class="acoes-uf">
-      @if (!mapaUf()) {<button class="btn-s" type="button" (click)="verTodas.set(!verTodas())">{{ verTodas() ? 'Ver 15 maiores' : 'Ver todas' }}</button>}
-      <button class="btn-s" type="button" [attr.aria-pressed]="mapaUf()" (click)="mapaUf.set(!mapaUf())">{{ mapaUf() ? 'Retornar para Gráfico' : 'Visualizar em mapa' }} <span aria-hidden="true">⤢</span></button>
+      @if (!mapaUf()) {<button class="btn-s" type="button" [attr.aria-pressed]="curvaUf()" (click)="curvaUf.set(!curvaUf())">{{ curvaUf() ? 'Retornar para Gráfico' : 'Visualizar curva normal' }}</button>}
+      @if (!curvaUf()) {<button class="btn-s" type="button" [attr.aria-pressed]="mapaUf()" (click)="mapaUf.set(!mapaUf())">{{ mapaUf() ? 'Retornar para Gráfico' : 'Visualizar em mapa' }} <span aria-hidden="true">⤢</span></button>}
     </div>
     @if (mapaUf()) {
       <app-uf-map />
+    } @else if (curvaUf()) {
+      <app-normal-curve [pontos]="todasUf()" [selecionadas]="store.ufsSel()" [formato]="formato()" rotuloMedia="Média por UF" />
     } @else if (tabela) {
       <div appDataTable [cabecalho]="['UF', sel()?.rotulo ?? 'Em andamento']" [linhas]="tabelaUf()"></div>
     } @else {
       <div appDotbars [itens]="porUf()" [selecionada]="store.ufsSel()" [formato]="formato()" (escolher)="escolherUf($event)"></div>
+      <button class="link ver-mais" type="button" (click)="verTodas.set(!verTodas())">{{ verTodas() ? 'ver menos' : 'ver mais' }}</button>
+      <p class="cv-l" aria-label="Legenda das faixas de cor">@for (f of legendaUf(); track f.t) {<span><i [style.background]="f.cor"></i>{{ f.t }}</span>}</p>
     }
   </section>
   <section appCard cardId="c4" [largo]="true" heading="Ranking por unidade de atendimento" [sub]="rankGrafico() ? 'Unidades por solicitações em andamento, por status (10 por página)' : 'Clique no cabeçalho para ordenar'">
@@ -91,7 +104,7 @@
 </div>
 
 <div class="row">
-  <section appCard cardId="c5" [heading]="sel() ? 'Evolução: ' + sel()!.rotulo : 'Evolução do estoque'" [sub]="sel() ? 'Por mês — dez/26 é parcial' : 'Aguardando análise × Em análise × Devolvido (respeita os filtros, exceto o período)'">
+  <section appCard cardId="c5" [heading]="sel() ? 'Evolução: ' + sel()!.rotulo : 'Evolução da carga'" [sub]="sel() ? 'Por mês — dez/26 é parcial' : 'Aguardando análise × Em análise × Devolvido (respeita os filtros, exceto o período)'">
     @if (!sel()) {
       <div acoes class="seg">
         <button type="button" [attr.aria-pressed]="!store.diaria()" (click)="store.diaria.set(false)">Mensal</button>
@@ -105,11 +118,19 @@
       <app-legend [series]="sel() ? evolucao() : serie" />
     }
   </section>
-  <section appCard cardId="c6" heading="Tempo na PF por faixa de dias" [sub]="subFaixas()">
-    @if (tabela) {
+  <section appCard cardId="c6" heading="Tempo médio de atendimento por faixa de dias" [sub]="subFaixas()">
+    <div acoes class="acoes-uf">
+      <button class="btn-s" type="button" [attr.aria-pressed]="curvaFaixas()" (click)="curvaFaixas.set(!curvaFaixas())">{{ curvaFaixas() ? 'Retornar para Gráfico' : 'Visualizar curva normal' }}</button>
+    </div>
+    @if (curvaFaixas()) {
+      <app-normal-curve [pontos]="pontosFaixas()" [marcadores]="false" rotuloMedia="Média" [formato]="dias" />
+    } @else if (tabela) {
       <div appDataTable [cabecalho]="['Faixa', 'Solicitações', '% da base', 'Situação']" [linhas]="tabelaFaixas()"></div>
     } @else {
-      <app-columns [cats]="faixas" [series]="faixasValores()" [cores]="coresFaixa()" [referencia]="refMedia()" />
+      @if (store.faixa() >= 0) {
+        <p class="etq"><button class="chip" type="button" [attr.aria-label]="'Remover filtro Faixa: ' + faixas[store.faixa()]" (click)="escolherFaixa(store.faixa())">Faixa: {{ faixas[store.faixa()] }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></p>
+      }
+      <app-columns [cats]="faixas" [series]="faixasValores()" [cores]="coresFaixa()" [referencia]="refMedia()" [clicavel]="true" [selecionada]="store.faixa()" (escolher)="escolherFaixa($event)" />
       <app-legend [series]="serieMeta()" />
     }
   </section>

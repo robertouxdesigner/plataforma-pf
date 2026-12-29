@@ -27,9 +27,14 @@ const SERVICOS_PESO: [string, number][] = [
 export const SERVICOS = SERVICOS_PESO.map(([n]) => n);
 /** tema → índices dos serviços */
 export const TEMAS: { n: string; s: number[] }[] = [
-  { n: 'Armas', s: [0, 1, 2, 3, 4, 5] },
-  { n: 'Documentos', s: [6, 7] },
-  { n: 'Acesso externo', s: [8] },
+  { n: 'Armas', s: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+  { n: 'Adoção Internacional', s: [] },
+  { n: 'Segurança Aeroportuária', s: [] },
+  { n: 'Segurança Portuária', s: [] },
+  { n: 'Passaporte', s: [] },
+  { n: 'Produtos Químicos', s: [] },
+  { n: 'Segurança Privada', s: [] },
+  { n: 'Migração', s: [] },
 ];
 
 const UF_PESO: Record<string, number> = { SP: 14, MG: 10, RS: 10, RJ: 8, PR: 8, BA: 6, CE: 6, PE: 5, GO: 4, PA: 4, PB: 3, SC: 3, MA: 2.6, ES: 2.4, PI: 2, AL: 2, DF: 1.8, MT: 1.6, MS: 1.5, AM: 1.3, RN: 1.3, SE: 1, RO: 0.9, TO: 0.8, AC: 0.6, AP: 0.5, RR: 0.5 };

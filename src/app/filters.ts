@@ -21,19 +21,6 @@ import { Campo, DATA_MAX, DATA_MIN, Store } from './store';
           <input id="fFim" type="date" aria-label="Data final" [class.on]="periodoAtivo()" [min]="store.filtro().ini" [max]="max" [value]="store.filtro().fim" (change)="data('fim', $event)" />
         </div>
       </div>
-      <div class="field">
-        <label for="fAno">Ano</label>
-        <select id="fAno" [class.on]="!!ano()" (change)="escolherAno($event)">
-          <option value="">Todos</option><option value="2026" [selected]="ano() === '2026'">2026</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="fMes">Mês</label>
-        <select id="fMes" [class.on]="!!mes()" [disabled]="!ano()" (change)="escolherMes($event)">
-          <option value="">Todos</option>
-          @for (m of meses; track m.v) {<option [value]="m.v" [selected]="m.v === mes()">{{ m.t }}</option>}
-        </select>
-      </div>
       @for (c of campos(); track c.k) {
         <div class="field">
           @if (c.multi) {
@@ -71,33 +58,6 @@ import { Campo, DATA_MAX, DATA_MIN, Store } from './store';
 })
 export class Filters {
   protected readonly store = inject(Store);
-  protected readonly ano = signal('');
-  protected readonly mes = signal('');
-  /** meses com dados (jun a dez/2026) */
-  protected readonly meses = ['Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((t, i) => ({ v: String(i + 6).padStart(2, '0'), t }));
-  constructor() {
-    effect(() => { this.store.limpezas(); this.ano.set(''); this.mes.set(''); });
-  }
-  /** Ano/Mês e Período são excludentes (CA 2.3) */
-  protected escolherAno(e: Event) {
-    const v = (e.target as HTMLSelectElement).value;
-    this.ano.set(v);
-    this.mes.set('');
-    if (!v) return this.store.limpar('ini');
-    this.store.alterar('ini', v + '-01-01');
-    this.store.alterar('fim', v + '-12-31');
-    this.ano.set(v);
-  }
-  protected escolherMes(e: Event) {
-    const v = (e.target as HTMLSelectElement).value;
-    this.mes.set(v);
-    const a = this.ano();
-    if (!v) return this.escolherAno({ target: { value: a } } as unknown as Event);
-    this.store.alterar('ini', `${a}-${v}-01`);
-    this.store.alterar('fim', `${a}-${v}-${String(new Date(+a, +v, 0).getDate()).padStart(2, '0')}`);
-    this.ano.set(a);
-    this.mes.set(v);
-  }
   protected readonly campos = computed(() => {
     const uf = this.store.ufsSel();
     return [
@@ -115,8 +75,6 @@ export class Filters {
     const el = e.target as HTMLInputElement;
     this.store.alterar(k, el.value);
     el.value = this.store.filtro()[k]; // reflete a correção de limites
-    this.ano.set('');
-    this.mes.set('');
   }
   protected marcado(k: Campo, v: string) {
     return k == 'uf' ? this.store.ufsSel().includes(v) : k == 't' ? this.store.temasSel().includes(+v) : k == 'ui' ? this.store.unidadesSel().includes(+v) : this.store.servicosSel().includes(+v);

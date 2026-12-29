@@ -377,11 +377,12 @@ button.tm.sel{outline:3px solid var(--action);outline-offset:-3px}
 .gauge img,.gauge svg{position:absolute;max-width:none}
 .gauge .g-trilha{left:35.05px;top:36.52px;width:434.95px;height:217.64px}
 .gauge .g-prog{left:35.05px;top:36.52px;width:434.95px;height:217.64px;overflow:visible;fill:none;stroke-width:17.41;stroke-linecap:round}
-.gauge .g-escala{left:1.73px;top:2.16px;width:501.56px;height:238.92px;transform:rotate(-179.35deg);transform-origin:250.78px 119.83px}
+.gauge .g-escala{left:1.5px;top:2.86px;width:502.001px;height:238.514px;transform:rotate(-179.35deg);transform-origin:251px 119.5px}
 .gl{position:absolute;font:17.53px/normal Roboto,system-ui,sans-serif;letter-spacing:.01em;color:#373C42;white-space:nowrap}
 .gl0{left:10.2px;top:249.78px;transform:translate(-50%,-50%) rotate(-90deg)}
 .gl25{left:109.55px;top:48.77px;width:28px;text-align:center;transform:translateY(-50%) rotate(-31deg)}
-.gl50{left:378.3px;top:56.77px;width:29.3px;text-align:center;transform:translateY(-50%) rotate(31deg)}
+.gl50{left:248.7px;top:14.7px;text-align:center;transform:translate(-50%,-50%)}
+.gl75{left:378.3px;top:56.77px;width:29.3px;text-align:center;transform:translateY(-50%) rotate(31deg)}
 .gl100{left:479.1px;top:249.78px;transform:translateY(-50%)}
 .gauge .arco-t{position:absolute;left:50%;top:100px;width:auto;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:300;color:#373C42;white-space:nowrap}
 .gauge .at1{font-size:16px;line-height:20px;font-weight:400}
@@ -701,3 +702,36 @@ tr.clic{cursor:pointer}tr.clic:hover td:first-child{text-decoration:underline}tr
 @media(max-width:576px){.v-4{grid-template-columns:1fr}.modal-un-g{grid-template-columns:1fr}}
 .mc-pop{width:599px}
 .ind{overflow:hidden}.ind-b{min-width:0;flex:1 1 auto}.rec{flex:0 1 140px;min-width:118px;width:auto;box-sizing:border-box}
+/* Indeferidas (Figma 38499:5114): card claro + com Recurso escuro; ao clicar, o detalhe abre sobre o card */
+.ind{position:relative;overflow:visible;box-sizing:border-box;gap:10px;padding:16px;border-radius:16px;background:#DD959C}
+.ind-b{flex:0 0 115px;width:115px;min-width:0;margin:-4px;padding:4px;box-sizing:content-box}
+.rec{flex:1 1 0;width:auto;min-width:0;align-self:stretch;box-sizing:border-box;gap:10px;padding:16px;border-radius:8px;background:#BE3D49;color:#fff}
+.rec span{display:block;font-size:12px;line-height:16px}.rec-t{gap:2px}.rec-t b{font-size:24px;line-height:24px}
+.rec:hover{filter:none;background:#A93541}
+.rec-pop{position:absolute;left:0;bottom:0;z-index:5;box-sizing:border-box;width:100%;height:100%;min-height:169px;padding:16px;border-radius:16px;background:#D85965;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.rec-pop-t{margin:0;font-size:24px;line-height:24px}
+.rec-pop-l{display:flex;flex-direction:column;gap:8px}.rec-pop-l p{margin:0;font-size:16px;line-height:16px;white-space:nowrap}
+/* Processos por UF: gráfico alinhado à base do card */
+#c3{display:flex;flex-direction:column}
+#c3 .dotbars,#c3 .curva,#c3 app-uf-map{margin-top:auto}
+.rec-pop{inset:0;width:auto;height:auto;min-height:0}
+/* pop-over de com Recurso: abre logo abaixo do card de Indeferidas (Figma 38499:5114) */
+.rec,.rec span,.rec b,.rec small{color:#fff}
+.rec-pop{inset:auto;left:0;top:calc(100% - 1px);width:100%;height:169px;z-index:30;box-shadow:0 8px 24px #1112132E}
+/* Tempo médio: estado ativo/hover igual ao Figma 38502:6169 */
+.mc-w.aberto .mc,.mc-w .mc:hover{background:#E0CDA9;border-color:transparent}
+.mc-w.aberto .mc .ib,.mc-w .mc:hover .ib{background:#fff;border-color:transparent}
+.mc-w .mc::after{left:179px;top:114px;width:154px;height:182px}
+.mc-w.aberto .mc::after,.mc-w .mc:hover::after{opacity:1}
+/* Tempo médio: sem ícone de info com o card aberto */
+.mc-w.aberto .info-c{display:none}
+/* com Recurso: botão fechar e card por cima do v-4 (Figma 38499:5211) */
+.faixa:has(.rec-pop){z-index:26}
+.rec-pop{background:#D85965}
+.rec-pop-t{padding-right:32px}
+.rec-x{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:none;cursor:pointer}
+.rec-x:focus-visible{outline:3px solid var(--pf-gold-400);outline-offset:2px}
+/* Concluídas: mesma largura de Entradas (o "i" não ocupa espaço no flex) */
+.v-esq .vc-w>.info-c{position:absolute;right:16px;top:16px}
+.mc-x{right:24px;top:22px}
+.mc-pop-h{padding-right:40px}

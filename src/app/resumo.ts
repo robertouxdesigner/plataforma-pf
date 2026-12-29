@@ -29,7 +29,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
 @Component({
   selector: 'app-resumo',
   imports: [CountUp],
-  host: { style: 'display:block', '[class.escuro]': 'store.escuro()', '(document:keydown.escape)': 'modal.set(false); tempoAberto.set(false)', '(document:click)': 'fora($event)' },
+  host: { style: 'display:block', '[class.escuro]': 'store.escuro()', '(document:keydown.escape)': 'modal.set(false); tempoAberto.set(false); recAberto.set(false)', '(document:click)': 'fora($event)' },
   template: `@let a = store.total();
     <section class="visao" aria-label="Visão geral da carga de processos">
       <img class="visao-escudo" [src]="escuro() ? 'figma/escudo-hero-escuro.svg' : 'figma/escudo-hero.svg'" alt="" width="269" height="319" />
@@ -53,18 +53,18 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
         <div class="arco" role="img" [attr.aria-label]="'Em andamento: ' + nf(a.and) + ' processos, ' + pct(a.and, a.ent) + ' das entradas'">
           <div class="gauge-box">
             <div class="gauge" aria-hidden="true">
-              <img class="g-escala" [src]="escuro() ? 'figma/gauge-escala-escuro.svg' : 'figma/gauge-escala.svg'" alt="" width="502" height="239" />
+              <img class="g-escala" [src]="escuro() ? 'figma/gauge-escala-escuro.svg' : 'figma/gauge-escala.svg'" alt="" width="502.001" height="238.514" />
               <img class="g-trilha" src="figma/gauge-trilha.svg" alt="" width="435" height="218" />
               <svg class="g-prog" viewBox="0 0 434.946 217.64" width="435" height="218">
                 @if (medidor().cinza) {<path pathLength="1" [attr.d]="medidor().cinza" [attr.stroke]="escuro() ? '#D2D1D1' : '#929292'" />}
                 @if (medidor().verde) {<path pathLength="1" [attr.d]="medidor().verde" [attr.stroke]="escuro() ? '#38CA4F' : '#1A932E'" />}
               </svg>
-              <span class="gl gl0">0</span><span class="gl gl25">25</span><span class="gl gl50">50</span><span class="gl gl100">100</span>
+              <span class="gl gl0">0</span><span class="gl gl25">25</span><span class="gl gl50">50</span><span class="gl gl75">75</span><span class="gl gl100">100</span>
               <div class="arco-t">
                 <span class="at1">Em Andamento</span>
-                <strong class="at2" [countUp]="'' + (nf(a.and))"></strong>
+                <strong class="at2" [countUpMs]="1100" [countUp]="'' + (nf(a.and))"></strong>
                 <span class="at3">carga de processos</span>
-                <span class="at4" title="Em andamento ÷ Entradas no período" [countUp]="'' + (pct(a.and, a.ent))"></span>
+                <span class="at4" title="Em andamento ÷ Entradas no período" [countUpMs]="1100" [countUp]="'' + (pct(a.and, a.ent))"></span>
                 <span class="at5">das entradas</span>
               </div>
             </div>
@@ -108,17 +108,26 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
               <span class="def-t"><b [countUp]="'' + (nf(a.def))"></b><span>Deferidas</span></span>
               <span class="def-p" [countUp]="'' + (pct(a.def, a.dec))"></span>
             </button>
-            <div class="ind">
+            <div class="ind" [class.com-pop]="recAberto()">
               <button type="button" class="ind-b" [attr.aria-pressed]="store.indicador() === 'ind'" (click)="store.selecionar('ind'); irParaDados()">
                 <span class="ind-t"><b [countUp]="'' + (nf(a.ind))"></b><span>Indeferidas</span></span>
                 <span class="ind-p" [countUp]="'' + (pct(a.ind, a.dec))"></span>
               </button>
-              <button type="button" class="rec" [attr.aria-pressed]="store.indicador() === 'irec'" (click)="store.selecionar('irec'); irParaDados()" title="Indeferidas com recurso interposto">
+              <button type="button" class="rec" [attr.aria-pressed]="store.indicador() === 'irec'" [attr.aria-expanded]="recAberto()" (click)="store.selecionar('irec'); recAberto.set(!recAberto())" title="Indeferidas com recurso interposto">
                 <span class="rec-t"><b [countUp]="'' + (nf(a.irec))"></b><span>com Recurso</span></span>
-                <span [countUp]="'' + (pct(a.irec, a.ind)) + ' das indeferidas'"></span>
-                <span [countUp]="'' + (pct(a.irec, a.ent)) + ' das entradas'"></span>
-                <span class="rec-r" [countUp]="'Mantidas ' + (nf(a.mant)) + ' (' + (pct(a.mant, a.rdec)) + ') · Revisadas ' + (nf(a.rev)) + ' (' + (pct(a.rev, a.rdec)) + ')'"></span>
+                <span [countUp]="'' + (pct(a.irec, a.ind))"></span>
               </button>
+              @if (recAberto()) {
+                <div class="rec-pop" role="region" aria-label="Detalhe de com Recurso">
+                  <p class="rec-pop-t">com Recurso</p>
+                  <button type="button" class="rec-x" aria-label="Fechar" (click)="recAberto.set(false)"><img src="figma/fechar-branco.svg" alt="" width="14" height="14" /></button>
+                  <div class="rec-pop-l">
+                    <p>{{ pct(a.irec, a.ent) }} das entradas</p>
+                    <p>{{ nf(a.mant) }} | {{ pct(a.mant, a.rdec) }} decisões mantidas</p>
+                    <p>{{ nf(a.rev) }} | {{ pct(a.rev, a.rdec) }} decisões revisadas</p>
+                  </div>
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -134,6 +143,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
           </button>
           <span class="info info-c" tabindex="0" aria-label="Quantidade de dias da solicitação até data atual ou de conclusão do processo, excluído o período em que foi devolvido para o solicitante."><img src="figma/info-circulo.svg" alt="" width="18" height="18" /><span class="info-t" role="tooltip">Quantidade de dias da solicitação até data atual ou de conclusão do processo, excluído o período em que foi devolvido para o solicitante.</span></span>
           <div class="mc-pop">
+            <button type="button" class="rec-x mc-x" aria-label="Fechar" (click)="tempoAberto.set(false)"><img src="figma/fechar-escuro.svg" alt="" width="14" height="14" /></button>
             <div class="mc-pop-h"><span class="ib ib-w"><img src="figma/calendario.svg" alt="" width="15.5" height="18.5" /></span>Tempo médio de atendimento por faixa de dias</div>
             <strong>{{ nf(a.idade) }} dias</strong>
             <small>{{ cmpNacional() }}</small>
@@ -146,9 +156,7 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
                 <span class="dl" [class]="d().nacional.classe">@if (d().nacional.icone) {<img [src]="d().nacional.icone" alt="" width="16" height="10" />}<span>{{ d().nacional.texto }}</span></span>
               </div>
               <div class="mc-sub">
-                <p class="mc-sub-t">Média da(s) unidade(s) selecionada(s) no período
-                  <span class="info" tabindex="0" aria-label="Média das unidades selecionadas; sem seleção, todas as unidades."><img src="figma/info-circulo.svg" alt="" width="18" height="18" /><span class="info-t" role="tooltip">Média das unidades selecionadas; sem seleção, todas as unidades.</span></span>
-                </p>
+                <p class="mc-sub-t">Média da(s) unidade(s) selecionada(s) no período</p>
                 <span class="mc-un"><span class="un-chip">UN: <b>{{ rotuloUn() }}</b></span><strong>{{ nf(a.idade) }}</strong></span>
                 <small>{{ cmpNacional() }}</small>
                 <span class="mc-sub-f">
@@ -205,9 +213,12 @@ export class Resumo {
   protected readonly modal = signal(false);
   /** card Tempo médio de atendimento por faixa de dias, aberto ao clicar no card */
   protected readonly tempoAberto = signal(false);
+  /** card de detalhe de Indeferidas com recurso */
+  protected readonly recAberto = signal(false);
   protected fora(e: Event) {
     const alvo = e.target as Element;
     if (!alvo.closest('.mc-w') && !alvo.closest('.modal-fundo')) this.tempoAberto.set(false);
+    if (!alvo.closest('.ind')) this.recAberto.set(false);
   }
   /** unidades do modal: as selecionadas; sem seleção, as das UFs escolhidas; senão, as 4 maiores em andamento */
   protected readonly unidadesDetalhe = computed(() => {

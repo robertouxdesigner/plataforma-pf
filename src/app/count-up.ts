@@ -1,7 +1,7 @@
 import { Directive, ElementRef, effect, inject, input, OnDestroy } from '@angular/core';
 
 const NUM = /(?<![\d\/.,])(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)/g;
-const DURACAO = 1100;
+const DURACAO = 2200;
 
 interface Token { valor: number; casas: number; }
 
@@ -9,6 +9,8 @@ interface Token { valor: number; casas: number; }
 @Directive({ selector: '[countUp]' })
 export class CountUp implements OnDestroy {
   readonly countUp = input.required<string>();
+  /** duração em ms (padrão 2200) */
+  readonly countUpMs = input(DURACAO);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private quadro = 0;
   private atual: Token[] | null = null;
@@ -46,7 +48,7 @@ export class CountUp implements OnDestroy {
     const ini = performance.now();
     this.el.textContent = montar(0);
     const passo = (agora: number) => {
-      const p = Math.min(1, (agora - ini) / DURACAO);
+      const p = Math.min(1, (agora - ini) / this.countUpMs());
       this.el.textContent = montar(1 - Math.pow(1 - p, 3));
       if (p < 1) this.quadro = requestAnimationFrame(passo);
     };

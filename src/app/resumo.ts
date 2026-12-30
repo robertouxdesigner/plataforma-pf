@@ -13,7 +13,8 @@ export interface Delta {
 export function delta(a: number, b: number, inv = false): Delta {
   if (!b) return { texto: '— sem base de comparação', classe: '', icone: '' };
   const p = ((a - b) / b) * 100;
-  const sobe = p >= 0;
+  if (+Math.abs(p).toFixed(1) === 0) return { texto: 'Sem variação vs mês anterior', classe: '', icone: '' };
+  const sobe = p > 0;
   const bom = inv ? !sobe : sobe;
   return {
     texto: `${sobe ? '+' : '−'}${Math.abs(p).toFixed(1).replace('.', ',')}% vs mês anterior`,

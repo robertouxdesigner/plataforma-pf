@@ -20,20 +20,9 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
         <aside class="bib-campos" aria-label="Biblioteca de Campos">
           <h2>Biblioteca de Campos</h2>
           <div class="bib-corpo">
-            <button type="button" class="bib-grupo" [attr.aria-expanded]="govAberto()" (click)="govAberto.set(!govAberto())">
-              <span>1. Campos herdados do Gov.br</span>
-              <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!govAberto()" />
-            </button>
-            <p class="bib-descricao">Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
-            @if (govAberto()) {
-              <div class="bib-lista">
-                @for (b of govbr(); track b.campo.id) { <ng-container [ngTemplateOutlet]="itemBib" [ngTemplateOutletContext]="{ $implicit: b }" /> }
-              </div>
-            }
-
             <div class="bib-grupo-linha">
               <button type="button" class="bib-grupo negrito" [attr.aria-expanded]="customAberto()" (click)="customAberto.set(!customAberto())">
-                <span>Campos</span>
+                <span>Campos Gerais</span>
                 <img src="adm/bib-seta.svg" alt="" width="14" height="16" [class.girado]="!customAberto()" />
               </button>
             </div>
@@ -47,6 +36,25 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
               <div class="bib-lista">
                 @for (b of reutilizaveis(); track b.campo.id) { <ng-container [ngTemplateOutlet]="itemBib" [ngTemplateOutletContext]="{ $implicit: b }" /> }
                 @if (!reutilizaveis().length) { <p class="bib-vazio">Nenhum campo encontrado.</p> }
+              </div>
+            }
+
+            <button type="button" class="bib-grupo" [attr.aria-expanded]="govAberto()" (click)="govAberto.set(!govAberto())">
+              <span>1. Campos Integrados</span>
+              <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!govAberto()" />
+            </button>
+            <p class="bib-descricao">Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
+            @if (govAberto()) {
+              <div class="bib-sub">
+                <button type="button" class="bib-grupo" [attr.aria-expanded]="sigmaAberto()">
+                  <span>Sigma PF (CAC)</span>
+                  <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!sigmaAberto()" />
+                </button>
+                @if (sigmaAberto()) {
+                  <div class="bib-lista">
+                    @for (b of govbr(); track b.campo.id) { <ng-container [ngTemplateOutlet]="itemBib" [ngTemplateOutletContext]="{ $implicit: b }" /> }
+                  </div>
+                }
               </div>
             }
           </div>
@@ -181,6 +189,7 @@ export class Formulario {
   protected readonly excluir = signal<{ secao: string; indice: number } | null>(null);
   protected readonly alvo = signal<{ secao: string; i: number } | null>(null);
   protected readonly govAberto = signal(true);
+  protected readonly sigmaAberto = signal(true);
   protected readonly customAberto = signal(true);
   protected readonly busca = signal('');
   protected readonly govbr = computed(() => this.store.biblioteca().filter((b) => b.govbr));
@@ -264,7 +273,9 @@ export class Formulario {
     const p = this.painel()!;
     if (p.destino.biblioteca) {
       const icone = PALETA.find((t) => t.tipo === c.tipo)!.icone;
-      this.store.biblioteca.update((l) => [...l, { campo: c, govbr: false, icone } as ItemBiblioteca]);
+      // Always assign a new unique id to the campo before saving to biblioteca
+      const campoWithUniqueId = { ...c, id: novoId() };
+      this.store.biblioteca.update((l) => [...l, { campo: campoWithUniqueId, govbr: false, icone } as ItemBiblioteca]);
       this.customAberto.set(true);
       this.store.avisar('Campo salvo na biblioteca. Arraste-o para uma seção.');
     } else {

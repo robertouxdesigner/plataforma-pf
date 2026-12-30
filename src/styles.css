@@ -735,3 +735,6 @@ tr.clic{cursor:pointer}tr.clic:hover td:first-child{text-decoration:underline}tr
 .v-esq .vc-w>.info-c{position:absolute;right:16px;top:16px}
 .mc-x{right:24px;top:22px}
 .mc-pop-h{padding-right:40px}
+/* filtro aberto: desce abaixo da barra fixa, por cima do conteúdo */
+.topo [appFilters],.topo section.filters#filters{position:absolute;left:var(--s3);right:var(--s3);top:100%;margin-top:calc(-1 * var(--s1));z-index:16;box-shadow:0 8px 24px #1112132E}
+.topo section.filters#filters[hidden]{display:none}

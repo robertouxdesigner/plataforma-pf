@@ -735,8 +735,8 @@ tr.clic{cursor:pointer}tr.clic:hover td:first-child{text-decoration:underline}tr
 .v-esq .vc-w>.info-c{position:absolute;right:16px;top:16px}
 .mc-x{right:24px;top:22px}
 .mc-pop-h{padding-right:40px}
-/* filtro aberto: desce abaixo da barra fixa, por cima do conteúdo */
-.topo [appFilters],.topo section.filters#filters{position:absolute;left:var(--s3);right:var(--s3);top:100%;margin-top:calc(-1 * var(--s1));z-index:16;box-shadow:0 8px 24px #1112132E}
+/* filtro aberto: fica na barra fixa e empurra o conteúdo (não sobrepõe os gráficos) */
+.topo section.filters#filters{position:static;box-sizing:border-box;width:100%;margin:0 0 var(--s2);box-shadow:var(--shadow)}
 .topo section.filters#filters[hidden]{display:none}
 /* Tempo médio de atendimento: linha larga com média nacional e média das UNs (Figma 38508:3361) */
 .v-4{grid-template-columns:repeat(3,minmax(0,1fr));min-height:0;row-gap:var(--s3)}
@@ -824,3 +824,9 @@ button.fr-card[aria-pressed=true]{background:rgba(255,255,255,.85);border-color:
 .rec-pop-t{font-size:20px;line-height:24px}
 /* acima de 1366px: Deferidas com a mesma largura de Indeferidas */
 @media(min-width:1367px){.fr-dec-r{display:grid;grid-template-columns:1fr 1fr;align-items:center}.fr-def{width:100%}}
+.card-a{display:flex;align-items:center;gap:var(--s1)}
+.exp-f{display:grid;place-items:center;padding:0;cursor:pointer}
+.exp-f:hover,.exp:hover{background:var(--pf-grey-100)}
+.exp-f:focus-visible{outline:3px solid var(--pf-gold-400);outline-offset:2px}
+.escuro .exp-f img{filter:none}
+.exp-f[aria-pressed=true]{background:var(--pf-blue-100);border-color:var(--pf-blue-600)}

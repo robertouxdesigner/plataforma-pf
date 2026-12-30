@@ -9,9 +9,12 @@ const item = (id: string, tipo: TipoCampo, titulo: string, icone: string, govbr:
 
 /** Campos salvos de exemplo (dados fictícios em memória). */
 export const BIBLIOTECA_INICIAL: ItemBiblioteca[] = [
-  item('gov-nome', 'texto', 'Nome Completo', 'adm/bib-usuario.svg', true, { obrigatorio: true }),
-  item('gov-cpf', 'alfa', 'CPF', 'adm/bib-cartao.svg', true, { mascara: 'cpf', obrigatorio: true }),
-  item('gov-nascimento', 'data', 'Data de Nascimento', 'adm/bib-calendario.svg', true, { obrigatorio: true }),
+  item('gov-arma', 'texto', 'Seleção de Arma do Acervo', 'adm/bib-lista.svg', true),
+  item('gov-calibre', 'texto', 'Atividade, Espécie e Calibre', 'adm/bib-ajustes.svg', true),
+  item('gov-autorizacao', 'texto', 'Autorização de Aquisição', 'adm/bib-documento.svg', true),
+  item('gov-transferencia', 'texto', 'Identificação de Arma para Transferência', 'adm/bib-troca.svg', true),
+  item('gov-guarda', 'texto', 'Endereço de Guarda do Acervo', 'adm/bib-pino.svg', true),
+  item('gov-guia', 'texto', 'Origem e Destino da Guia de Tráfego', 'adm/bib-rota.svg', true),
   item('bib-passaporte', 'texto', 'Nº Passaporte Anterior', 'adm/bib-documento.svg', false),
   item('bib-local', 'texto', 'Local de Nascimento', 'adm/bib-local.svg', false),
   item('bib-emissao', 'data', 'Data de Emissão do RG', 'adm/bib-calendario.svg', false),

@@ -822,3 +822,5 @@ button.fr-card[aria-pressed=true]{background:rgba(255,255,255,.85);border-color:
 /* pop-over com Recurso: texto branco nos dois modos e título menor */
 .rec-pop,.rec-pop *,.escuro .fr-card .rec-pop,.escuro .fr-card .rec-pop *{color:#fff}
 .rec-pop-t{font-size:20px;line-height:24px}
+/* acima de 1366px: Deferidas com a mesma largura de Indeferidas */
+@media(min-width:1367px){.fr-dec-r{display:grid;grid-template-columns:1fr 1fr;align-items:center}.fr-def{width:100%}}

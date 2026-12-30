@@ -90,102 +90,91 @@ const pt = (t: number) => [G_CX - G_R * Math.cos(Math.PI * t), G_CY - G_R * Math
     <div class="baixo">
       <div class="faixa">
         <div class="fx-row">
-          <button type="button" class="fx-dev" [attr.aria-pressed]="store.indicador() === 'devo'" (click)="store.selecionar('devo'); irParaDados()">
-            <span class="fx-h"><span class="ib ib-f"><img src="figma/faixa-devolvido.svg" alt="" width="18" height="18" /></span>Devolvido ao Solicitante</span>
-            <span class="fx-v"><strong [countUp]="'' + (nf(a.devo))"></strong><small [countUp]="'' + (pct(a.devo, a.ent)) + ' das entradas · fora da contagem de prazo'"></small></span>
+          <button type="button" class="fr-card fr-dev" [attr.aria-pressed]="store.indicador() === 'devo'" (click)="store.selecionar('devo'); irParaDados()">
+            <span class="fr-h"><span class="fr-ib" style="border-color:#E1AD62"><img src="figma/faixa-devolvido.svg" alt="" width="18" height="18" /></span>Devolvido ao Solicitante</span>
+            <span class="fr-v"><strong [countUp]="'' + (nf(a.devo))"></strong><small [countUp]="'' + (pct(a.devo, a.ent)) + ' das entradas'"></small></span>
             <span class="dl" [class]="d().devo.classe">@if (d().devo.icone) {<img [src]="d().devo.icone" alt="" width="16" height="10" />}<span [countUp]="d().devo.texto"></span></span>
           </button>
+          <button type="button" class="fr-card fr-canc" [attr.aria-pressed]="store.indicador() === 'canc'" (click)="store.selecionar('canc'); irParaDados()">
+            <span class="fr-h fr-h48"><span class="fr-ib" style="border-color:#6A6D7C"><img src="figma/canceladas.svg" alt="" width="18" height="18" /></span>Canceladas</span>
+            <span class="fr-v"><strong [countUp]="'' + (nf(a.canc))"></strong><small class="cz">desistências do solicitante</small></span>
+            <span class="dl" [class]="d().canc.classe">@if (d().canc.icone) {<img [src]="d().canc.icone" alt="" width="16" height="10" />}<span [countUp]="d().canc.texto"></span></span>
+          </button>
 
-          <div class="fx-dec">
-            <div class="fx-dec-l">
-              <button type="button" class="fx-dec-t" [attr.aria-pressed]="store.indicador() === 'dec'" (click)="store.selecionar('dec'); irParaDados()">
-                <span class="fx-h"><span class="ib ib-f"><img src="figma/faixa-decididas.svg" alt="" width="18" height="18" /></span>Decididas</span>
-                <span class="dec-n"><strong [countUp]="'' + (nf(a.dec))"></strong><i class="vs-d"></i><span class="dec-p"><strong title="Decididas ÷ Entradas no período" [countUp]="'' + (pct(a.dec, a.ent))"></strong><small>das Entradas</small></span></span>
+          <div class="fr-card fr-dec">
+            <div class="fr-dec-l">
+              <button type="button" class="fr-dec-t" [attr.aria-pressed]="store.indicador() === 'dec'" (click)="store.selecionar('dec'); irParaDados()">
+                <span class="fr-h"><span class="fr-ib" style="border-color:#E1AD62"><img src="figma/faixa-decididas.svg" alt="" width="18" height="18" /></span>Decididas</span>
+                <span class="fr-dec-n">
+                  <strong [countUp]="'' + (nf(a.dec))"></strong>
+                  <span class="fr-dec-p"><strong title="Decididas ÷ Entradas no período" [countUp]="'' + (pct(a.dec, a.ent))"></strong><small>das entradas</small></span>
+                </span>
               </button>
-              <span class="info" tabindex="0" aria-label="Deferidas + indeferidas"><img src="figma/info-circulo.svg" alt="" width="16" height="16" /><span class="info-t" role="tooltip">Deferidas + indeferidas</span></span>
+              <span class="info" tabindex="0" aria-label="Decididas = deferidas + indeferidas no período. O percentual é decididas ÷ entradas."><img src="figma/info-circulo.svg" alt="" width="16" height="16" /><span class="info-t" role="tooltip">Decididas = deferidas + indeferidas no período. O percentual é decididas ÷ entradas.</span></span>
             </div>
-            <button type="button" class="def" [attr.aria-pressed]="store.indicador() === 'def'" (click)="store.selecionar('def'); irParaDados()">
-              <img class="def-e" src="figma/def-escudo.svg" alt="" width="154" height="182" />
-              <span class="def-t"><b [countUp]="'' + (nf(a.def))"></b><span>Deferidas</span></span>
-              <span class="def-p" [countUp]="'' + (pct(a.def, a.dec))"></span>
-            </button>
-            <div class="ind" [class.com-pop]="recAberto()">
-              <button type="button" class="ind-b" [attr.aria-pressed]="store.indicador() === 'ind'" (click)="store.selecionar('ind'); irParaDados()">
-                <span class="ind-t"><b [countUp]="'' + (nf(a.ind))"></b><span>Indeferidas</span></span>
-                <span class="ind-p" [countUp]="'' + (pct(a.ind, a.dec))"></span>
+            <div class="fr-dec-r">
+              <button type="button" class="fr-def" [attr.aria-pressed]="store.indicador() === 'def'" (click)="store.selecionar('def'); irParaDados()">
+                <b [countUp]="'' + (nf(a.def))"></b>
+                <span class="fr-def-b"><span class="fr-p" [countUp]="'' + (pct(a.def, a.dec))"></span><span>Deferidas</span></span>
               </button>
-              <button type="button" class="rec" [attr.aria-pressed]="store.indicador() === 'irec'" [attr.aria-expanded]="recAberto()" (click)="store.selecionar('irec'); recAberto.set(!recAberto())" title="Indeferidas com recurso interposto">
-                <span class="rec-t"><b [countUp]="'' + (nf(a.irec))"></b><span>com Recurso</span></span>
-                <span [countUp]="'' + (pct(a.irec, a.ind))"></span>
-              </button>
-              @if (recAberto()) {
-                <div class="rec-pop" role="region" aria-label="Detalhe de com Recurso">
-                  <p class="rec-pop-t">com Recurso</p>
-                  <button type="button" class="rec-x" aria-label="Fechar" (click)="recAberto.set(false)"><img src="figma/fechar-branco.svg" alt="" width="14" height="14" /></button>
-                  <div class="rec-pop-l">
-                    <p>{{ pct(a.irec, a.ent) }} das entradas</p>
-                    <p>{{ nf(a.mant) }} | {{ pct(a.mant, a.rdec) }} decisões mantidas</p>
-                    <p>{{ nf(a.rev) }} | {{ pct(a.rev, a.rdec) }} decisões revisadas</p>
+              <div class="fr-ind" [class.com-pop]="recAberto()">
+                <button type="button" class="fr-ind-b" [attr.aria-pressed]="store.indicador() === 'ind'" (click)="store.selecionar('ind'); irParaDados()">
+                  <b [countUp]="'' + (nf(a.ind))"></b>
+                  <span class="fr-ind-p"><span class="fr-p" [countUp]="'' + (pct(a.ind, a.dec))"></span><span>Indeferidas</span></span>
+                </button>
+                <button type="button" class="fr-rec" [attr.aria-pressed]="store.indicador() === 'irec'" [attr.aria-expanded]="recAberto()" (click)="store.selecionar('irec'); recAberto.set(!recAberto())" title="Indeferidas com recurso interposto">
+                  <span class="fr-rec-t"><b [countUp]="'' + (nf(a.irec))"></b><span>com Recurso</span></span>
+                  <span class="fr-p" [countUp]="'' + (pct(a.irec, a.ind))"></span>
+                </button>
+                @if (recAberto()) {
+                  <div class="rec-pop" role="region" aria-label="Detalhe de com Recurso">
+                    <p class="rec-pop-t">com Recurso</p>
+                    <button type="button" class="rec-x" aria-label="Fechar" (click)="recAberto.set(false)"><img src="figma/fechar-branco.svg" alt="" width="14" height="14" /></button>
+                    <div class="rec-pop-l">
+                      <p>{{ pct(a.irec, a.ent) }} das entradas</p>
+                      <p>{{ nf(a.mant) }} | {{ pct(a.mant, a.rdec) }} decisões mantidas</p>
+                      <p>{{ nf(a.rev) }} | {{ pct(a.rev, a.rdec) }} decisões revisadas</p>
+                    </div>
                   </div>
-                </div>
-              }
+                }
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="v-4">
-        <div class="mc-w" [class.aberto]="tempoAberto()">
-          <button type="button" class="mc" aria-label="Tempo médio de atendimento" [attr.aria-expanded]="tempoAberto()" (click)="store.selecionar(''); tempoAberto.set(!tempoAberto())">
-            <span class="mc-h"><span class="ib ib-w"><img src="figma/alerta.svg" alt="" width="18" height="18" /></span><span>Tempo médio<br />de atendimento</span></span>
+        <div class="tmp" [class.com-un]="store.unidadesSel().length">
+          <div class="tm-c">
+            <div class="tm-h"><span class="ib ib-w"><img src="figma/relogio.svg" alt="" width="18" height="18" /></span><span class="tm-t">Tempo médio de atendimento</span>
+              <span class="info" tabindex="0" aria-label="Quantidade de dias da solicitação até data atual ou de conclusão do processo, excluído o período em que foi devolvido para o solicitante."><img src="figma/info-circulo.svg" alt="" width="18" height="18" /><span class="info-t" role="tooltip">Quantidade de dias da solicitação até data atual ou de conclusão do processo, excluído o período em que foi devolvido para o solicitante.</span></span>
+            </div>
             <strong [countUp]="'' + (nf(a.idade)) + ' dias'"></strong>
             <small [countUp]="'' + (cmpNacional())"></small>
             <span class="dl" [class]="d().tempo.classe">@if (d().tempo.icone) {<img [src]="d().tempo.icone" alt="" width="16" height="10" />}<span [countUp]="d().tempo.texto"></span></span>
-          </button>
-          <span class="info info-c" tabindex="0" aria-label="Quantidade de dias da solicitação até data atual ou de conclusão do processo, excluído o período em que foi devolvido para o solicitante."><img src="figma/info-circulo.svg" alt="" width="18" height="18" /><span class="info-t" role="tooltip">Quantidade de dias da solicitação até data atual ou de conclusão do processo, excluído o período em que foi devolvido para o solicitante.</span></span>
-          <div class="mc-pop">
-            <button type="button" class="rec-x mc-x" aria-label="Fechar" (click)="tempoAberto.set(false)"><img src="figma/fechar-escuro.svg" alt="" width="14" height="14" /></button>
-            <div class="mc-pop-h"><span class="ib ib-w"><img src="figma/calendario.svg" alt="" width="15.5" height="18.5" /></span>Tempo médio de atendimento por faixa de dias</div>
-            <strong>{{ nf(a.idade) }} dias</strong>
-            <small>{{ cmpNacional() }}</small>
-            <span class="dl" [class]="d().tempo.classe">@if (d().tempo.icone) {<img [src]="d().tempo.icone" alt="" width="16" height="10" />}<span>{{ d().tempo.texto }}</span></span>
-            <div class="mc-subs">
-              <div class="mc-sub">
-                <p class="mc-sub-t">Média nacional no período</p>
-                <strong>{{ store.mediaNacional() }} dias</strong>
-                <small>Todas as unidades · últimos 12 meses</small>
-                <span class="dl" [class]="d().nacional.classe">@if (d().nacional.icone) {<img [src]="d().nacional.icone" alt="" width="16" height="10" />}<span>{{ d().nacional.texto }}</span></span>
-              </div>
-              <div class="mc-sub">
-                <p class="mc-sub-t">Média da(s) unidade(s) selecionada(s) no período</p>
-                <span class="mc-un"><span class="un-chip">UN: <b>{{ rotuloUn() }}</b></span><strong>{{ nf(a.idade) }}</strong></span>
-                <small>{{ cmpNacional() }}</small>
-                <span class="mc-sub-f">
-                  <span class="dl" [class]="d().tempo.classe">@if (d().tempo.icone) {<img [src]="d().tempo.icone" alt="" width="16" height="10" />}<span>{{ d().tempo.texto }}</span></span>
-                  <button type="button" class="link" (click)="modal.set(true)">ver mais</button>
-                </span>
-              </div>
+          </div>
+          <span class="tm-sep" aria-hidden="true"></span>
+          <div class="tm-dir">
+            <div class="tm-c">
+              <div class="tm-h"><span class="ib ib-w"><img src="figma/tm-pizza.svg" alt="" width="17.33" height="17.33" /></span><span class="tm-t">Média nacional no período</span></div>
+              <strong>{{ nf(store.mediaNacional()) }} dias</strong>
+              <small>Todas as unidades · últimos 12 meses</small>
+              <span class="dl" [class]="d().nacional.classe">@if (d().nacional.icone) {<img [src]="d().nacional.icone" alt="" width="16" height="10" />}<span>{{ d().nacional.texto }}</span></span>
+            </div>
+            <div class="tm-c tm-un">
+              <div class="tm-h"><span class="ib ib-w"><img src="figma/tm-barras.svg" alt="" width="21.5" height="21.5" /></span><span class="tm-t">Média da(s) unidade(s) selecionada(s) no período</span></div>
+              @if (store.unidadesSel().length) {
+                <span class="mc-un"><span class="un-chip">UN: <b>{{ rotuloUn() }}</b></span><span class="tm-un-v"><strong>{{ nf(a.idade) }} dias</strong><small>{{ cmpNacional() }}</small></span></span>
+              } @else {
+                <p class="tm-vazio">Selecione uma ou mais UNs</p>
+              }
+              <span class="tm-f">
+                <span class="dl" [class]="store.unidadesSel().length ? d().tempo.classe : ''">@if (store.unidadesSel().length && d().tempo.icone) {<img [src]="d().tempo.icone" alt="" width="16" height="10" />}<span>{{ store.unidadesSel().length ? d().tempo.texto : '' }}</span></span>
+                <button type="button" class="link" [disabled]="!store.unidadesSel().length" (click)="modal.set(true)">ver mais</button>
+              </span>
             </div>
           </div>
         </div>
-        <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'ent'" (click)="store.selecionar('ent'); irParaDados()">
-          <span class="sc-h"><span class="ib ib-l"><img src="figma/entradas.svg" alt="" width="18" height="18" /></span>Entradas</span>
-          <strong [countUp]="'' + (nf(a.ent))"></strong>
-          <small [countUp]="'média de ' + (nf(a.ent / store.dias())) + ' por dia'"></small>
-          <span class="dl" [class]="d().ent.classe">@if (d().ent.icone) {<img [src]="d().ent.icone" alt="" width="16" height="10" />}<span [countUp]="d().ent.texto"></span></span>
-        </button>
-        <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'canc'" (click)="store.selecionar('canc'); irParaDados()">
-          <span class="sc-h"><span class="ib ib-l"><img src="figma/canceladas.svg" alt="" width="18" height="18" /></span>Canceladas</span>
-          <strong [countUp]="'' + (nf(a.canc))"></strong>
-          <small>desistências do solicitante</small>
-          <span class="dl" [class]="d().canc.classe">@if (d().canc.icone) {<img [src]="d().canc.icone" alt="" width="16" height="10" />}<span [countUp]="d().canc.texto"></span></span>
-        </button>
-        <button type="button" class="sc" [attr.aria-pressed]="store.indicador() === 'concl'" (click)="store.selecionar('concl'); irParaDados()">
-          <span class="sc-h"><span class="ib ib-l"><img src="figma/concluidas.svg" alt="" width="15" height="15" /></span>Concluídas</span>
-          <strong [countUp]="'' + (nf(a.concl))"></strong>
-          <small title="Indeferidas sem recurso pendente" [countUp]="'' + (nf(a.def)) + ' deferidas · ' + (nf(a.ind - a.irecp)) + ' indeferidas'"></small>
-          <span class="dl" [class]="d().concl.classe">@if (d().concl.icone) {<img [src]="d().concl.icone" alt="" width="16" height="10" />}<span [countUp]="d().concl.texto"></span></span>
-        </button>
       </div>
       <hr class="regua" />
     </div>
@@ -219,7 +208,7 @@ export class Resumo {
   protected fora(e: Event) {
     const alvo = e.target as Element;
     if (!alvo.closest('.mc-w') && !alvo.closest('.modal-fundo')) this.tempoAberto.set(false);
-    if (!alvo.closest('.ind')) this.recAberto.set(false);
+    if (!alvo.closest('.fr-ind')) this.recAberto.set(false);
   }
   /** unidades do modal: as selecionadas; sem seleção, as das UFs escolhidas; senão, as 4 maiores em andamento */
   protected readonly unidadesDetalhe = computed(() => {

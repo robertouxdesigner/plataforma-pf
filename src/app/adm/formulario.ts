@@ -46,7 +46,7 @@ type Painel = { campo: Campo; destino: Destino; editando: boolean };
             <p class="bib-descricao">Selecione os campos abaixo e arraste para a construção de formulário à direita.</p>
             @if (govAberto()) {
               <div class="bib-sub">
-                <button type="button" class="bib-grupo" [attr.aria-expanded]="sigmaAberto()">
+                <button type="button" class="bib-grupo" [attr.aria-expanded]="sigmaAberto()" (click)="sigmaAberto.set(!sigmaAberto())">
                   <span>Sigma PF (CAC)</span>
                   <img src="adm/bib-seta.svg" alt="" width="16" height="16" [class.girado]="!sigmaAberto()" />
                 </button>
